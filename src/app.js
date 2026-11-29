@@ -107,6 +107,8 @@ const CSP_STRICT_PAGES = new Set([
   '/qr.html', '/qr',
   '/wishlist.html', '/wishlist',
   '/register.html', '/register',
+  // First dashboard converted — owner is click-testing it.
+  '/admin-homepage.html', '/admin-homepage',
 ]);
 
 app.use((req, res, next) => {

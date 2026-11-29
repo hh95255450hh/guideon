@@ -102,11 +102,21 @@
     location.href = href;
   });
 
+  // Collections that gdSetField writes into. Register them rather than
+  // relying on globals: a top-level `let SLIDES = []` in a classic script is
+  // NOT window.SLIDES, so looking the name up on window finds undefined and
+  // every edit is silently dropped. A getter also survives reassignment
+  // (`SLIDES = data.slides`), which a captured reference would not.
+  //
+  //   gdCollection('SLIDES', function () { return SLIDES; });
+  var COLLECTIONS = Object.create(null);
+  function gdCollection(name, getter) { COLLECTIONS[name] = getter; }
+
   // <input data-act-change="gdSetField" data-target="SLIDES" data-i="3" data-field="title_en">
-  // Writes this control's value into window[target][i][field]; with
-  // data-then, calls that registered handler afterwards to re-render.
+  // Writes this control's value into collection[i][field]; with data-then,
+  // calls that registered handler afterwards to re-render.
   gdAction('gdSetField', function (e, d) {
-    var bag = window[d.target];
+    var bag = COLLECTIONS[d.target] ? COLLECTIONS[d.target]() : window[d.target];
     if (!bag) { console.error('[gd-actions] gdSetField: no such collection', d.target); return; }
     var row = d.i === undefined ? bag : bag[Number(d.i)];
     if (!row) { console.error('[gd-actions] gdSetField: no row', d.target, d.i); return; }
@@ -124,6 +134,7 @@
   });
 
   window.gdAction = gdAction;
+  window.gdCollection = gdCollection;
   window.gdActions = gdActions;
   window.gdMissingActions = gdMissingActions;
   window.gdRegisteredActions = function () { return Object.keys(REG); };

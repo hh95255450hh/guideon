@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -63,7 +65,7 @@
   <div class="container">
     <a class="navbar-brand" href="/admin.html"><img src="/logo.png" alt="Guideon" height="40"></a>
     <div class="d-flex gap-2 align-items-center">
-      <button class="btn btn-sm btn-outline-light" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+      <button class="btn btn-sm btn-outline-light" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
       <a href="/admin.html" class="btn btn-sm btn-outline-light"><span data-i18n="hp_back_admin">← Admin Panel</span></a>
       <a href="/" target="_blank" class="btn btn-sm btn-warning fw-700"><span><i class="bi bi-eye" aria-hidden="true"></i> <span data-i18n="hp_preview">Preview Site</span></span></a>
     </div>
@@ -85,10 +87,10 @@
   </div>
 
   <div class="tab-pills">
-    <div class="tab-pill active" data-tab="hero"       onclick="switchTab('hero')"><span><i class="bi bi-pencil-square" aria-hidden="true"></i> <span data-i18n="hp_tab_hero">Hero Section</span></span></div>
-    <div class="tab-pill"        data-tab="carousel"   onclick="switchTab('carousel')"><span><i class="bi bi-film" aria-hidden="true"></i> <span data-i18n="hp_tab_carousel">Carousel Slides</span></span></div>
-    <div class="tab-pill"        data-tab="activities" onclick="switchTab('activities')"><span><i class="bi bi-globe-europe-africa" aria-hidden="true"></i> <span data-i18n="hp_tab_activities">Activities Grid</span></span></div>
-    <div class="tab-pill"        data-tab="pages"      onclick="switchTab('pages')"><span><i class="bi bi-film" aria-hidden="true"></i> <span class="ph-t" data-en="Page headers" data-ar="واجهات الصفحات">Page headers</span></span></div>
+    <div class="tab-pill active" data-tab="hero"       data-act-click="switchTab__a0" data-a0="hero"><span><i class="bi bi-pencil-square" aria-hidden="true"></i> <span data-i18n="hp_tab_hero">Hero Section</span></span></div>
+    <div class="tab-pill"        data-tab="carousel"   data-act-click="switchTab__a0" data-a0="carousel"><span><i class="bi bi-film" aria-hidden="true"></i> <span data-i18n="hp_tab_carousel">Carousel Slides</span></span></div>
+    <div class="tab-pill"        data-tab="activities" data-act-click="switchTab__a0" data-a0="activities"><span><i class="bi bi-globe-europe-africa" aria-hidden="true"></i> <span data-i18n="hp_tab_activities">Activities Grid</span></span></div>
+    <div class="tab-pill"        data-tab="pages"      data-act-click="switchTab__a0" data-a0="pages"><span><i class="bi bi-film" aria-hidden="true"></i> <span class="ph-t" data-en="Page headers" data-ar="واجهات الصفحات">Page headers</span></span></div>
   </div>
 
   <!-- ═══════════════════════════════ HERO TAB ═══════════════════════════════ -->
@@ -159,7 +161,7 @@
 
       <div class="save-bar">
         <span class="status" id="heroStatus"></span>
-        <button class="btn-teal btn fw-700 px-4" onclick="saveHero()"><i class="bi bi-floppy" aria-hidden="true"></i> <span data-i18n="hp_save_hero">Save Hero Section</span></button>
+        <button class="btn-teal btn fw-700 px-4" data-act-click="saveHero"><i class="bi bi-floppy" aria-hidden="true"></i> <span data-i18n="hp_save_hero">Save Hero Section</span></button>
       </div>
     </div>
   </div>
@@ -172,13 +174,13 @@
 
       <div id="slidesList"></div>
 
-      <button class="btn btn-outline-teal fw-700 mt-2" onclick="addSlide()">
+      <button class="btn btn-outline-teal fw-700 mt-2" data-act-click="addSlide">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="hp_add_slide">Add a new slide</span>
       </button>
 
       <div class="save-bar">
         <span class="status" id="carouselStatus"></span>
-        <button class="btn-teal btn fw-700 px-4" onclick="saveCarousel()"><i class="bi bi-floppy" aria-hidden="true"></i> <span data-i18n="hp_save_carousel">Save All Slides</span></button>
+        <button class="btn-teal btn fw-700 px-4" data-act-click="saveCarousel"><i class="bi bi-floppy" aria-hidden="true"></i> <span data-i18n="hp_save_carousel">Save All Slides</span></button>
       </div>
     </div>
   </div>
@@ -191,13 +193,13 @@
 
       <div id="activitiesList"></div>
 
-      <button class="btn btn-outline-teal fw-700 mt-2" onclick="addActivity()">
+      <button class="btn btn-outline-teal fw-700 mt-2" data-act-click="addActivity">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="hp_add_act">Add a new activity</span>
       </button>
 
       <div class="save-bar">
         <span class="status" id="actStatus"></span>
-        <button class="btn-teal btn fw-700 px-4" onclick="saveActivities()"><i class="bi bi-floppy" aria-hidden="true"></i> <span data-i18n="hp_save_act">Save All Activities</span></button>
+        <button class="btn-teal btn fw-700 px-4" data-act-click="saveActivities"><i class="bi bi-floppy" aria-hidden="true"></i> <span data-i18n="hp_save_act">Save All Activities</span></button>
       </div>
     </div>
   </div>
@@ -210,7 +212,7 @@
       <div id="pageHeroList"></div>
       <div class="save-bar">
         <span class="status" id="pagesStatus"></span>
-        <button class="btn-teal btn fw-700 px-4" onclick="savePageHeroes()"><i class="bi bi-floppy" aria-hidden="true"></i> <span class="ph-t" data-en="Save page headers" data-ar="حفظ واجهات الصفحات">Save page headers</span></button>
+        <button class="btn-teal btn fw-700 px-4" data-act-click="savePageHeroes"><i class="bi bi-floppy" aria-hidden="true"></i> <span class="ph-t" data-en="Save page headers" data-ar="حفظ واجهات الصفحات">Save page headers</span></button>
       </div>
     </div>
   </div>
@@ -221,9 +223,46 @@
 <script defer src="/js/bootstrap.bundle.min.js"></script>
 <script src="/js/i18n.js?v=59"></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("clearSlideVideo", function (e, d) { SLIDES[Number(d.i)].video = ""; renderSlides(); });
+gdAction("setPageWord_key", function (e, d) { setPageWord(d.a0, this.value); });
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("switchTab__a0", function (e, d) { switchTab(d.a0); });
+gdAction("saveHero", function (e, d) { saveHero(); });
+gdAction("addSlide", function (e, d) { addSlide(); });
+gdAction("saveCarousel", function (e, d) { saveCarousel(); });
+gdAction("addActivity", function (e, d) { addActivity(); });
+gdAction("saveActivities", function (e, d) { saveActivities(); });
+gdAction("savePageHeroes", function (e, d) { savePageHeroes(); });
+gdAction("moveSlide__a0_a1", function (e, d) { moveSlide(d.a0, Number(d.a1)); });
+gdAction("removeSlide__a0", function (e, d) { removeSlide(d.a0); });
+gdAction("uploadSlideImage__a0_this", function (e, d) { uploadSlideImage(d.a0, this); });
+gdAction("uploadSlideVideo__a0_this", function (e, d) { uploadSlideVideo(d.a0, this); });
+gdAction("this_play", function (e, d) { this.play(); });
+gdAction("this_pause", function (e, d) { this.pause(); });
+gdAction("uploadPageMedia__a0_a1_this", function (e, d) { uploadPageMedia(d.a0, d.a1, this); });
+gdAction("clearPageMedia__a0_a1", function (e, d) { clearPageMedia(d.a0, d.a1); });
+gdAction("resetPageHero__a0", function (e, d) { resetPageHero(d.a0); });
+gdAction("moveAct__a0_a1", function (e, d) { moveAct(d.a0, Number(d.a1)); });
+gdAction("removeAct__a0", function (e, d) { removeAct(d.a0); });
+gdAction("uploadActImage__a0_this", function (e, d) { uploadActImage(d.a0, this); });
+
 let SETTINGS = {};
 let SLIDES = [];
 let ACTIVITIES = [];
+
+// gdSetField writes through these. They are registered rather than read off
+// window because a top-level `let` in a classic script is NOT a window
+// property — looking SLIDES up on window finds undefined and every edit is
+// silently dropped. A getter also survives the reassignment that loading
+// does (SLIDES = data.slides).
+if (window.gdCollection) {
+  gdCollection("SLIDES", function () { return SLIDES; });
+  gdCollection("ACTIVITIES", function () { return ACTIVITIES; });
+}
 
 function T(key, fallback) {
   return (window.I18N && I18N.t && I18N.t(key)) || fallback || key;
@@ -309,9 +348,9 @@ function renderSlides() {
           <strong>${T('hp_slide', 'Slide')} #${i+1}</strong>
         </div>
         <div class="d-flex gap-1">
-          <button class="action-btn" onclick="moveSlide(${i},-1)" ${i===0?'disabled':''} title="${T('hp_move_up','Move up')}">↑</button>
-          <button class="action-btn" onclick="moveSlide(${i},1)" ${i===SLIDES.length-1?'disabled':''} title="${T('hp_move_down','Move down')}">↓</button>
-          <button class="action-btn danger" onclick="removeSlide(${i})" title="${T('hp_delete','Delete')}">✕</button>
+          <button class="action-btn" data-act-click="moveSlide__a0_a1" data-a0="${i}" data-a1="-1" ${i===0?'disabled':''} title="${T('hp_move_up','Move up')}">↑</button>
+          <button class="action-btn" data-act-click="moveSlide__a0_a1" data-a0="${i}" data-a1="1" ${i===SLIDES.length-1?'disabled':''} title="${T('hp_move_down','Move down')}">↓</button>
+          <button class="action-btn danger" data-act-click="removeSlide__a0" data-a0="${i}" title="${T('hp_delete','Delete')}">✕</button>
         </div>
       </div>
 
@@ -322,10 +361,10 @@ function renderSlides() {
           ${s.video
             ? `<video class="item-preview d-block mb-2" src="${esc(s.video)}" muted playsinline ${s.image ? `poster="${esc(s.image)}"` : ''}></video>`
             : (s.image ? `<img alt="" class="item-preview d-block mb-2" src="${esc(s.image)}">` : `<div class="item-preview mb-2"></div>`)}
-          <input type="file" accept="image/*" class="form-control form-control-sm mb-1" onchange="uploadSlideImage(${i}, this)" title="${T('hp_image','Image')}">
-          <input type="file" accept="video/*" class="form-control form-control-sm mb-1" onchange="uploadSlideVideo(${i}, this)" title="${T('hp_video','Video')}">
-          <input class="form-control form-control-sm" placeholder="${T('hp_video_url','Or paste video URL (YouTube / MP4)')}" value="${esc(s.video||'')}" onchange="SLIDES[${i}].video=this.value.trim()">
-          ${s.video ? `<button class="btn btn-sm btn-link text-danger p-0 mt-1" onclick="SLIDES[${i}].video='';renderSlides()">✕ ${T('hp_remove_video','Remove video')}</button>` : ''}
+          <input type="file" accept="image/*" class="form-control form-control-sm mb-1" data-act-change="uploadSlideImage__a0_this" data-a0="${i}" title="${T('hp_image','Image')}">
+          <input type="file" accept="video/*" class="form-control form-control-sm mb-1" data-act-change="uploadSlideVideo__a0_this" data-a0="${i}" title="${T('hp_video','Video')}">
+          <input class="form-control form-control-sm" placeholder="${T('hp_video_url','Or paste video URL (YouTube / MP4)')}" value="${esc(s.video||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="video" data-trim="1">
+          ${s.video ? `<button class="btn btn-sm btn-link text-danger p-0 mt-1" data-act-click="clearSlideVideo" data-i="${i}">✕ ${T('hp_remove_video','Remove video')}</button>` : ''}
           <div class="field-help">${T('hp_media_hint','Image 1920×500px, or a short muted video (≤50 MB). Video takes priority over image.')}</div>
         </div>
 
@@ -334,38 +373,38 @@ function renderSlides() {
           <div class="row g-2">
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-tag" aria-hidden="true"></i> ${T('hp_slide_badge_en', 'Badge — English')}</label>
-              <input class="form-control form-control-sm" placeholder="<i class="bi bi-bank" aria-hidden="true"></i> Nizwa" value="${esc(s.badge_en||'')}" onchange="SLIDES[${i}].badge_en=this.value">
+              <input class="form-control form-control-sm" placeholder="<i class="bi bi-bank" aria-hidden="true"></i> Nizwa" value="${esc(s.badge_en||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="badge_en">
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-tag" aria-hidden="true"></i> ${T('hp_slide_badge_ar', 'الشارة — العربية')}</label>
-              <input class="form-control form-control-sm" placeholder="<i class="bi bi-bank" aria-hidden="true"></i> نزوى" value="${esc(s.badge_ar||'')}" onchange="SLIDES[${i}].badge_ar=this.value" dir="rtl">
+              <input class="form-control form-control-sm" placeholder="<i class="bi bi-bank" aria-hidden="true"></i> نزوى" value="${esc(s.badge_ar||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="badge_ar" dir="rtl">
             </div>
 
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> ${T('hp_slide_title_en', 'Headline — English')}</label>
-              <input class="form-control form-control-sm" placeholder="Nizwa Fort & Souq" value="${esc(s.title_en||'')}" onchange="SLIDES[${i}].title_en=this.value">
+              <input class="form-control form-control-sm" placeholder="Nizwa Fort & Souq" value="${esc(s.title_en||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="title_en">
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> ${T('hp_slide_title_ar', 'العنوان — العربية')}</label>
-              <input class="form-control form-control-sm" placeholder="قلعة نزوى والسوق" value="${esc(s.title_ar||'')}" onchange="SLIDES[${i}].title_ar=this.value" dir="rtl">
+              <input class="form-control form-control-sm" placeholder="قلعة نزوى والسوق" value="${esc(s.title_ar||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="title_ar" dir="rtl">
             </div>
 
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${T('hp_slide_desc_en', 'Description — English')}</label>
-              <input class="form-control form-control-sm" placeholder="Oman's ancient capital..." value="${esc(s.desc_en||'')}" onchange="SLIDES[${i}].desc_en=this.value">
+              <input class="form-control form-control-sm" placeholder="Oman's ancient capital..." value="${esc(s.desc_en||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="desc_en">
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${T('hp_slide_desc_ar', 'الوصف — العربية')}</label>
-              <input class="form-control form-control-sm" placeholder="عاصمة عُمان القديمة..." value="${esc(s.desc_ar||'')}" onchange="SLIDES[${i}].desc_ar=this.value" dir="rtl">
+              <input class="form-control form-control-sm" placeholder="عاصمة عُمان القديمة..." value="${esc(s.desc_ar||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="desc_ar" dir="rtl">
             </div>
 
             <div class="col-md-8">
               <label class="form-label small fw-700"><i class="bi bi-link-45deg" aria-hidden="true"></i> ${T('hp_slide_link', 'Button link')}</label>
-              <input class="form-control form-control-sm" placeholder="/search.html?destination=Nizwa" value="${esc(s.link||'')}" onchange="SLIDES[${i}].link=this.value">
+              <input class="form-control form-control-sm" placeholder="/search.html?destination=Nizwa" value="${esc(s.link||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="link">
             </div>
             <div class="col-md-4">
               <label class="form-label small fw-700">🔘 ${T('hp_slide_btn_text', 'Button text')}</label>
-              <input class="form-control form-control-sm" placeholder="${T('hp_explore','Explore')}" value="${esc(s.button_text||'')}" onchange="SLIDES[${i}].button_text=this.value">
+              <input class="form-control form-control-sm" placeholder="${T('hp_explore','Explore')}" value="${esc(s.button_text||'')}" data-act-change="gdSetField" data-target="SLIDES" data-i="${i}" data-field="button_text">
             </div>
           </div>
         </div>
@@ -467,7 +506,7 @@ function renderPageHeroes() {
     const img = m.image || p.img, vid = m.video || (m.image ? '' : p.vid);
     const custom = !!(m.image || m.video || m.word);
     const media = vid
-      ? `<video src="${esc(vid)}" poster="${esc(img)}" muted loop playsinline preload="none" onmouseenter="this.play()" onmouseleave="this.pause()" style="width:100%;height:100%;object-fit:cover"></video>`
+      ? `<video src="${esc(vid)}" poster="${esc(img)}" muted loop playsinline preload="none" data-act-mouseenter="this_play" data-act-mouseleave="this_pause" style="width:100%;height:100%;object-fit:cover"></video>`
       : `<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
     return `
     <div class="slide-card" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
@@ -480,14 +519,14 @@ function renderPageHeroes() {
           <span class="badge ${custom ? 'bg-success' : 'bg-secondary'} ms-1">${custom ? phT('مخصّص', 'Custom') : phT('افتراضي', 'Default')}</span>
           <span class="badge ${vid ? 'bg-dark' : 'bg-light text-dark'} ms-1">${vid ? '<i class="bi bi-film" aria-hidden="true"></i> ' + phT('فيديو', 'Video') : '<i class="bi bi-image" aria-hidden="true"></i> ' + phT('صورة', 'Photo')}</span></div>
         <label class="small fw-700 mt-2 d-block">${phT('الفيديو', 'Video')}</label>
-        <input type="file" accept="video/mp4,video/webm" class="form-control form-control-sm" onchange="uploadPageMedia('${p.k}','video',this)">
+        <input type="file" accept="video/mp4,video/webm" class="form-control form-control-sm" data-act-change="uploadPageMedia__a0_a1_this" data-a0="${p.k}" data-a1="video">
         <label class="small fw-700 mt-2 d-block">${phT('الصورة', 'Photo')}</label>
-        <input type="file" accept="image/*" class="form-control form-control-sm" onchange="uploadPageMedia('${p.k}','image',this)">
+        <input type="file" accept="image/*" class="form-control form-control-sm" data-act-change="uploadPageMedia__a0_a1_this" data-a0="${p.k}" data-a1="image">
         <label class="small fw-700 mt-2 d-block">${phT('الكلمة الخلفية', 'Background word')}</label>
-        <input type="text" maxlength="14" class="form-control form-control-sm" style="max-width:220px;text-transform:uppercase" placeholder="${esc(p.word)}" value="${esc(m.word || '')}" oninput="setPageWord('${p.k}',this.value)">
+        <input type="text" maxlength="14" class="form-control form-control-sm" style="max-width:220px;text-transform:uppercase" placeholder="${esc(p.word)}" value="${esc(m.word || '')}" data-act-input="setPageWord_key" data-a0="${p.k}">
         <div class="mt-2 d-flex gap-2 flex-wrap">
-          ${m.video ? `<button class="btn btn-sm btn-outline-secondary" onclick="clearPageMedia('${p.k}','video')">${phT('إزالة الفيديو', 'Remove video')}</button>` : ''}
-          ${custom ? `<button class="btn btn-sm btn-outline-danger" onclick="resetPageHero('${p.k}')">${phT('رجوع للافتراضي', 'Reset to default')}</button>` : ''}
+          ${m.video ? `<button class="btn btn-sm btn-outline-secondary" data-act-click="clearPageMedia__a0_a1" data-a0="${p.k}" data-a1="video">${phT('إزالة الفيديو', 'Remove video')}</button>` : ''}
+          ${custom ? `<button class="btn btn-sm btn-outline-danger" data-act-click="resetPageHero__a0" data-a0="${p.k}">${phT('رجوع للافتراضي', 'Reset to default')}</button>` : ''}
         </div>
       </div>
     </div>`;
@@ -545,9 +584,9 @@ function renderActivities() {
           <strong>${T('hp_activity', 'Activity')} #${i+1}</strong>
         </div>
         <div class="d-flex gap-1">
-          <button class="action-btn" onclick="moveAct(${i},-1)" ${i===0?'disabled':''}>↑</button>
-          <button class="action-btn" onclick="moveAct(${i},1)" ${i===ACTIVITIES.length-1?'disabled':''}>↓</button>
-          <button class="action-btn danger" onclick="removeAct(${i})">✕</button>
+          <button class="action-btn" data-act-click="moveAct__a0_a1" data-a0="${i}" data-a1="-1" ${i===0?'disabled':''}>↑</button>
+          <button class="action-btn" data-act-click="moveAct__a0_a1" data-a0="${i}" data-a1="1" ${i===ACTIVITIES.length-1?'disabled':''}>↓</button>
+          <button class="action-btn danger" data-act-click="removeAct__a0" data-a0="${i}">✕</button>
         </div>
       </div>
 
@@ -555,43 +594,43 @@ function renderActivities() {
         <div class="col-md-3">
           <label class="form-label small fw-700"><i class="bi bi-camera" aria-hidden="true"></i> ${T('hp_image', 'Image')}</label>
           ${a.image ? `<img alt="" class="item-preview d-block mb-2" src="${esc(a.image)}">` : `<div class="item-preview mb-2"></div>`}
-          <input type="file" accept="image/*" class="form-control form-control-sm" onchange="uploadActImage(${i}, this)">
+          <input type="file" accept="image/*" class="form-control form-control-sm" data-act-change="uploadActImage__a0_this" data-a0="${i}">
         </div>
         <div class="col-md-9">
           <div class="row g-2">
             <div class="col-md-3">
               <label class="form-label small fw-700"><i class="bi bi-tag" aria-hidden="true"></i> ${T('hp_act_badge', 'Icon badge')}</label>
-              <input class="form-control form-control-sm" placeholder="<i class="bi bi-image-alt" aria-hidden="true"></i> Mountain" value="${esc(a.badge||'')}" onchange="ACTIVITIES[${i}].badge=this.value">
+              <input class="form-control form-control-sm" placeholder="<i class="bi bi-image-alt" aria-hidden="true"></i> Mountain" value="${esc(a.badge||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="badge">
             </div>
             <div class="col-md-3">
               <label class="form-label small fw-700"><i class="bi bi-cash-coin" aria-hidden="true"></i> ${T('hp_act_price', 'From price')}</label>
-              <input class="form-control form-control-sm" placeholder="${T('hp_from_price','From 40 OMR')}" value="${esc(a.price||'')}" onchange="ACTIVITIES[${i}].price=this.value">
+              <input class="form-control form-control-sm" placeholder="${T('hp_from_price','From 40 OMR')}" value="${esc(a.price||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="price">
             </div>
             <div class="col-md-3">
               <label class="form-label small fw-700"><i class="bi bi-stopwatch" aria-hidden="true"></i> ${T('hp_act_duration', 'Duration')}</label>
-              <input class="form-control form-control-sm" placeholder="${T('hp_act_dur_ph','Half day')}" value="${esc(a.duration||'')}" onchange="ACTIVITIES[${i}].duration=this.value">
+              <input class="form-control form-control-sm" placeholder="${T('hp_act_dur_ph','Half day')}" value="${esc(a.duration||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="duration">
             </div>
             <div class="col-md-3">
               <label class="form-label small fw-700"><i class="bi bi-link-45deg" aria-hidden="true"></i> ${T('hp_link', 'Link')}</label>
-              <input class="form-control form-control-sm" placeholder="/search.html" value="${esc(a.link||'')}" onchange="ACTIVITIES[${i}].link=this.value">
+              <input class="form-control form-control-sm" placeholder="/search.html" value="${esc(a.link||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="link">
             </div>
 
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> ${T('hp_slide_title_en', 'Title — English')}</label>
-              <input class="form-control form-control-sm" placeholder="Mountain Climbing" value="${esc(a.title_en||'')}" onchange="ACTIVITIES[${i}].title_en=this.value">
+              <input class="form-control form-control-sm" placeholder="Mountain Climbing" value="${esc(a.title_en||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="title_en">
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> ${T('hp_slide_title_ar', 'العنوان — العربية')}</label>
-              <input class="form-control form-control-sm" placeholder="تسلق الجبال" value="${esc(a.title_ar||'')}" onchange="ACTIVITIES[${i}].title_ar=this.value" dir="rtl">
+              <input class="form-control form-control-sm" placeholder="تسلق الجبال" value="${esc(a.title_ar||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="title_ar" dir="rtl">
             </div>
 
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${T('hp_slide_desc_en', 'Description — English')}</label>
-              <input class="form-control form-control-sm" placeholder="Conquer Jebel Shams..." value="${esc(a.desc_en||'')}" onchange="ACTIVITIES[${i}].desc_en=this.value">
+              <input class="form-control form-control-sm" placeholder="Conquer Jebel Shams..." value="${esc(a.desc_en||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="desc_en">
             </div>
             <div class="col-md-6">
               <label class="form-label small fw-700"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${T('hp_slide_desc_ar', 'الوصف — العربية')}</label>
-              <input class="form-control form-control-sm" placeholder="اصعد جبل شمس..." value="${esc(a.desc_ar||'')}" onchange="ACTIVITIES[${i}].desc_ar=this.value" dir="rtl">
+              <input class="form-control form-control-sm" placeholder="اصعد جبل شمس..." value="${esc(a.desc_ar||'')}" data-act-change="gdSetField" data-target="ACTIVITIES" data-i="${i}" data-field="desc_ar" dir="rtl">
             </div>
           </div>
         </div>
