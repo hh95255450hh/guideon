@@ -3,6 +3,7 @@
  * Compatible with Google Authenticator, Authy, 1Password, etc.
  */
 const speakeasy = require('speakeasy');
+const { trustDevice, clearTrust } = require('../utils/twoFactorTrust');
 const { publicUser } = require('../utils/sanitizeUser');
 const QRCode = require('qrcode');
 const crypto = require('crypto');
@@ -70,8 +71,12 @@ exports.enable = async (req, res) => {
       twoFactorSecret: secret,
       twoFactorEnabled: true,
       twoFactorBackupCodes: backupCodes,
-      loginsSince2FA: 0, // start the trusted window now (just verified a code)
     });
+    // A code was just proved on this browser, so do not challenge it again on
+    // the very next login. The token is signed over the password hash, so it
+    // has to be read back after the update rather than assumed.
+    const fresh = await users.findById(req.session.userId);
+    if (fresh) trustDevice(res, fresh);
 
     delete req.session.pending2faSecret;
     res.json({ success: true, message: 'Two-factor enabled.', backupCodes });
@@ -109,8 +114,9 @@ exports.verifyLogin = async (req, res) => {
 
     if (!valid) return res.status(401).json({ success: false, message: 'Wrong code.' });
 
-    // Reset the "logins since 2FA" counter — the next ~10 logins skip the code.
-    await users.update(user.id, { loginsSince2FA: 0 }).catch(() => {});
+    // Remember THIS browser, so the next login from it is not challenged.
+    // Bound to the device, never to the account — see utils/twoFactorTrust.
+    trustDevice(res, user);
 
     // Promote the pending login into a real session
     await new Promise((resolve, reject) => req.session.regenerate(err => err ? reject(err) : resolve()));
@@ -144,6 +150,8 @@ exports.disable = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Wrong code.' });
     }
 
+    // No second factor any more — the trust cookie must not linger.
+    clearTrust(res);
     await users.update(user.id, {
       twoFactorEnabled: false,
       twoFactorSecret: null,

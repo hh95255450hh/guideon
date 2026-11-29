@@ -9,8 +9,8 @@ const users = new SupabaseDB('users');
 
 // How many password-only logins are allowed between TOTP prompts.
 // The admin asked to be prompted every 10th login rather than every time.
-// Override with env LOGINS_BEFORE_2FA if you want it stricter/looser.
-const LOGINS_BEFORE_2FA = parseInt(process.env.LOGINS_BEFORE_2FA, 10) || 10;
+// The trusted window is per-device now (utils/twoFactorTrust), not a count
+// of logins on the account.
 
 function randomToken() {
   return crypto.randomBytes(32).toString('hex');
@@ -273,14 +273,13 @@ exports.login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
-    // If 2FA is enabled, require the TOTP code — but only every Nth login.
-    // Between prompts the user logs in with just their password. The counter
-    // (loginsSince2FA) is reset to 0 each time the code is actually entered.
+    // If 2FA is enabled, require the code unless THIS browser has passed one
+    // recently. The trusted window used to be a counter on the user row, which
+    // meant anyone holding the password could sign in without a code for the
+    // next ten logins, from any device anywhere — two-factor in name only.
+    // It is now bound to the device (see utils/twoFactorTrust).
     if (user.twoFactorEnabled) {
-      const count = user.loginsSince2FA;
-      const mustPrompt = (count === null || count === undefined || count >= LOGINS_BEFORE_2FA);
-
-      if (mustPrompt) {
+      if (!deviceIsTrusted(req, user)) {
         // Don't create the session yet — require the authenticator code first.
         await new Promise((resolve, reject) => {
           req.session.regenerate(err => err ? reject(err) : resolve());
@@ -293,8 +292,7 @@ exports.login = async (req, res) => {
         });
       }
 
-      // Within the trusted window — skip the code, just bump the counter.
-      await users.update(user.id, { loginsSince2FA: (count || 0) + 1 }).catch(() => {});
+      // This browser has passed a code within the trust window — let it in.
     }
 
     // Regenerate session ID on login to prevent session fixation attacks
@@ -305,10 +303,7 @@ exports.login = async (req, res) => {
     req.session.userType = user.userType;
 
     const safe = publicUser(user);
-    const loginsLeft = user.twoFactorEnabled
-      ? Math.max(0, LOGINS_BEFORE_2FA - ((user.loginsSince2FA || 0) + 1))
-      : null;
-    res.json({ success: true, message: 'Login successful.', user: safe, twoFactorLoginsLeft: loginsLeft });
+    res.json({ success: true, message: 'Login successful.', user: safe });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: 'Server error. Please try again.' });
