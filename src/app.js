@@ -74,6 +74,36 @@ app.use(helmet({
   },
 }));
 
+/**
+ * Inline event handlers are what make a stored `<img onerror=…>` run: CSP
+ * cannot tell our `onclick` from an attacker's, so the only way to block
+ * theirs is to stop shipping ours. `script-src-attr 'none'` does that.
+ *
+ * Flipping it globally in one go would break every page that still has an
+ * inline handler, so pages move over one at a time: a page is added here only
+ * once its handlers go through gd-actions.js, and `npm test` fails if a page
+ * on this list still contains an inline handler. When the list covers every
+ * page, scriptSrcAttr above becomes 'none' and this middleware goes away.
+ *
+ * Note that simply REMOVING scriptSrcAttr would not help — CSP falls back to
+ * script-src, which allows 'unsafe-inline'. It has to be set to 'none'.
+ */
+const CSP_STRICT_PAGES = new Set([
+  '/faq.html', '/faq',
+]);
+
+app.use((req, res, next) => {
+  if (req.method === 'GET' && CSP_STRICT_PAGES.has(req.path)) {
+    const current = res.getHeader('Content-Security-Policy');
+    if (current) {
+      res.setHeader('Content-Security-Policy',
+        String(current).replace(/script-src-attr [^;]+/, "script-src-attr 'none'"));
+    }
+  }
+  next();
+});
+module.exports.CSP_STRICT_PAGES = CSP_STRICT_PAGES;
+
 const { logger, httpLogger } = require('./config/logger');
 app.use(compression());
 if (process.env.NODE_ENV === 'production') {
