@@ -615,7 +615,7 @@
 <div id="toast-container"></div>
 <script defer src="/js/bootstrap.bundle.min.js"></script>
 <script src="/js/i18n.js?v=59"></script>
-<script src="/js/chatbot.js?v=14" defer></script>
+<script src="/js/chatbot.js?v=15" defer></script>
 <script>
 let GUIDE = null;
 let ALL_BOOKINGS = [];
@@ -2051,7 +2051,7 @@ checkAuth();
 
 /* ── GUIDE MESSAGES (real-time) ──
    The full SSE / thread / send / typing implementation now lives in
-   /js/gd-messages.js, shared with tourist & company dashboards.
+   /js/gd-messages.js?v=4, shared with tourist & company dashboards.
    This block only carries the guide-specific config and thin globals
    so existing onclick="guideXxx(...)" handlers keep working. */
 let GUIDE_MSG = null;
@@ -2086,7 +2086,7 @@ function guideConnectSSE()     { return GUIDE_MSG && GUIDE_MSG.connectSSE(); }
 #tours, #bookings, #reviews, #availability, #gallery { scroll-margin-top: 84px; }
 @media (max-width: 576px){ .acc-dest { max-width: 120px; } }
 </style>
-<script src="/js/gd-messages.js?v=3"></script>
+<script src="/js/gd-messages.js?v=4"></script>
 <script src="/vendor/apexcharts.min.js" defer></script>
 <script src="/js/pwa.js?v=16" defer></script>
 <script src="/js/gd-gallery.js?v=1"></script>
