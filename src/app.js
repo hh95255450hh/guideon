@@ -99,6 +99,14 @@ const CSP_STRICT_PAGES = new Set([
   '/login.html', '/login',
   '/two-factor.html', '/two-factor',
   '/contact.html',
+  '/about.html',
+  '/cancellation.html', '/cancellation',
+  '/how-it-works.html', '/how-it-works',
+  '/privacy.html', '/privacy',
+  '/terms.html', '/terms',
+  '/qr.html', '/qr',
+  '/wishlist.html', '/wishlist',
+  '/register.html', '/register',
 ]);
 
 app.use((req, res, next) => {

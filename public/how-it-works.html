@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -9,6 +11,12 @@
 <meta name="description" content="See how to find, book, and meet a certified tourist guide in Oman with Guideon — step by step.">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+
 /* Bootstrap CSS picker — see i18n.js for the swap logic on lang change */
 (function(){
   var s = localStorage.getItem('gd_lang');try{if(localStorage.getItem('gd_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}
@@ -57,7 +65,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
   <div class="container">
     <a class="navbar-brand" href="/"><img src="/logo.png" alt="Guideon" height="44"></a>
-    <button class="btn btn-sm btn-outline-light ms-auto" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+    <button class="btn btn-sm btn-outline-light ms-auto" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
   </div>
 </nav>
 

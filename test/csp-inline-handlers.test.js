@@ -70,10 +70,19 @@ test('csp: every data-act name on a converted page is registered', () => {
   // name that nothing registers, and the control is simply dead. This checks
   // names written into template literals too, which no amount of loading the
   // page in a browser would reach without being signed in.
+  const registrationsIn = src => [...src.matchAll(/gdAction\(\s*["']([^"']+)["']/g)].map(m => m[1]);
+
   for (const page of strictPages()) {
     const src = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
     const used = new Set([...src.matchAll(/data-act-[a-z]+="([^"]+)"/g)].map(m => m[1]));
-    const registered = new Set([...src.matchAll(/gdAction\(\s*["']([^"']+)["']/g)].map(m => m[1]));
+    // A name may be registered in the page, in the shared runtime (gdNav and
+    // friends), or in any script the page loads — gd-messages registers its
+    // own, for instance.
+    const registered = new Set(registrationsIn(src));
+    for (const s of ['gd-actions.js', ...scriptsFor(src)]) {
+      const f = path.join(PUBLIC, 'js', s);
+      if (fs.existsSync(f)) registrationsIn(fs.readFileSync(f, 'utf8')).forEach(n => registered.add(n));
+    }
     const orphans = [...used].filter(u => !registered.has(u));
     assert.deepStrictEqual(orphans, [],
       `${page}: these controls are wired to handlers nothing registers`);
