@@ -224,7 +224,7 @@
         const nm         = c.otherName || '؟';
         const nameJson   = JSON.stringify(nm).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         return `<button class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2"
-          onclick="${P}_inst.openThread('${escHtml(c.otherId)}', ${nameJson})">
+          data-act-click="gdmOpenThread" data-inst="${P}" data-other-id="${escHtml(c.otherId)}" data-other-name="${escHtml(nm)}">
           <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
             style="width:38px;height:38px;background:#e2f0ee;color:var(--teal,#0f7b6c);font-weight:700">
             ${escHtml(nm.charAt(0).toUpperCase())}
@@ -399,3 +399,11 @@
 
   window.GDMessages = GDMessages;
 })();
+
+// One delegated handler for all three dashboards: the instance prefix travels
+// in data-inst, so nothing has to be re-bound after a re-render.
+if (window.gdAction) gdAction("gdmOpenThread", function (e, d) {
+  var inst = window[d.inst + "_inst"];
+  if (!inst) { console.error("[gd-messages] no instance", d.inst); return; }
+  inst.openThread(d.otherId, d.otherName);
+});

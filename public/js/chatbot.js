@@ -57,7 +57,7 @@
     document.head.appendChild(style);
 
     document.body.insertAdjacentHTML('beforeend', `
-<button id="chat-fab" onclick="cbToggle()" aria-label="GuideonBot">
+<button id="chat-fab" data-act-click="cbToggle" aria-label="GuideonBot">
   <div class="fab-badge">1</div>
   <svg id="fab-icon-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
   <svg id="fab-icon-x" viewBox="0 0 24 24" style="display:none"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -69,14 +69,14 @@
       <div class="cb-title">GuideonBot 🇴🇲</div>
       <div class="cb-status"><div class="cb-dot"></div><span>Online · AI Tourism Assistant</span></div>
     </div>
-    <button class="cb-clear" onclick="cbClear()"><i class="bi bi-trash" aria-hidden="true"></i> Clear</button>
-    <button class="cb-close" onclick="cbToggle()">✕</button>
+    <button class="cb-clear" data-act-click="cbClear"><i class="bi bi-trash" aria-hidden="true"></i> Clear</button>
+    <button class="cb-close" data-act-click="cbToggle">✕</button>
   </div>
   <div class="cb-msgs" id="cb-msgs"></div>
   <div class="cb-chips" id="cb-chips"></div>
   <div class="cb-input-row">
-    <textarea id="cb-input" rows="1" placeholder="Ask about Oman tours, destinations, tips…" onkeydown="cbKey(event)" oninput="cbResize(this)" maxlength="500"></textarea>
-    <button id="cb-send" onclick="cbSend()">
+    <textarea id="cb-input" rows="1" placeholder="Ask about Oman tours, destinations, tips…" data-act-keydown="cbKey" data-act-input="cbResize" maxlength="500"></textarea>
+    <button id="cb-send" data-act-click="cbSend">
       <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
     </button>
   </div>
@@ -228,3 +228,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
   else inject();
 })();
+
+// Delegated bindings — this widget is injected into every page, so a single
+// inline handler here would keep the whole site on script-src-attr unsafe-inline.
+if (window.gdAction) {
+  gdAction("cbToggle", function () { cbToggle(); });
+  gdAction("cbClear",  function () { cbClear(); });
+  gdAction("cbSend",   function () { cbSend(); });
+  gdAction("cbKey",    function (e) { cbKey(e); });
+  gdAction("cbResize", function () { cbResize(this); });
+}

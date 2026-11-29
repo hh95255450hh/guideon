@@ -18,7 +18,7 @@
     `;
     box.innerHTML = `
       <style>@keyframes ogslide{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}</style>
-      <button onclick="document.getElementById('ogNewsletter').remove();localStorage.setItem('og_newsletter_dismissed','1')"
+      <button data-act-click="ogNewsletterDismiss"
         style="position:absolute;top:8px;right:10px;background:none;border:none;font-size:20px;cursor:pointer;color:#999">×</button>
       <div style="font-size:28px;margin-bottom:6px"><i class="bi bi-tree" aria-hidden="true"></i></div>
       <h5 style="margin:0 0 6px;font-weight:800;color:#0f7b6c">Get Oman travel tips</h5>
@@ -65,3 +65,8 @@
   if (document.readyState === 'complete') setTimeout(show, 8000);
   else window.addEventListener('load', () => setTimeout(show, 8000));
 })();
+
+if (window.gdAction) gdAction("ogNewsletterDismiss", function () {
+  var b = document.getElementById("ogNewsletter"); if (b) b.remove();
+  try { localStorage.setItem("og_newsletter_dismissed", "1"); } catch (e) {}
+});

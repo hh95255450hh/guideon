@@ -60,7 +60,7 @@
     if (grid && acts.length > 0) {
       grid.innerHTML = acts.map(a => `
         <div class="col-md-6 col-lg-4">
-          <div class="activity-card" onclick="location.href='${esc(a.link || '/search.html')}'">
+          <div class="activity-card" data-act-click="gdNav" data-href="${esc(a.link || '/search.html')}">
             ${a.image ? `<div class="activity-img" style="background-image:url('${esc(a.image)}')"></div>` : '<div class="activity-img" style="background:linear-gradient(135deg,#0f1c3e,#0f7b6c)"></div>'}
             <div class="activity-body">
               ${a.badge ? `<div class="activity-badge">${esc(a.badge)}</div>` : ''}

@@ -17,14 +17,51 @@ function strictPages() {
     .map(p => p.replace(/^\//, ''));
 }
 
+/** The /js/*.js files a page loads, plus the ones those pull in at runtime. */
+function scriptsFor(pageSrc) {
+  const direct = [...pageSrc.matchAll(/src="\/js\/([a-z0-9-]+\.js)/gi)].map(m => m[1]);
+  const out = new Set(direct);
+  // common-widgets injects others (navbar, notifications, polish…) at runtime,
+  // so follow one level: a handler in those lands on the page just the same.
+  for (const s of direct) {
+    const f = path.join(PUBLIC, 'js', s);
+    if (!fs.existsSync(f)) continue;
+    const src = fs.readFileSync(f, 'utf8');
+    [...src.matchAll(/['"]\/js\/([a-z0-9-]+\.js)/gi)].forEach(m => out.add(m[1]));
+  }
+  return [...out];
+}
+
+function inlineHandlersIn(src) {
+  // A property assignment (el.onclick = fn) is fine under CSP; only an HTML
+  // attribute is a violation, so require whitespace before the name.
+  return [...src.matchAll(INLINE)].map(m => m[0].trim());
+}
+
 test('csp: a page served script-src-attr none has no inline handlers left', () => {
   for (const page of strictPages()) {
     const file = path.join(PUBLIC, page);
     assert.ok(fs.existsSync(file), `CSP_STRICT_PAGES lists ${page}, which does not exist`);
-    const src = fs.readFileSync(file, 'utf8');
-    const found = [...src.matchAll(INLINE)].map(m => m[0].trim());
-    assert.deepStrictEqual(found, [],
+    assert.deepStrictEqual(inlineHandlersIn(fs.readFileSync(file, 'utf8')), [],
       `${page} is served with script-src-attr 'none' but still has inline handlers — they will silently stop working`);
+  }
+});
+
+// The mistake this exists to prevent: login.html's own markup was clean, so it
+// went on the strict list — but chatbot.js renders the chat widget with inline
+// handlers, and those died silently on every strict page. A page is only ready
+// when everything it loads is ready too.
+test('csp: the scripts a strict page loads are clean as well', () => {
+  for (const page of strictPages()) {
+    const pageSrc = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
+    for (const script of scriptsFor(pageSrc)) {
+      const f = path.join(PUBLIC, 'js', script);
+      if (!fs.existsSync(f)) continue;
+      const found = inlineHandlersIn(fs.readFileSync(f, 'utf8'))
+        .filter(h => !/^\s*\*/.test(h));   // ignore prose in comments
+      assert.deepStrictEqual(found, [],
+        `${page} is strict but loads js/${script}, which still renders inline handlers`);
+    }
   }
 });
 
