@@ -88,12 +88,20 @@ app.use(helmet({
  * Note that simply REMOVING scriptSrcAttr would not help — CSP falls back to
  * script-src, which allows 'unsafe-inline'. It has to be set to 'none'.
  */
-const CSP_STRICT_PAGES = new Set([
-  '/faq.html', '/faq',
-  '/login.html', '/login',
-  '/two-factor.html', '/two-factor',
-  '/contact.html',
-]);
+// EMPTY ON PURPOSE — see the note below before adding a page back.
+//
+// A page's own HTML is only half of it: the shared scripts every page loads
+// (gd-navbar, common-widgets, chatbot, gd-gallery, gd-video-upload) render
+// their markup with inline handlers too. Converting a page's file and then
+// serving it script-src-attr 'none' left the page's own controls working but
+// silently killed the navbar, chat and gallery buttons on it — caught in the
+// browser, where the console filled with CSP violations from those scripts.
+//
+// So the shared scripts have to go first; a page may only join this list once
+// it AND every script it loads are free of inline handlers. The test
+// csp-inline-handlers now checks the scripts too, so this cannot be forgotten
+// a second time.
+const CSP_STRICT_PAGES = new Set([]);
 
 app.use((req, res, next) => {
   if (req.method === 'GET' && CSP_STRICT_PAGES.has(req.path)) {
