@@ -90,6 +90,9 @@ app.use(helmet({
  */
 const CSP_STRICT_PAGES = new Set([
   '/faq.html', '/faq',
+  '/login.html', '/login',
+  '/two-factor.html', '/two-factor',
+  '/contact.html',
 ]);
 
 app.use((req, res, next) => {

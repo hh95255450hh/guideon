@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -39,7 +41,7 @@
 <nav class="navbar navbar-dark">
   <div class="container d-flex justify-content-between align-items-center">
     <a class="navbar-brand" href="/"><img src="/logo.png" alt="Guideon" height="52"></a>
-    <button class="btn btn-sm btn-outline-light lang-toggle" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+    <button class="btn btn-sm btn-outline-light lang-toggle" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
   </div>
 </nav>
 
@@ -56,7 +58,7 @@
 
           <div id="errMsg" class="alert alert-danger d-none small"></div>
 
-          <form id="loginForm" onsubmit="doLogin(event)">
+          <form id="loginForm" data-act-submit="doLogin__event">
             <div class="mb-3">
               <label class="form-label fw-600 small" data-i18n="email_lbl">Email Address</label>
               <input type="email" class="form-control" id="email" data-i18n-ph="email_ph" placeholder="you@example.com" required>
@@ -80,7 +82,7 @@
           </div>
 
           <!-- 2FA step (hidden until needed) -->
-          <form id="twoFaForm" class="d-none" onsubmit="doVerify2FA(event)">
+          <form id="twoFaForm" class="d-none" data-act-submit="doVerify2FA__event">
             <div class="text-center mb-3">
               <div style="font-size:2.5rem"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
               <h5 class="fw-800 mt-2" data-i18n="tfa_title">Two-Factor Authentication</h5>
@@ -91,7 +93,7 @@
             </div>
             <button type="submit" class="btn-teal btn w-100 py-2" id="tfaSubmitBtn" data-i18n="tfa_verify_btn">Verify</button>
             <div class="text-center mt-3 small">
-              <a href="#" onclick="event.preventDefault();cancel2FA();" class="text-muted text-decoration-none" data-i18n="tfa_use_backup">Lost your phone? Use a backup code instead</a>
+              <a href="#" data-act-click="cancel2FA_link" class="text-muted text-decoration-none" data-i18n="tfa_use_backup">Lost your phone? Use a backup code instead</a>
             </div>
           </form>
 
@@ -100,7 +102,7 @@
             <a href="/register.html" class="fw-600" style="color:var(--teal)" data-i18n="signup_link">Sign Up</a>
           </p>
           <p class="text-center small text-muted mt-2">
-            <a href="#" onclick="event.preventDefault();resendVerification();" class="text-decoration-none" data-i18n="resend_verify_link">Didn't get verification email? Resend</a>
+            <a href="#" data-act-click="resendVerification_link" class="text-decoration-none" data-i18n="resend_verify_link">Didn't get verification email? Resend</a>
           </p>
         </div>
       </div>
@@ -263,6 +265,17 @@ function cancel2FA() {
 </script>
 <script src="/js/pwa.js?v=16" defer></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("cancel2FA_link", function (e) { e.preventDefault(); cancel2FA(); });
+gdAction("resendVerification_link", function (e) { e.preventDefault(); resendVerification(); });
+gdAction("dismissBanner", function () { var b = this.closest('div[style]'); if (b) b.remove(); });
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("doLogin__event", function (e, d) { doLogin(e); });
+gdAction("doVerify2FA__event", function (e, d) { doVerify2FA(e); });
+
 window.addEventListener('load', () => {
   setTimeout(() => {
     const t = document.createElement('div');
@@ -272,7 +285,7 @@ window.addEventListener('load', () => {
       <div style="opacity:.92;line-height:1.5">اكتشف أفضل المرشدين السياحيين في عُمان.<br>سجّل حسابك مجاناً الآن!</div>
       <div style="margin-top:12px;display:flex;gap:8px">
         <a href="/register.html" style="background:#fff;color:#0f7b6c;padding:6px 16px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.85rem">إنشاء حساب</a>
-        <button onclick="this.closest('div[style]').remove()" style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.85rem">لاحقاً</button>
+        <button data-act-click="dismissBanner" style="background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:.85rem">لاحقاً</button>
       </div>`;
     document.body.appendChild(t);
     const s = document.createElement('style');

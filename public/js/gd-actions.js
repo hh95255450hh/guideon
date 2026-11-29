@@ -87,6 +87,42 @@
     return out;
   }
 
+  // ── Generic handlers ────────────────────────────────────────────────────
+  // Three shapes made up most of the inline handlers on the site, and giving
+  // them one implementation each avoids hundreds of near-identical shims.
+
+  // <a data-act-click="gdNav" data-href="/search.html?x=1">
+  // Same-origin navigation only: the attribute is frequently built from data,
+  // and this must not become an open redirect into a javascript: URL.
+  gdAction('gdNav', function (e, d) {
+    var href = d.href || '';
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^https?:/i.test(href)) return;
+    if (/^https?:/i.test(href) && href.indexOf(location.origin) !== 0) return;
+    e.preventDefault();
+    location.href = href;
+  });
+
+  // <input data-act-change="gdSetField" data-target="SLIDES" data-i="3" data-field="title_en">
+  // Writes this control's value into window[target][i][field]; with
+  // data-then, calls that registered handler afterwards to re-render.
+  gdAction('gdSetField', function (e, d) {
+    var bag = window[d.target];
+    if (!bag) { console.error('[gd-actions] gdSetField: no such collection', d.target); return; }
+    var row = d.i === undefined ? bag : bag[Number(d.i)];
+    if (!row) { console.error('[gd-actions] gdSetField: no row', d.target, d.i); return; }
+    var v = this.type === 'checkbox' ? this.checked : this.value;
+    row[d.field] = d.trim === '1' && typeof v === 'string' ? v.trim() : v;
+    if (d.then && REG[d.then]) REG[d.then].call(this, e, d);
+  });
+
+  // <button data-act-click="gdCall" data-fn="renderSlides"> — a bare global
+  // call whose name is only known at render time.
+  gdAction('gdCall', function (e, d) {
+    var fn = window[d.fn];
+    if (typeof fn !== 'function') { console.error('[gd-actions] gdCall: not a function', d.fn); return; }
+    fn.call(this, e);
+  });
+
   window.gdAction = gdAction;
   window.gdActions = gdActions;
   window.gdMissingActions = gdMissingActions;

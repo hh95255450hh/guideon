@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -117,7 +119,7 @@
         <li class="nav-item"><a class="nav-link" href="/how-it-works.html" data-i18n="footer_howitworks">How it works</a></li>
         <li class="nav-item"><a class="nav-link active" href="/contact.html" data-i18n="nav_contact">Contact</a></li>
         <li class="nav-item"><a class="nav-link" href="/login.html" data-i18n="nav_login">Log In</a></li>
-        <li class="nav-item"><button class="btn btn-sm btn-outline-light" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button></li>
+        <li class="nav-item"><button class="btn btn-sm btn-outline-light" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button></li>
       </ul>
     </div>
   </div>
@@ -145,7 +147,7 @@
     <div class="row g-3">
       <div class="col-md-6 col-lg-4">
         <div class="email-card">
-          <button class="ec-copy" onclick="copyEmail('admin@guideon.om', this)" data-i18n="copy">Copy</button>
+          <button class="ec-copy" data-act-click="copyEmail__a0_this" data-a0="admin@guideon.om" data-i18n="copy">Copy</button>
           <div class="ec-icon"><i class="bi bi-envelope-arrow-down" aria-hidden="true"></i></div>
           <h5 data-i18n="contact_addr_info">General Inquiries</h5>
           <a class="ec-addr" href="mailto:admin@guideon.om">admin@guideon.om</a>
@@ -155,7 +157,7 @@
 
       <div class="col-md-6 col-lg-4">
         <div class="email-card">
-          <button class="ec-copy" onclick="copyEmail('admin@guideon.om', this)" data-i18n="copy">Copy</button>
+          <button class="ec-copy" data-act-click="copyEmail__a0_this" data-a0="admin@guideon.om" data-i18n="copy">Copy</button>
           <div class="ec-icon">🛟</div>
           <h5 data-i18n="contact_addr_support">Customer Support</h5>
           <a class="ec-addr" href="mailto:admin@guideon.om">admin@guideon.om</a>
@@ -165,7 +167,7 @@
 
       <div class="col-md-6 col-lg-4">
         <div class="email-card">
-          <button class="ec-copy" onclick="copyEmail('admin@guideon.om', this)" data-i18n="copy">Copy</button>
+          <button class="ec-copy" data-act-click="copyEmail__a0_this" data-a0="admin@guideon.om" data-i18n="copy">Copy</button>
           <div class="ec-icon"><i class="bi bi-calendar-event" aria-hidden="true"></i></div>
           <h5 data-i18n="contact_addr_bookings">Bookings & Tours</h5>
           <a class="ec-addr" href="mailto:admin@guideon.om">admin@guideon.om</a>
@@ -175,7 +177,7 @@
 
       <div class="col-md-6 col-lg-4">
         <div class="email-card">
-          <button class="ec-copy" onclick="copyEmail('admin@guideon.om', this)" data-i18n="copy">Copy</button>
+          <button class="ec-copy" data-act-click="copyEmail__a0_this" data-a0="admin@guideon.om" data-i18n="copy">Copy</button>
           <div class="ec-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
           <h5 data-i18n="contact_addr_admin">Verification & Licensing</h5>
           <a class="ec-addr" href="mailto:admin@guideon.om">admin@guideon.om</a>
@@ -185,7 +187,7 @@
 
       <div class="col-md-6 col-lg-4">
         <div class="email-card">
-          <button class="ec-copy" onclick="copyEmail('admin@guideon.om', this)" data-i18n="copy">Copy</button>
+          <button class="ec-copy" data-act-click="copyEmail__a0_this" data-a0="admin@guideon.om" data-i18n="copy">Copy</button>
           <div class="ec-icon"><i class="bi bi-robot" aria-hidden="true"></i></div>
           <h5 data-i18n="contact_addr_noreply">Automated Messages</h5>
           <a class="ec-addr">admin@guideon.om</a>
@@ -383,42 +385,42 @@
     <p class="section-sub" data-i18n="contact_faq_sub">Quick answers about how email and communication work on Guideon.</p>
 
     <div class="faq-mini">
-      <div class="q" onclick="this.parentElement.classList.toggle('open')">
+      <div class="q" data-act-click="this_parentElement_classList_toggle__a0" data-a0="open">
         <span data-i18n="contact_faq_q1">Why didn't I receive my booking confirmation email?</span><span class="arr">▼</span>
       </div>
       <div class="a"><p data-i18n="contact_faq_a1">Check your spam/junk folder first — emails from <code>admin@guideon.om</code> can occasionally land there. If still missing after 10 minutes, log in and check your dashboard, or contact <a href="mailto:admin@guideon.om">admin@guideon.om</a>.</p></div>
     </div>
 
     <div class="faq-mini">
-      <div class="q" onclick="this.parentElement.classList.toggle('open')">
+      <div class="q" data-act-click="this_parentElement_classList_toggle__a0" data-a0="open">
         <span data-i18n="contact_faq_q2">Can I reply to automated emails?</span><span class="arr">▼</span>
       </div>
       <div class="a"><p data-i18n="contact_faq_a2">Yes! When you click "Reply" on any Guideon email, your response is automatically routed to <code>admin@guideon.om</code> and reaches our support team within seconds.</p></div>
     </div>
 
     <div class="faq-mini">
-      <div class="q" onclick="this.parentElement.classList.toggle('open')">
+      <div class="q" data-act-click="this_parentElement_classList_toggle__a0" data-a0="open">
         <span data-i18n="contact_faq_q3">How do I stop receiving marketing emails?</span><span class="arr">▼</span>
       </div>
       <div class="a"><p data-i18n="contact_faq_a3">Every newsletter has an "Unsubscribe" link at the bottom. You can also log in and adjust your notification preferences in your account settings. Booking-related emails (confirmations, refunds) cannot be disabled for security reasons.</p></div>
     </div>
 
     <div class="faq-mini">
-      <div class="q" onclick="this.parentElement.classList.toggle('open')">
+      <div class="q" data-act-click="this_parentElement_classList_toggle__a0" data-a0="open">
         <span data-i18n="contact_faq_q4">Are my messages and data secure?</span><span class="arr">▼</span>
       </div>
       <div class="a"><p data-i18n="contact_faq_a4">Absolutely. All emails use TLS encryption in transit, and we authenticate our domain with SPF, DKIM, and DMARC to prevent spoofing. Read our <a href="/privacy.html">Privacy Policy</a> for details.</p></div>
     </div>
 
     <div class="faq-mini">
-      <div class="q" onclick="this.parentElement.classList.toggle('open')">
+      <div class="q" data-act-click="this_parentElement_classList_toggle__a0" data-a0="open">
         <span data-i18n="contact_faq_q5">What languages do you support?</span><span class="arr">▼</span>
       </div>
       <div class="a"><p data-i18n="contact_faq_a5">All our emails and support channels are fully bilingual (English & Arabic). You'll receive both versions in the same email, and our team replies in your preferred language.</p></div>
     </div>
 
     <div class="faq-mini">
-      <div class="q" onclick="this.parentElement.classList.toggle('open')">
+      <div class="q" data-act-click="this_parentElement_classList_toggle__a0" data-a0="open">
         <span data-i18n="contact_faq_q6">How fast do you reply?</span><span class="arr">▼</span>
       </div>
       <div class="a"><p data-i18n="contact_faq_a6">WhatsApp: under 1 hour. Email: under 24 hours (usually 2–4 hours during Oman business hours). Urgent booking issues are prioritized and replied to within 30 minutes during business hours.</p></div>
@@ -461,6 +463,14 @@
 <script defer src="/js/bootstrap.bundle.min.js"></script>
 <script src="/js/i18n.js?v=59"></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("copyEmail__a0_this", function (e, d) { copyEmail(d.a0, this); });
+gdAction("this_parentElement_classList_toggle__a0", function (e, d) { this.parentElement.classList.toggle(d.a0); });
+
 // ─── Copy email to clipboard ───────────────────────────────────────────────
 function copyEmail(addr, btn) {
   navigator.clipboard.writeText(addr).then(() => {
