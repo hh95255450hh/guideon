@@ -26,7 +26,8 @@ router.post('/wishlist/share', requireLogin, wishlist.share);
 router.get('/wishlist/:id',     wishlist.get);
 
 router.post('/newsletter/subscribe',   subscribeLimiter, newsletter.subscribe);
-router.post('/newsletter/unsubscribe', newsletter.unsubscribe);
+router.post('/newsletter/unsubscribe', subscribeLimiter, newsletter.unsubscribe);
+router.get('/newsletter/unsubscribe',  subscribeLimiter, newsletter.unsubscribe);  // one-click links from email clients
 
 router.post('/contact/send', contactLimiter, contact.send);
 

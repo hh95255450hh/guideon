@@ -55,12 +55,71 @@ exports.subscribe = async (req, res) => {
 };
 
 // POST /api/newsletter/unsubscribe
+/**
+ * Unsubscribe links must prove they came from an email WE sent.
+ *
+ * This endpoint used to deactivate any address given to it, with no proof of
+ * ownership and no login — anyone who knew or guessed an address could remove
+ * it, and the whole list could be wiped by replaying known addresses.
+ *
+ * The token is derived, not stored, so no migration is needed: it is an HMAC
+ * of the address under the server secret, carried together with the address in
+ * one opaque value. Comparison is constant-time so the endpoint cannot be used
+ * to discover a valid token byte by byte.
+ */
+const crypto = require('crypto');
+const SECRET = process.env.SESSION_SECRET || process.env.JWT_SECRET || '';
+const b64u = b => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+
+function sign(email) {
+  return b64u(crypto.createHmac('sha256', SECRET).update(String(email).toLowerCase()).digest()).slice(0, 32);
+}
+/** The value to put in an unsubscribe link: `?t=<token>`. */
+function unsubToken(email) {
+  return `${b64u(String(email).toLowerCase())}.${sign(email)}`;
+}
+/** The address a token vouches for, or null. */
+function readUnsubToken(t) {
+  if (!SECRET || typeof t !== 'string' || !t.includes('.')) return null;
+  const [enc, mac] = t.split('.');
+  let email;
+  try { email = unb64u(enc); } catch { return null; }
+  // Node's base64 decoder skips characters it does not recognise, so several
+  // different encodings decode to the same address. Demand the canonical one,
+  // otherwise the token is malleable: an attacker can mint endless variants
+  // that all validate.
+  if (b64u(email) !== enc) return null;
+  const expected = sign(email);
+  const a = Buffer.from(mac || ''), b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  return email;
+}
+
+exports.unsubToken = unsubToken;
+
 exports.unsubscribe = async (req, res) => {
   try {
-    const { email } = req.body;
-    if (!email) return res.status(400).json({ success: false, message: 'Email is required.' });
-    const sub = await subs.findByField('email', email.toLowerCase());
+    const t = req.body?.t || req.body?.token || req.query?.t;
+    let email = t ? readUnsubToken(t) : null;
+
+    // A signed-in user may always unsubscribe their own address without a link.
+    if (!email && req.session?.userId && req.user?.email) {
+      const asked = String(req.body?.email || '').toLowerCase();
+      if (!asked || asked === String(req.user.email).toLowerCase()) email = req.user.email;
+    }
+
+    if (!email) {
+      return res.status(403).json({
+        success: false,
+        message: 'رابط إلغاء الاشتراك غير صالح · This unsubscribe link is invalid or has expired.',
+      });
+    }
+
+    const sub = await subs.findByField('email', String(email).toLowerCase());
     if (sub) await subs.update(sub.id, { isActive: false });
+    // Same answer whether or not the address was on the list: the endpoint must
+    // not report who is subscribed.
     res.json({ success: true, message: 'You have been unsubscribed.' });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Server error.' });

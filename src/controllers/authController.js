@@ -523,11 +523,23 @@ exports.updateProfile = async (req, res) => {
     if (nationality)              changes.nationality = nationality;
     if (preferredLanguage)        changes.preferredLanguage = preferredLanguage;
     // Company-specific fields
-    if (companyName !== undefined)        changes.companyName = companyName;
-    if (companyRegNo !== undefined)       changes.companyRegNo = companyRegNo;
-    if (companyServices !== undefined)    changes.companyServices = companyServices;
-    if (companyDestinations !== undefined)changes.companyDestinations = companyDestinations;
-    if (companyDescription !== undefined) changes.companyDescription = companyDescription;
+    // These went into the database exactly as sent, and the admin panel used to
+    // render several of them as raw HTML — a provider could store a script in
+    // its own profile and have it run in a super-admin's session. The panel now
+    // escapes on output, which is the real fix; this bounds what gets stored so
+    // a future unescaped sink is not instantly exploitable, and keeps one
+    // oversized field from bloating every row.
+    const text  = (v, max) => (v == null ? '' : String(v).slice(0, max));
+    const list  = (v, max, each) => (Array.isArray(v) ? v : String(v ?? '').split(','))
+      .map(x => String(x ?? '').trim().slice(0, each))
+      .filter(Boolean)
+      .slice(0, max);
+
+    if (companyName !== undefined)        changes.companyName = text(companyName, 160);
+    if (companyRegNo !== undefined)       changes.companyRegNo = text(companyRegNo, 60);
+    if (companyServices !== undefined)    changes.companyServices = list(companyServices, 30, 80);
+    if (companyDestinations !== undefined)changes.companyDestinations = list(companyDestinations, 40, 80);
+    if (companyDescription !== undefined) changes.companyDescription = text(companyDescription, 4000);
     if (packages !== undefined)           changes.packages = packages;
     if (videoUrl !== undefined)           changes.videoUrl = videoUrl;
     if (videoFileUrl !== undefined)       changes.videoFileUrl = (typeof videoFileUrl === 'string' && /^https?:\/\//.test(videoFileUrl)) ? videoFileUrl : '';

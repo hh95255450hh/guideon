@@ -559,6 +559,16 @@ function htmlToText(html) {
     .trim();
 }
 
+// `to` may be a single address or a list; the header describes one recipient,
+// so sign the first. Required lazily to avoid a require cycle with the
+// controller, and never allowed to break an email if it throws.
+function unsubTokenFor(to) {
+  try {
+    const addr = Array.isArray(to) ? to[0] : to;
+    return require('../controllers/newsletterController').unsubToken(addr);
+  } catch { return ''; }
+}
+
 async function send(to, subject, html) {
   const resend = getResend();
   if (!resend) {
@@ -578,7 +588,10 @@ async function send(to, subject, html) {
       text: htmlToText(html),
       reply_to: REPLY_TO,
       headers: {
-        'List-Unsubscribe': `<mailto:admin@guideon.om?subject=Unsubscribe>, <${APP_URL}/api/newsletter/unsubscribe>`,
+        // The one-click POST below carries no body, so the address has to be
+        // in the URL — signed, because the endpoint now refuses to deactivate
+        // an address without proof the link came from us.
+        'List-Unsubscribe': `<mailto:admin@guideon.om?subject=Unsubscribe>, <${APP_URL}/api/newsletter/unsubscribe?t=${encodeURIComponent(unsubTokenFor(to))}>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
         'X-Entity-Ref-ID': `guideon-${Date.now()}`,
         'X-Mailer': 'Guideon Platform',

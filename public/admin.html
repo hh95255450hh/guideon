@@ -995,9 +995,11 @@ async function loadAudit() {
         <td class="small text-nowrap">${new Date(e.createdAt).toLocaleString()}</td>
         <td>${e.adminName || e.adminId}</td>
         <td><code class="small">${e.action}</code></td>
-        <td class="small">${e.targetType || ''} ${e.targetId ? '<br><code style="font-size:.7rem">'+e.targetId+'</code>' : ''}</td>
-        <td class="small" style="max-width:300px"><pre style="font-size:.7rem;margin:0;white-space:pre-wrap">${JSON.stringify(e.details, null, 1)}</pre></td>
-        <td class="small text-muted">${e.ip || ''}</td>
+        <td class="small">${gdEsc(e.targetType || '')} ${e.targetId ? '<br><code style="font-size:.7rem">'+gdEsc(e.targetId)+'</code>' : ''}</td>
+        <!-- details carries user-supplied values (e.g. a provider's own name);
+             JSON.stringify escapes quotes for JS, NOT < and > for HTML. -->
+        <td class="small" style="max-width:300px"><pre style="font-size:.7rem;margin:0;white-space:pre-wrap">${gdEsc(JSON.stringify(e.details, null, 1))}</pre></td>
+        <td class="small text-muted">${gdEsc(e.ip || '')}</td>
       </tr>`).join('');
   } catch (e) {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">'+e.message+'</td></tr>';
@@ -1238,10 +1240,10 @@ async function loadPending() {
               </div>
               <div class="small text-muted mb-2">${window.gdEsc(g.email)}${g.phone ? ' · ' + window.gdEsc(g.phone) : ''}</div>
               <div class="row g-2 small">
-                ${g.isMinistryLicensed && g.licenceNumber ? `<div class="col-auto"><strong>${I18N.t('gp_licence_no')}</strong> <code>${g.licenceNumber}</code></div>` : ''}
-                ${g.languages?.length  ? `<div class="col-auto"><strong>${I18N.t('langs_spoken')}:</strong> ${g.languages.join(', ')}</div>` : ''}
+                ${g.isMinistryLicensed && g.licenceNumber ? `<div class="col-auto"><strong>${I18N.t('gp_licence_no')}</strong> <code>${gdEsc(g.licenceNumber)}</code></div>` : ''}
+                ${g.languages?.length  ? `<div class="col-auto"><strong>${I18N.t('langs_spoken')}:</strong> ${g.languages.map(gdEsc).join(', ')}</div>` : ''}
                 ${g.destinations?.length ? `<div class="col-auto"><strong>${I18N.t("gp_dests")}:</strong> ${(g.destinations||[]).map(window.gdEsc).join(", ")}</div>` : ''}
-                ${g.specialisations?.length ? `<div class="col-auto"><strong>${I18N.t('specialisations')}:</strong> ${g.specialisations.join(', ')}</div>` : ''}
+                ${g.specialisations?.length ? `<div class="col-auto"><strong>${I18N.t('specialisations')}:</strong> ${g.specialisations.map(gdEsc).join(', ')}</div>` : ''}
                 ${g.pricePerDay ? `<div class="col-auto"><strong>${I18N.t('price_day')}:</strong> OMR ${g.pricePerDay}/day</div>` : ''}
               </div>
               ${g.bio ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${window.gdEsc(g.bio)}</div>` : ''}
@@ -1269,11 +1271,11 @@ async function loadPending() {
               <div class="small text-muted mb-2">${I18N.t('contact_person')}: ${gdEsc(c.fullName)} · ${gdEsc(c.email)}${c.phone ? ' · ' + gdEsc(c.phone) : ''}</div>
               <div class="row g-2 small">
                 ${c.companyRegNo ? `<div class="col-auto"><strong>${I18N.t('reg_no_col')}:</strong> <code>${gdEsc(c.companyRegNo)}</code></div>` : ''}
-                ${c.companyWebsite ? `<div class="col-auto"><strong>Website:</strong> <a href="${c.companyWebsite}" target="_blank" rel="noopener">${c.companyWebsite}</a></div>` : ''}
-                ${c.companyServices?.length ? `<div class="col-12"><strong>${I18N.t('col_services')}:</strong> ${c.companyServices.join(', ')}</div>` : ''}
-                ${c.companyDestinations?.length ? `<div class="col-12"><strong>${I18N.t('gp_dests')}:</strong> ${c.companyDestinations.join(', ')}</div>` : ''}
+                ${c.companyWebsite ? `<div class="col-auto"><strong>Website:</strong> <a href="${gdSafeUrl(c.companyWebsite)}" target="_blank" rel="noopener">${gdEsc(c.companyWebsite)}</a></div>` : ''}
+                ${c.companyServices?.length ? `<div class="col-12"><strong>${I18N.t('col_services')}:</strong> ${c.companyServices.map(gdEsc).join(', ')}</div>` : ''}
+                ${c.companyDestinations?.length ? `<div class="col-12"><strong>${I18N.t('gp_dests')}:</strong> ${c.companyDestinations.map(gdEsc).join(', ')}</div>` : ''}
               </div>
-              ${c.companyDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${c.companyDescription}</div>` : ''}
+              ${c.companyDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(c.companyDescription)}</div>` : ''}
             </div>
             <div class="d-flex flex-column gap-2 ms-2">
               <button class="btn-approve" onclick="verifyCompany('${jattr(c.id)}','${jattr(c.companyName||c.fullName)}')">${I18N.t('approve_btn2')}</button>
@@ -1296,11 +1298,11 @@ async function loadPending() {
               </div>
               <div class="small text-muted mb-2">${t.fullName ? esc(t.fullName) + ' · ' : ''}${esc(t.email)}${t.phone ? ' · ' + esc(t.phone) : ''}</div>
               <div class="row g-2 small">
-                ${t.teamCategory ? `<div class="col-auto"><strong>${I18N.t('category') || 'التصنيف'}:</strong> ${t.teamCategory}</div>` : ''}
+                ${t.teamCategory ? `<div class="col-auto"><strong>${I18N.t('category') || 'التصنيف'}:</strong> ${gdEsc(t.teamCategory)}</div>` : ''}
                 ${t.teamGovernorate ? `<div class="col-auto"><strong>${I18N.t('governorate') || 'المحافظة'}:</strong> ${t.teamGovernorate}</div>` : ''}
                 ${t.membersCount ? `<div class="col-auto"><strong>${I18N.t('members') || 'الأعضاء'}:</strong> ${t.membersCount}</div>` : ''}
               </div>
-              ${t.teamDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${t.teamDescription}</div>` : ''}
+              ${t.teamDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(t.teamDescription)}</div>` : ''}
             </div>
             <div class="d-flex flex-column gap-2 ms-2">
               <button class="btn-approve" onclick="verifyTeam('${jattr(t.id)}','${jattr(t.teamName||t.fullName||'')}')">${I18N.t('approve_btn2') || 'توثيق ✓'}</button>
@@ -1369,7 +1371,7 @@ function renderGuides() {
           ? `<span class="mot-badge mot-licensed">${I18N.t('mot_licensed_badge')}</span>`
           : `<span class="mot-badge mot-unlicensed">${I18N.t('mot_unlicensed_badge')}</span>`}
       </td>
-      <td><code class="small">${g.licenceNumber || '—'}</code></td>
+      <td><code class="small">${gdEsc(g.licenceNumber) || '—'}</code></td>
       <td class="small">${(g.destinations||[]).join(', ') || '—'}</td>
       <td class="small">${stars(g.rating)} <span class="text-muted">(${g.totalReviews||0})</span></td>
       <td class="small fw-600">${g.pricePerDay || '—'}</td>
@@ -1442,9 +1444,9 @@ function renderCompanies() {
         <div class="small fw-600">${window.gdEsc(c.fullName)}</div>
         ${contactLinks(c)}
       </td>
-      <td><code class="small">${c.companyRegNo || '—'}</code></td>
-      <td class="small">${(c.companyServices||[]).slice(0,3).join(', ') || '—'}</td>
-      <td class="small">${(c.companyDestinations||[]).slice(0,3).join(', ') || '—'}</td>
+      <td><code class="small">${gdEsc(c.companyRegNo) || '—'}</code></td>
+      <td class="small">${(c.companyServices||[]).slice(0,3).map(gdEsc).join(', ') || '—'}</td>
+      <td class="small">${(c.companyDestinations||[]).slice(0,3).map(gdEsc).join(', ') || '—'}</td>
       <td class="small">${fdate(c.createdAt)}</td>
       <td>
         ${c.isVerified  && !c.isSuspended ? `<span class="gd-pill gd-pill--success">✓ ${I18N.t('status_approved')}</span>` : ''}
@@ -1490,10 +1492,10 @@ function renderTeams() {
     <tr>
       <td>
         <div class="fw-700"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> ${esc(t.teamName || t.fullName || '—')}</div>
-        <div class="small text-muted">${(t.teamDescription||'').slice(0,60)}</div>
+        <div class="small text-muted">${gdEsc((t.teamDescription||'').slice(0,60))}</div>
         <a class="small" href="/team-profile.html?id=${t.id}" target="_blank" style="color:var(--teal)">عرض الصفحة <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
       </td>
-      <td class="small">${TEAM_CAT[t.teamCategory] || t.teamCategory || '—'}</td>
+      <td class="small">${TEAM_CAT[t.teamCategory] || gdEsc(t.teamCategory) || '—'}</td>
       <td class="small">${t.teamGovernorate || '—'}${t.membersCount ? `<br><span class="text-muted">${t.membersCount} عضو</span>` : ''}</td>
       <td>${contactLinks(t)}</td>
       <td class="small">${fdate(t.createdAt)}</td>
@@ -2029,8 +2031,8 @@ function adminRenderThread(msgs){
   el.innerHTML=msgs.map(m=>{
     const mine=m.fromId===me;
     let body='';
-    if(m.attachmentUrl&&m.attachmentType==='image')body+=`<a href="${m.attachmentUrl}" target="_blank" rel="noopener"><img alt="" src="${m.attachmentUrl}" style="max-width:200px;border-radius:10px;display:block;margin-bottom:${m.content?'6px':'0'}"></a>`;
-    else if(m.attachmentUrl)body+=`<a href="${m.attachmentUrl}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline"><i class="bi bi-paperclip" aria-hidden="true"></i> ${admEsc(m.attachmentName||'file')}</a>`;
+    if(m.attachmentUrl&&m.attachmentType==='image')body+=`<a href="${gdSafeUrl(m.attachmentUrl)}" target="_blank" rel="noopener"><img alt="" src="${gdSafeUrl(m.attachmentUrl)}" style="max-width:200px;border-radius:10px;display:block;margin-bottom:${m.content?'6px':'0'}"></a>`;
+    else if(m.attachmentUrl)body+=`<a href="${gdSafeUrl(m.attachmentUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline"><i class="bi bi-paperclip" aria-hidden="true"></i> ${admEsc(m.attachmentName||'file')}</a>`;
     if(m.content)body+=`<div class="txt">${admEsc(m.content)}</div>`;
     const tick=mine?`<span class="tick">${m.isRead?'✓✓':'✓'}</span>`:'';
     return `<div class="gd-bubble ${mine?'mine':'theirs'}">${body}<div class="meta"><span>${admTime(m.createdAt)}</span>${tick}</div></div>`;
