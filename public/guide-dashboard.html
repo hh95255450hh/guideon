@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -44,12 +46,12 @@
     </button>
     <div class="collapse navbar-collapse" id="navMenu">
       <div class="navbar-controls ms-auto">
-        <button class="btn btn-sm btn-outline-light lang-toggle" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+        <button class="btn btn-sm btn-outline-light lang-toggle" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
         <span class="text-white opacity-75 small" id="navName"></span>
         <a href="/guides/guide-handbook-ar.pdf" target="_blank" class="btn btn-sm btn-outline-light" title="دليل الاستخدام"><i class="bi bi-book" aria-hidden="true"></i> <span data-i18n="nav_handbook">دليل الاستخدام</span></a>
         <a href="/instant.html" class="btn btn-sm btn-warning fw-bold" title="Instant requests"><i class="bi bi-lightning-charge" aria-hidden="true"></i> المرشد الفوري</a>
         <a href="/profile.html" class="btn btn-sm btn-outline-light" title="Edit Profile"><i class="bi bi-person" aria-hidden="true"></i> Edit Profile</a>
-        <button class="btn btn-sm btn-danger" onclick="doLogout()" data-i18n="nav_signout">Sign Out</button>
+        <button class="btn btn-sm btn-danger" data-act-click="doLogout" data-i18n="nav_signout">Sign Out</button>
       </div>
     </div>
   </div>
@@ -60,7 +62,7 @@
     <div class="d-flex align-items-center gap-3 mb-3">
       <div style="position:relative">
         <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;cursor:pointer;overflow:hidden" id="guideAvatar" data-act-click="gdClickTarget" data-target-id="avatarInput" title="Click to change photo">?</div>
-        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" data-act-change="uploadPhoto__this">
         <div style="position:absolute;bottom:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.55rem;border-radius:0 0 50% 50%;width:56px;text-align:center;padding:2px 0;pointer-events:none"><i class="bi bi-camera" aria-hidden="true"></i></div>
       </div>
       <div>
@@ -123,7 +125,7 @@
         </div>
         <div id="guideMsgConvoView">
           <div class="p-2 border-bottom">
-            <button class="btn btn-sm btn-teal w-100" onclick="guideContactSupport()" data-i18n="contact_support">🛟 Contact Guideon Support</button>
+            <button class="btn btn-sm btn-teal w-100" data-act-click="guideContactSupport" data-i18n="contact_support">🛟 Contact Guideon Support</button>
           </div>
           <div id="guideMsgConvoList" class="list-group list-group-flush">
             <div class="text-center py-3 text-muted small" data-i18n="msg_loading">Loading messages...</div>
@@ -131,17 +133,17 @@
         </div>
         <div id="guideMsgThreadView" style="display:none">
           <div class="p-2 border-bottom d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-outline-secondary" onclick="guideShowConvoList()" data-i18n="msg_back">← Back</button>
+            <button class="btn btn-sm btn-outline-secondary" data-act-click="guideShowConvoList" data-i18n="msg_back">← Back</button>
             <strong id="guideMsgThreadName" class="ms-1"></strong>
             <span id="guideMsgOnline" class="rounded-circle" style="display:none;width:9px;height:9px;background:#22c55e" title="Online"></span>
           </div>
           <div id="guideMsgThreadMessages" style="height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f8f9fa"></div>
           <div id="guideMsgTyping" class="px-3 pb-1 text-muted small" style="display:none;font-style:italic">…</div>
           <div class="p-2 border-top d-flex gap-2 align-items-center">
-            <input type="file" id="guideMsgFile" accept="image/*" style="display:none" onchange="guideAttach(this)">
+            <input type="file" id="guideMsgFile" accept="image/*" style="display:none" data-act-change="guideAttach__this">
             <button class="btn btn-sm btn-outline-secondary" data-act-click="gdClickTarget" data-target-id="guideMsgFile" title="Attach image" style="flex-shrink:0"><i class="bi bi-paperclip" aria-hidden="true"></i></button>
-            <input class="form-control form-control-sm" id="guideMsgInput" data-i18n-ph="msg_reply_ph" placeholder="Write a reply..." oninput="guideTyping()">
-            <button class="btn btn-sm btn-teal" onclick="guideSendMsg()" data-i18n="msg_send" style="flex-shrink:0">Send</button>
+            <input class="form-control form-control-sm" id="guideMsgInput" data-i18n-ph="msg_reply_ph" placeholder="Write a reply..." data-act-input="guideTyping">
+            <button class="btn btn-sm btn-teal" data-act-click="guideSendMsg" data-i18n="msg_send" style="flex-shrink:0">Send</button>
           </div>
         </div>
       </div>
@@ -192,7 +194,7 @@
           <h5 class="fw-700 mb-0"><i class="bi bi-briefcase" aria-hidden="true"></i> <span data-i18n="acc_title">Earnings & Invoices</span></h5>
           <div class="d-flex gap-2 align-items-center">
             <select class="form-select form-select-sm" id="accMonth" style="width:auto"></select>
-            <button class="btn btn-sm btn-teal" onclick="downloadStatement()"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> <span data-i18n="acc_statement">Statement</span></button>
+            <button class="btn btn-sm btn-teal" data-act-click="downloadStatement"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> <span data-i18n="acc_statement">Statement</span></button>
           </div>
         </div>
 
@@ -226,7 +228,7 @@
       <div class="info-card mb-4" id="tours">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h5 class="fw-700 mb-0"><i class="bi bi-map" aria-hidden="true"></i> <span data-i18n="my_tours_title">My Tours</span></h5>
-          <button class="btn btn-sm btn-teal" onclick="openTourModal()"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_tour_btn">Add New Tour</span></button>
+          <button class="btn btn-sm btn-teal" data-act-click="openTourModal"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_tour_btn">Add New Tour</span></button>
         </div>
         <p class="small text-muted mb-3" data-i18n="my_tours_desc">Create individual tours with their own price, duration, and destination. Add special offers anytime.</p>
         <div id="myToursList">
@@ -244,11 +246,11 @@
             </div>
             <div class="modal-body">
               <ul class="nav nav-tabs mb-3">
-                <li class="nav-item"><button class="nav-link active" type="button" onclick="showTourTab('basics',this)"><i class="bi bi-pencil-square" aria-hidden="true"></i> <span data-i18n="tour_tab_basics">Basics</span></button></li>
-                <li class="nav-item"><button class="nav-link" type="button" onclick="showTourTab('variants',this)"><i class="bi bi-briefcase" aria-hidden="true"></i> <span data-i18n="tour_tab_variants">Packages</span></button></li>
-                <li class="nav-item"><button class="nav-link" type="button" onclick="showTourTab('addons',this)"><i class="bi bi-gift" aria-hidden="true"></i> <span data-i18n="tour_tab_addons">Add-ons</span></button></li>
-                <li class="nav-item"><button class="nav-link" type="button" onclick="showTourTab('dates',this)"><i class="bi bi-calendar-event" aria-hidden="true"></i> <span data-i18n="tour_tab_dates">Dates</span></button></li>
-                <li class="nav-item"><button class="nav-link" type="button" onclick="showTourTab('offer',this)"><i class="bi bi-tag" aria-hidden="true"></i> <span data-i18n="tour_tab_offer">Offer</span></button></li>
+                <li class="nav-item"><button class="nav-link active" type="button" data-act-click="showTourTab__a0_this" data-a0="basics"><i class="bi bi-pencil-square" aria-hidden="true"></i> <span data-i18n="tour_tab_basics">Basics</span></button></li>
+                <li class="nav-item"><button class="nav-link" type="button" data-act-click="showTourTab__a0_this" data-a0="variants"><i class="bi bi-briefcase" aria-hidden="true"></i> <span data-i18n="tour_tab_variants">Packages</span></button></li>
+                <li class="nav-item"><button class="nav-link" type="button" data-act-click="showTourTab__a0_this" data-a0="addons"><i class="bi bi-gift" aria-hidden="true"></i> <span data-i18n="tour_tab_addons">Add-ons</span></button></li>
+                <li class="nav-item"><button class="nav-link" type="button" data-act-click="showTourTab__a0_this" data-a0="dates"><i class="bi bi-calendar-event" aria-hidden="true"></i> <span data-i18n="tour_tab_dates">Dates</span></button></li>
+                <li class="nav-item"><button class="nav-link" type="button" data-act-click="showTourTab__a0_this" data-a0="offer"><i class="bi bi-tag" aria-hidden="true"></i> <span data-i18n="tour_tab_offer">Offer</span></button></li>
               </ul>
 
               <form id="tourForm">
@@ -259,14 +261,14 @@
                   <div class="col-12">
                     <label class="form-label small fw-600"><i class="bi bi-camera" aria-hidden="true"></i> <span data-i18n="tour_cover">صورة الغلاف</span></label>
                     <div id="tourImgPreview" style="height:170px;border-radius:12px;background:#eef1f3;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#9aa3ab;font-size:2rem;margin-bottom:8px"><i class="bi bi-map" aria-hidden="true"></i></div>
-                    <input type="file" accept="image/*" class="form-control form-control-sm" id="tourImgFile" onchange="uploadTourImage(this)">
+                    <input type="file" accept="image/*" class="form-control form-control-sm" id="tourImgFile" data-act-change="uploadTourImage__this">
                     <input type="hidden" id="tourCoverUrl">
                     <div class="small text-muted mt-1">يُنصح بـ 1200×600 — تظهر على بطاقة الرحلة.</div>
                   </div>
                   <div class="col-12">
                     <label class="form-label small fw-600"><i class="bi bi-image" aria-hidden="true"></i> صور إضافية للرحلة (حتى 12 صورة)</label>
                     <div id="tourGalleryPreview" class="d-flex flex-wrap gap-2 mb-2"></div>
-                    <input type="file" accept="image/*" multiple class="form-control form-control-sm" id="tourGalleryInput" onchange="onTourGallerySelected(this)">
+                    <input type="file" accept="image/*" multiple class="form-control form-control-sm" id="tourGalleryInput" data-act-change="onTourGallerySelected__this">
                     <div class="small text-muted mt-1" id="tourGalleryStatus">انقر على ✕ لحذف صورة. تظهر للسياح في صفحة الرحلة.</div>
                   </div>
                   <div class="col-12">
@@ -334,9 +336,9 @@
                   <div class="col-12">
                     <h6 class="fw-700 mt-2 mb-1" style="color:#0f7b6c"><i class="bi bi-cash-coin" aria-hidden="true"></i> تسعير الرحلة · Pricing</h6>
                     <div class="btn-group w-100 mb-2" role="group">
-                      <input type="radio" class="btn-check" name="gtPmode" id="gtSimple" value="simple" checked onchange="toggleGtPricing()">
+                      <input type="radio" class="btn-check" name="gtPmode" id="gtSimple" value="simple" checked data-act-change="toggleGtPricing">
                       <label class="btn btn-outline-teal btn-sm" for="gtSimple">سعر ثابت · Flat</label>
-                      <input type="radio" class="btn-check" name="gtPmode" id="gtTiered" value="tiered" onchange="toggleGtPricing()">
+                      <input type="radio" class="btn-check" name="gtPmode" id="gtTiered" value="tiered" data-act-change="toggleGtPricing">
                       <label class="btn btn-outline-teal btn-sm" for="gtTiered">شرائح حسب العدد · By group size</label>
                     </div>
                   </div>
@@ -353,7 +355,7 @@
                   <div class="col-12 gt-tiered" style="display:none">
                     <div class="small text-muted mb-1">حدّد السعر حسب عدد الأشخاص. اترك خانة «إلى» فارغة لتعني «فأكثر».</div>
                     <div id="gtTiersList" class="d-flex flex-column gap-1 mb-2"></div>
-                    <button type="button" class="btn btn-sm btn-outline-teal" onclick="addGtTier()"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة شريحة</button>
+                    <button type="button" class="btn btn-sm btn-outline-teal" data-act-click="addGtTier"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة شريحة</button>
                     <div class="row g-2 mt-2">
                       <div class="col-md-4"><label class="form-label small mb-1">سعر الطفل (ر.ع)</label><input type="number" class="form-control form-control-sm" id="gtChildPrice" min="0" step="0.5" value="0"></div>
                       <div class="col-md-4"><label class="form-label small mb-1">عمر الطفل من–إلى</label><div class="input-group input-group-sm"><input type="number" class="form-control" id="gtChildMin" min="0" max="17" value="6"><input type="number" class="form-control" id="gtChildMax" min="0" max="17" value="12"></div></div>
@@ -369,13 +371,13 @@
                   <div class="col-12">
                     <label class="form-label small fw-600" data-i18n="tour_description">Description *</label>
                     <textarea class="form-control" id="tourDescription" rows="3" data-i18n-ph="tour_desc_ph" placeholder="Describe what makes this tour special..." required></textarea>
-                    <button type="button" class="btn btn-sm btn-teal mt-2" id="aiPkgBtn" onclick="aiImprovePkg()"><i class="bi bi-stars" aria-hidden="true"></i> حسّن وصف الرحلة بالذكاء · Improve with AI</button>
+                    <button type="button" class="btn btn-sm btn-teal mt-2" id="aiPkgBtn" data-act-click="aiImprovePkg"><i class="bi bi-stars" aria-hidden="true"></i> حسّن وصف الرحلة بالذكاء · Improve with AI</button>
                     <div id="aiPkgBox" style="display:none;margin-top:10px;background:#f0faf8;border:1px solid #c7e9e2;border-radius:12px;padding:12px">
                       <div class="small fw-700 mb-1" style="color:#0f7b6c"><i class="bi bi-stars" aria-hidden="true"></i> اقتراح الذكاء الاصطناعي</div>
                       <div id="aiPkgAr" class="small" style="white-space:pre-wrap;line-height:1.7;color:#23303f"></div>
                       <div class="d-flex gap-2 mt-2 flex-wrap">
-                        <button type="button" class="btn btn-sm btn-teal" onclick="aiApplyPkg()"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> استخدم هذا الوصف</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('aiPkgBox').style.display='none'">إلغاء</button>
+                        <button type="button" class="btn btn-sm btn-teal" data-act-click="aiApplyPkg"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> استخدم هذا الوصف</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-act-click="gdHide" data-target-id="aiPkgBox">إلغاء</button>
                       </div>
                     </div>
                   </div>
@@ -403,7 +405,7 @@
                     <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong>Like hotel rooms</strong>: offer the same tour at multiple price levels. Tourists pick what fits their budget. <strong>Examples:</strong> Standard, Premium (with lunch & transport), VIP (private + photographer)
                   </div>
                   <div id="variantsList"></div>
-                  <button type="button" class="btn btn-sm btn-outline-teal mt-2" onclick="addVariant()"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_variant_btn">Add Package Variant</span></button>
+                  <button type="button" class="btn btn-sm btn-outline-teal mt-2" data-act-click="addVariant"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_variant_btn">Add Package Variant</span></button>
                 </div>
 
                 <!-- ADD-ONS -->
@@ -412,7 +414,7 @@
                     <i class="bi bi-gift" aria-hidden="true"></i> <strong>Optional extras</strong> tourists can add to their booking. <strong>Examples:</strong> Hotel pickup (+5 OMR), Professional photos (+15 OMR), Lunch upgrade (+10 OMR)
                   </div>
                   <div id="addonsList"></div>
-                  <button type="button" class="btn btn-sm btn-outline-teal mt-2" onclick="addAddon()"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_addon_btn">Add Add-on</span></button>
+                  <button type="button" class="btn btn-sm btn-outline-teal mt-2" data-act-click="addAddon"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_addon_btn">Add Add-on</span></button>
                 </div>
 
                 <!-- DATES + ITINERARY -->
@@ -420,14 +422,14 @@
                   <h6 class="fw-700 mb-2"><i class="bi bi-calendar-event" aria-hidden="true"></i> <span data-i18n="available_dates_title">Available Departure Dates</span></h6>
                   <p class="small text-muted mb-2" style="line-height:1.6">هذه <b>تواريخ بدء الرحلة</b> فقط — النظام يحسب مدتها تلقائيًا من حقل «المدة». <span dir="ltr">These are trip <b>start</b> dates; the duration is added automatically.</span></p>
                   <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" id="dailyAvailableCheck" onchange="toggleDailyAvailable()">
+                    <input class="form-check-input" type="checkbox" id="dailyAvailableCheck" data-act-change="toggleDailyAvailable">
                     <label class="form-check-label fw-600" for="dailyAvailableCheck"><i class="bi bi-calendar3" aria-hidden="true"></i> متاح كل يوم — Available every day</label>
                   </div>
                   <div id="specificDatesWrap">
                     <p class="small text-muted" data-i18n="available_dates_desc">Tourists can only book these specific dates.</p>
                     <div class="d-flex gap-2 mb-2 flex-wrap">
                       <input type="date" class="form-control form-control-sm" id="newDateInput" style="max-width:200px">
-                      <button type="button" class="btn btn-sm btn-outline-teal" onclick="addAvailableDate()" data-i18n="add_date_btn">+ Add Date</button>
+                      <button type="button" class="btn btn-sm btn-outline-teal" data-act-click="addAvailableDate" data-i18n="add_date_btn">+ Add Date</button>
                     </div>
                     <div id="availableDatesList" class="d-flex flex-wrap gap-1 mb-4"></div>
                   </div>
@@ -436,7 +438,7 @@
                   <hr>
                   <h6 class="fw-700 mb-2 mt-3"><i class="bi bi-map" aria-hidden="true"></i> <span data-i18n="itinerary_title">Day-by-day Itinerary</span></h6>
                   <div id="itineraryList"></div>
-                  <button type="button" class="btn btn-sm btn-outline-teal mt-2" onclick="addItineraryDay()"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_day_btn">Add Day</span></button>
+                  <button type="button" class="btn btn-sm btn-outline-teal mt-2" data-act-click="addItineraryDay"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_day_btn">Add Day</span></button>
                 </div>
 
                 <!-- OFFER + PUBLISH -->
@@ -466,7 +468,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="cancel_btn">Cancel</button>
-              <button class="btn btn-teal" onclick="saveTour()" id="saveTourBtn" data-i18n="save_tour">Save Tour</button>
+              <button class="btn btn-teal" data-act-click="saveTour" id="saveTourBtn" data-i18n="save_tour">Save Tour</button>
             </div>
           </div>
         </div>
@@ -478,7 +480,7 @@
         <div id="galleryGrid" class="d-flex flex-wrap gap-2 mb-3"></div>
         <div class="d-flex align-items-center gap-2">
           <label class="btn btn-sm btn-outline-secondary" style="cursor:pointer;margin:0">
-            <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="uploadGallery(this)">
+            <input type="file" id="galleryInput" accept="image/*" style="display:none" data-act-change="uploadGallery__this">
             <span data-i18n="gallery_add">+ Add Photo</span>
           </label>
           <span class="small text-muted" data-i18n="gallery_max">(max 8 photos)</span>
@@ -490,7 +492,7 @@
         <p class="small text-muted mb-2">رابط YouTube — أو ارفع فيديو من جهازك بالأسفل. يظهر في ملفك العام.</p>
         <div class="d-flex gap-2 mb-3">
           <input type="url" class="form-control form-control-sm" id="videoUrlInput" data-i18n-ph="video_url_ph" placeholder="https://www.youtube.com/watch?v=..." style="flex:1">
-          <button class="btn btn-sm btn-outline-secondary" onclick="saveVideo()" data-i18n="video_save">Save Video</button>
+          <button class="btn btn-sm btn-outline-secondary" data-act-click="saveVideo" data-i18n="video_save">Save Video</button>
         </div>
         <div class="small fw-600 text-muted mb-1">أو ارفع فيديو من جهازك · Or upload a video</div>
         <div id="guideVideoUpload"></div>
@@ -539,13 +541,13 @@
             <label class="form-label small fw-600 mb-1"><i class="bi bi-cash-coin" aria-hidden="true"></i> السعر (OMR)</label>
             <input type="number" id="slotPrice" class="form-control form-control-sm" min="1" step="0.5" placeholder="مثال: 5">
           </div>
-          <button class="btn btn-sm btn-teal w-100 fw-700" onclick="addSlot()">+ إضافة موعد</button>
+          <button class="btn btn-sm btn-teal w-100 fw-700" data-act-click="addSlot">+ إضافة موعد</button>
         </div>
 
         <!-- Slots list -->
         <div id="slotsList" style="max-height:280px;overflow-y:auto"></div>
 
-        <button class="btn-teal btn w-100 mt-3 fw-700" onclick="saveSlots()"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ المواعيد</button>
+        <button class="btn-teal btn w-100 mt-3 fw-700" data-act-click="saveSlots"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ المواعيد</button>
         <div class="small text-muted mt-2 text-center" id="calStatus"></div>
       </div>
     </div>
@@ -588,8 +590,8 @@
         </div>
         <div class="col-12">
           <div id="assetPhotosPreviews" class="d-flex gap-2 flex-wrap mb-2"></div>
-          <button class="btn btn-sm btn-teal fw-700" id="assetSubmitBtn" onclick="addAsset()">+ إضافة</button>
-          <button class="btn btn-sm btn-outline-secondary fw-700 d-none" id="assetCancelBtn" onclick="cancelEditAsset()">✕ إلغاء</button>
+          <button class="btn btn-sm btn-teal fw-700" id="assetSubmitBtn" data-act-click="addAsset">+ إضافة</button>
+          <button class="btn btn-sm btn-outline-secondary fw-700 d-none" id="assetCancelBtn" data-act-click="cancelEditAsset">✕ إلغاء</button>
           <span id="assetUploadStatus" class="small text-muted ms-2"></span>
         </div>
       </div>
@@ -598,7 +600,7 @@
     <!-- قائمة المميزات -->
     <div id="assetsList"></div>
 
-    <button class="btn btn-outline-secondary btn-sm w-100 mt-3" onclick="saveAssets()" title="يحفظ تلقائياً عند كل تغيير — هذا الزر للتأكيد فقط"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> إعادة الحفظ يدوياً</button>
+    <button class="btn btn-outline-secondary btn-sm w-100 mt-3" data-act-click="saveAssets" title="يحفظ تلقائياً عند كل تغيير — هذا الزر للتأكيد فقط"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> إعادة الحفظ يدوياً</button>
   </div>
 </div>
 
@@ -617,6 +619,65 @@
 <script src="/js/i18n.js?v=59"></script>
 <script src="/js/chatbot.js?v=15" defer></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("openGuidePhoto", function (e, d) {
+  GdGallery.open(GUIDE.galleryPhotos, Number(d.i));
+});
+// The title and name travel as data, so neither needs the quote-escaping
+// the inline versions had to do to survive being spliced into code.
+gdAction("deleteTour_row", function (e, d) { deleteTour(d.id, d.title); });
+gdAction("contactTourist_row", function (e, d) { contactTouristInApp(d.id, d.name); });
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("doLogout", function (e, d) { doLogout(); });
+gdAction("uploadPhoto__this", function (e, d) { uploadPhoto(this); });
+gdAction("guideContactSupport", function (e, d) { guideContactSupport(); });
+gdAction("guideShowConvoList", function (e, d) { guideShowConvoList(); });
+gdAction("guideAttach__this", function (e, d) { guideAttach(this); });
+gdAction("guideTyping", function (e, d) { guideTyping(); });
+gdAction("guideSendMsg", function (e, d) { guideSendMsg(); });
+gdAction("downloadStatement", function (e, d) { downloadStatement(); });
+gdAction("openTourModal", function (e, d) { openTourModal(); });
+gdAction("showTourTab__a0_this", function (e, d) { showTourTab(d.a0, this); });
+gdAction("uploadTourImage__this", function (e, d) { uploadTourImage(this); });
+gdAction("onTourGallerySelected__this", function (e, d) { onTourGallerySelected(this); });
+gdAction("toggleGtPricing", function (e, d) { toggleGtPricing(); });
+gdAction("addGtTier", function (e, d) { addGtTier(); });
+gdAction("aiImprovePkg", function (e, d) { aiImprovePkg(); });
+gdAction("aiApplyPkg", function (e, d) { aiApplyPkg(); });
+gdAction("addVariant", function (e, d) { addVariant(); });
+gdAction("addAddon", function (e, d) { addAddon(); });
+gdAction("toggleDailyAvailable", function (e, d) { toggleDailyAvailable(); });
+gdAction("addAvailableDate", function (e, d) { addAvailableDate(); });
+gdAction("addItineraryDay", function (e, d) { addItineraryDay(); });
+gdAction("saveTour", function (e, d) { saveTour(); });
+gdAction("uploadGallery__this", function (e, d) { uploadGallery(this); });
+gdAction("saveVideo", function (e, d) { saveVideo(); });
+gdAction("addSlot", function (e, d) { addSlot(); });
+gdAction("saveSlots", function (e, d) { saveSlots(); });
+gdAction("addAsset", function (e, d) { addAsset(); });
+gdAction("cancelEditAsset", function (e, d) { cancelEditAsset(); });
+gdAction("saveAssets", function (e, d) { saveAssets(); });
+gdAction("removeGallery__a0", function (e, d) { removeGallery(d.a0); });
+gdAction("editTour__a0", function (e, d) { editTour(d.a0); });
+gdAction("removeVariant__a0", function (e, d) { removeVariant(d.a0); });
+gdAction("removeAddon__a0", function (e, d) { removeAddon(d.a0); });
+gdAction("removeDate__a0", function (e, d) { removeDate(d.a0); });
+gdAction("removeItineraryDay__a0", function (e, d) { removeItineraryDay(d.a0); });
+gdAction("removeKeptTourPhoto__a0", function (e, d) { removeKeptTourPhoto(d.a0); });
+gdAction("removePendingTourPhoto__a0", function (e, d) { removePendingTourPhoto(d.a0); });
+gdAction("requestPayout__a0_this", function (e, d) { requestPayout(d.a0, this); });
+gdAction("quotePrompt__a0_a1", function (e, d) { quotePrompt(d.a0, d.a1); });
+gdAction("updateStatus__a0_a1_this", function (e, d) { updateStatus(d.a0, d.a1, this); });
+gdAction("sendQuote__a0", function (e, d) { sendQuote(d.a0); });
+gdAction("removeSlot__a0", function (e, d) { removeSlot(d.a0); });
+gdAction("submitGuideReply__a0", function (e, d) { submitGuideReply(d.a0); });
+gdAction("removeKeptPhoto__a0", function (e, d) { removeKeptPhoto(d.a0); });
+gdAction("editAsset__a0", function (e, d) { editAsset(d.a0); });
+gdAction("removeAsset__a0", function (e, d) { removeAsset(d.a0); });
+
 let GUIDE = null;
 let ALL_BOOKINGS = [];
 let AVAILABILITY = [];
@@ -739,8 +800,8 @@ function renderGallery() {
   }
   grid.innerHTML = photos.map((url, i) => `
     <div style="position:relative">
-      <img alt="" loading="lazy" decoding="async" src="${url}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in" onclick="GdGallery.open(GUIDE.galleryPhotos, ${i})">
-      <button onclick="removeGallery('${url}')" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.65rem;cursor:pointer;line-height:1">✕</button>
+      <img alt="" loading="lazy" decoding="async" src="${url}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in" data-act-click="openGuidePhoto" data-i="${i}">
+      <button data-act-click="removeGallery__a0" data-a0="${url}" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.65rem;cursor:pointer;line-height:1">✕</button>
     </div>`).join('');
 }
 
@@ -836,8 +897,8 @@ async function loadMyTours() {
             </div>
           </div>
           <div class="d-flex flex-column gap-1">
-            <button class="btn btn-sm btn-outline-secondary" onclick="editTour('${t.id}')"><i class="bi bi-pencil" aria-hidden="true"></i> ${I18N.t('edit_btn') || 'Edit'}</button>
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteTour('${t.id}','${(t.title||'').replace(/'/g,"\\'")}')"><i class="bi bi-trash" aria-hidden="true"></i> ${I18N.t('delete_btn') || 'Delete'}</button>
+            <button class="btn btn-sm btn-outline-secondary" data-act-click="editTour__a0" data-a0="${t.id}"><i class="bi bi-pencil" aria-hidden="true"></i> ${I18N.t('edit_btn') || 'Edit'}</button>
+            <button class="btn btn-sm btn-outline-danger" data-act-click="deleteTour_row" data-id="${t.id}" data-title="${t.title || ''}"><i class="bi bi-trash" aria-hidden="true"></i> ${I18N.t('delete_btn') || 'Delete'}</button>
           </div>
         </div>
       </div>`;
@@ -866,11 +927,11 @@ function renderVariants() {
   el.innerHTML = TOUR_VARIANTS.length ? TOUR_VARIANTS.map((v, i) => `
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="row g-2">
-        <div class="col-md-3"><input class="form-control form-control-sm" placeholder="${T('var_name_ph','Name (Standard/Premium/VIP)')}" value="${v.name||''}" onchange="TOUR_VARIANTS[${i}].name=this.value"></div>
-        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('var_desc_ph',"What's included")}" value="${v.description||''}" onchange="TOUR_VARIANTS[${i}].description=this.value"></div>
-        <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="${T('var_base_ph','Base 2-pax OMR')}" value="${v.priceAdult||''}" onchange="TOUR_VARIANTS[${i}].priceAdult=parseFloat(this.value)||0"></div>
-        <div class="col-md-1"><input type="number" class="form-control form-control-sm" placeholder="${T('var_extra_ph','+Person')}" value="${v.priceChild||''}" onchange="TOUR_VARIANTS[${i}].priceChild=parseFloat(this.value)||0"></div>
-        <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeVariant(${i})">✕</button></div>
+        <div class="col-md-3"><input class="form-control form-control-sm" placeholder="${T('var_name_ph','Name (Standard/Premium/VIP)')}" value="${v.name||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="name"></div>
+        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('var_desc_ph',"What's included")}" value="${v.description||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="description"></div>
+        <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="${T('var_base_ph','Base 2-pax OMR')}" value="${v.priceAdult||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="priceAdult" data-cast="number"></div>
+        <div class="col-md-1"><input type="number" class="form-control form-control-sm" placeholder="${T('var_extra_ph','+Person')}" value="${v.priceChild||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="priceChild" data-cast="number"></div>
+        <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" data-act-click="removeVariant__a0" data-a0="${i}">✕</button></div>
       </div>
     </div>`).join('') : `<div class="text-muted small">${T('no_variants','No variants yet. Tourists will see only the base price.')}</div>`;
 }
@@ -883,10 +944,10 @@ function renderAddons() {
   el.innerHTML = TOUR_ADDONS.length ? TOUR_ADDONS.map((a, i) => `
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="row g-2">
-        <div class="col-md-4"><input class="form-control form-control-sm" placeholder="${T('addon_name_ph','Name (Hotel pickup)')}" value="${a.name||''}" onchange="TOUR_ADDONS[${i}].name=this.value"></div>
-        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('addon_desc_ph','Description')}" value="${a.description||''}" onchange="TOUR_ADDONS[${i}].description=this.value"></div>
-        <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="OMR" value="${a.price||''}" onchange="TOUR_ADDONS[${i}].price=parseFloat(this.value)||0"></div>
-        <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="removeAddon(${i})">✕</button></div>
+        <div class="col-md-4"><input class="form-control form-control-sm" placeholder="${T('addon_name_ph','Name (Hotel pickup)')}" value="${a.name||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="name"></div>
+        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('addon_desc_ph','Description')}" value="${a.description||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="description"></div>
+        <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="OMR" value="${a.price||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="price" data-cast="number"></div>
+        <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" data-act-click="removeAddon__a0" data-a0="${i}">✕</button></div>
       </div>
     </div>`).join('') : `<div class="text-muted small">${T('no_addons','No add-ons yet.')}</div>`;
 }
@@ -897,7 +958,7 @@ function renderAvailableDates() {
   const el = document.getElementById('availableDatesList');
   const T = (k, en) => (window.I18N && I18N.t(k)) || en;
   el.innerHTML = TOUR_DATES.length ? TOUR_DATES.sort().map((d, i) =>
-    `<span class="badge" style="background:#e8f5f0;color:#0f5c50;border:1px solid #b2d8ce;font-size:.85rem;padding:8px 12px">${d} <button type="button" onclick="removeDate(${i})" style="background:transparent;border:none;color:#0f5c50;margin-left:6px;cursor:pointer">✕</button></span>`
+    `<span class="badge" style="background:#e8f5f0;color:#0f5c50;border:1px solid #b2d8ce;font-size:.85rem;padding:8px 12px">${d} <button type="button" data-act-click="removeDate__a0" data-a0="${i}" style="background:transparent;border:none;color:#0f5c50;margin-left:6px;cursor:pointer">✕</button></span>`
   ).join('') : `<span class="text-muted small">${T('no_dates','No dates yet — tour will be unbookable.')}</span>`;
 }
 function addAvailableDate() {
@@ -924,10 +985,10 @@ function renderItinerary() {
       <div class="d-flex gap-2 align-items-start">
         <div class="badge" style="background:var(--teal);color:#fff;padding:8px 12px">${T('day_lbl','Day')} ${i+1}</div>
         <div class="flex-grow-1">
-          <input class="form-control form-control-sm mb-1" placeholder="${T('day_title_ph','Day title')}" value="${d.title||''}" onchange="TOUR_ITINERARY[${i}].title=this.value">
-          <textarea class="form-control form-control-sm" rows="2" placeholder="${T('day_activities_ph','Activities for this day...')}" onchange="TOUR_ITINERARY[${i}].description=this.value">${d.description||''}</textarea>
+          <input class="form-control form-control-sm mb-1" placeholder="${T('day_title_ph','Day title')}" value="${d.title||''}" data-act-change="gdSetField" data-target="TOUR_ITINERARY" data-i="${i}" data-field="title">
+          <textarea class="form-control form-control-sm" rows="2" placeholder="${T('day_activities_ph','Activities for this day...')}" data-act-change="gdSetField" data-target="TOUR_ITINERARY" data-i="${i}" data-field="description">${d.description||''}</textarea>
         </div>
-        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItineraryDay(${i})">✕</button>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-act-click="removeItineraryDay__a0" data-a0="${i}">✕</button>
       </div>
     </div>`).join('') : `<div class="text-muted small">${T('no_itinerary','No itinerary added.')}</div>`;
 }
@@ -1069,12 +1130,12 @@ function renderTourGalleryStrip() {
   const kept = TOUR_GALLERY_KEPT.map((url, i) => `
     <div style="position:relative">
       <img alt="" src="${url}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid #d0ede8">
-      <button type="button" onclick="removeKeptTourPhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
+      <button type="button" data-act-click="removeKeptTourPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
     </div>`).join('');
   const pending = TOUR_GALLERY_PENDING.map((f, i) => `
     <div style="position:relative">
       <img alt="" src="${URL.createObjectURL(f)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid #0f7b6c">
-      <button type="button" onclick="removePendingTourPhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
+      <button type="button" data-act-click="removePendingTourPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
     </div>`).join('');
   wrap.innerHTML = kept + pending || '<span class="small text-muted">لم تُضف صور إضافية</span>';
 }
@@ -1124,7 +1185,7 @@ function gtTierRowHtml(t) {
     <select class="form-select form-select-sm tier-mode" style="max-width:120px">
       <option value="flat"${t.mode !== 'per_person' ? ' selected' : ''}>للمجموعة</option>
       <option value="per_person"${t.mode === 'per_person' ? ' selected' : ''}>للشخص</option></select>
-    <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.tier-row').remove()">✕</button></div>`;
+    <button type="button" class="btn btn-sm btn-outline-danger" data-act-click="gdRemoveClosest" data-sel=".tier-row">✕</button></div>`;
 }
 function addGtTier(t) { document.getElementById('gtTiersList').insertAdjacentHTML('beforeend', gtTierRowHtml(t)); }
 function readGtTiers() {
@@ -1396,7 +1457,7 @@ function _ledgerStatus(row) {
 // "Request payment" button — only for earned (completed+paid) but unsettled rows.
 function _payoutBtn(row) {
   if (row.settled || row.status !== 'completed' || row.requested) return '';
-  return `<button class="btn btn-sm btn-teal" onclick="requestPayout('${row.id}', this)" title="اطلب من المنصّة تحويل مستحقّك"><i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع</button>`;
+  return `<button class="btn btn-sm btn-teal" data-act-click="requestPayout__a0_this" data-a0="${row.id}" title="اطلب من المنصّة تحويل مستحقّك"><i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع</button>`;
 }
 
 async function requestPayout(bookingId, btn) {
@@ -1514,16 +1575,16 @@ function renderPending(list) {
       // Already priced — waiting for the tourist to accept. Guide may re-price.
       return bookingCard(b, `
         <span class="badge bg-warning-subtle text-warning align-self-center">${I18N.t('awaiting_tourist') || '<i class="bi bi-hourglass-split" aria-hidden="true"></i> بانتظار قبول السائح'}</span>
-        <button class="btn btn-sm btn-outline-secondary" onclick="quotePrompt('${b.id}', ${b.quotedAmount || 0})">${I18N.t('edit_price') || '<i class="bi bi-pencil" aria-hidden="true"></i> تعديل السعر'}</button>
-        <button class="btn btn-sm btn-suspend" onclick="updateStatus('${b.id}','cancelled', this)">${I18N.t('reject_btn')}</button>
+        <button class="btn btn-sm btn-outline-secondary" data-act-click="quotePrompt__a0_a1" data-a0="${b.id}" data-a1="${b.quotedAmount || 0}">${I18N.t('edit_price') || '<i class="bi bi-pencil" aria-hidden="true"></i> تعديل السعر'}</button>
+        <button class="btn btn-sm btn-suspend" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="cancelled">${I18N.t('reject_btn')}</button>
       `, b.quotedAmount);
     }
     // Ready-made tour package or fixed-slot booking — price is already set on
     // the listing. Guide just accepts or declines (no quote step).
     if (b.packageId || b.startTime) {
       return bookingCard(b, `
-        <button class="btn btn-sm btn-verify" onclick="updateStatus('${b.id}','confirmed', this)">${I18N.t('accept_btn') || '<i class="bi bi-check-circle-fill" aria-hidden="true"></i> قبول'}</button>
-        <button class="btn btn-sm btn-suspend" onclick="updateStatus('${b.id}','cancelled', this)">${I18N.t('reject_btn')}</button>
+        <button class="btn btn-sm btn-verify" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="confirmed">${I18N.t('accept_btn') || '<i class="bi bi-check-circle-fill" aria-hidden="true"></i> قبول'}</button>
+        <button class="btn btn-sm btn-suspend" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="cancelled">${I18N.t('reject_btn')}</button>
       `);
     }
     // Custom trip request → guide proposes a price.
@@ -1542,8 +1603,8 @@ function renderPending(list) {
           <label class="form-label small fw-600 mb-1">${I18N.t('set_price_lbl') || '<i class="bi bi-cash-coin" aria-hidden="true"></i> حدّد سعر الرحلة (OMR)'}</label>
           <div class="d-flex gap-2">
             <input type="number" min="0" step="0.5" class="form-control form-control-sm" id="quote_${b.id}" placeholder="0.00" style="max-width:140px">
-            <button class="btn btn-sm btn-verify" onclick="sendQuote('${b.id}')">${I18N.t('send_offer') || '<i class="bi bi-upload" aria-hidden="true"></i> إرسال العرض'}</button>
-            <button class="btn btn-sm btn-suspend" onclick="updateStatus('${b.id}','cancelled', this)">${I18N.t('reject_btn')}</button>
+            <button class="btn btn-sm btn-verify" data-act-click="sendQuote__a0" data-a0="${b.id}">${I18N.t('send_offer') || '<i class="bi bi-upload" aria-hidden="true"></i> إرسال العرض'}</button>
+            <button class="btn btn-sm btn-suspend" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="cancelled">${I18N.t('reject_btn')}</button>
           </div>
         </div>
       </div>`;
@@ -1588,7 +1649,7 @@ function renderInProgress(list) {
   if (!el) return;
   if (!list.length) { el.innerHTML = ''; return; }
   el.innerHTML = list.map(b => bookingCard(b, `
-    <button class="btn btn-sm btn-verify" onclick="updateStatus('${b.id}','completed', this)">${I18N.t('end_trip_btn') || '<i class="bi bi-flag" aria-hidden="true"></i> End Trip'}</button>
+    <button class="btn btn-sm btn-verify" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="completed">${I18N.t('end_trip_btn') || '<i class="bi bi-flag" aria-hidden="true"></i> End Trip'}</button>
   `)).join('');
 }
 
@@ -1605,7 +1666,7 @@ function renderConfirmed(list) {
     const dayBefore = tripDate - 24*60*60*1000;
     const canStart = now >= dayBefore;
     return bookingCard(b, canStart
-      ? `<button class="btn btn-sm btn-verify" onclick="updateStatus('${b.id}','in_progress', this)">${I18N.t('start_trip_btn') || '<i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Start Trip'}</button>`
+      ? `<button class="btn btn-sm btn-verify" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="in_progress">${I18N.t('start_trip_btn') || '<i class="bi bi-rocket-takeoff" aria-hidden="true"></i> Start Trip'}</button>`
       : '');
   }).join('');
 }
@@ -1719,7 +1780,7 @@ function renderSlots() {
         <span class="small fw-600">${s.startTime} – ${s.endTime} <span class="text-muted">(${fmtDuration(s.durationMin)})</span></span>
         <span style="display:flex;align-items:center;gap:8px">
           <span class="small fw-700" style="color:var(--teal)">OMR ${s.price}</span>
-          <button onclick="removeSlot('${s.id}')" style="background:none;border:none;color:#e55;font-size:1rem;cursor:pointer;padding:0">✕</button>
+          <button data-act-click="removeSlot__a0" data-a0="${s.id}" style="background:none;border:none;color:#e55;font-size:1rem;cursor:pointer;padding:0">✕</button>
         </span>
       </div>`).join('');
     return `<div style="margin-bottom:10px">
@@ -1776,7 +1837,7 @@ async function loadTripRequests() {
         </div>
         ${t.notes ? `<div class="small text-muted border-top pt-2 mt-2">${t.notes}</div>` : ''}
         <div class="border-top pt-2 mt-2 d-flex gap-2 flex-wrap">
-          <button class="btn btn-sm btn-verify" onclick="contactTouristInApp('${t.touristId}', ${JSON.stringify(t.touristName).replace(/"/g,'&quot;').replace(/'/g,"&#39;")})"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${I18N.t('contact_tourist')}: ${t.touristName}</button>
+          <button class="btn btn-sm btn-verify" data-act-click="contactTourist_row" data-id="${t.touristId}" data-name="${t.touristName}"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${I18N.t('contact_tourist')}: ${t.touristName}</button>
           <a href="mailto:${t.touristEmail}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-envelope" aria-hidden="true"></i></a>
         </div>
       </div>`).join('');
@@ -1832,7 +1893,7 @@ function renderGuideReviews() {
       : `
         <div class="mt-2 d-flex gap-2">
           <input class="form-control form-control-sm" id="reply_${r.reviewId}" placeholder="${I18N.t('write_reply') || 'اكتب رداً مهذباً…'}">
-          <button class="btn btn-sm btn-teal" onclick="submitGuideReply('${r.reviewId}')">${I18N.t('reply_btn') || 'رد'}</button>
+          <button class="btn btn-sm btn-teal" data-act-click="submitGuideReply__a0" data-a0="${r.reviewId}">${I18N.t('reply_btn') || 'رد'}</button>
         </div>`}
     </div>`).join('');
 }
@@ -1914,7 +1975,7 @@ function editAsset(id) {
     wrap.style.cssText = 'position:relative;display:inline-block';
     wrap.innerHTML = `
       <img alt="" src="${url}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #d0ede8">
-      <button onclick="removeKeptPhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;line-height:1">✕</button>`;
+      <button data-act-click="removeKeptPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;line-height:1">✕</button>`;
     prev.appendChild(wrap);
   });
 
@@ -1938,7 +1999,7 @@ function removeKeptPhoto(index) {
     wrap.style.cssText = 'position:relative;display:inline-block';
     wrap.innerHTML = `
       <img alt="" src="${url}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;border:2px solid #d0ede8">
-      <button onclick="removeKeptPhoto(${i})" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;line-height:1">✕</button>`;
+      <button data-act-click="removeKeptPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;line-height:1">✕</button>`;
     prev.appendChild(wrap);
   });
   newUploads.forEach(el => prev.appendChild(el));
@@ -2015,8 +2076,8 @@ function renderAssets() {
           </div>` : '<div class="small text-muted">بدون صور</div>'}
       </div>
       <div class="d-flex flex-column gap-1">
-        <button onclick="editAsset('${a.id}')" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-        <button onclick="removeAsset('${a.id}')" class="btn btn-sm btn-outline-danger">✕</button>
+        <button data-act-click="editAsset__a0" data-a0="${a.id}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+        <button data-act-click="removeAsset__a0" data-a0="${a.id}" class="btn btn-sm btn-outline-danger">✕</button>
       </div>
     </div>`).join('');
 }

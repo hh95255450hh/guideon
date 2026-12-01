@@ -120,9 +120,45 @@
     if (!bag) { console.error('[gd-actions] gdSetField: no such collection', d.target); return; }
     var row = d.i === undefined ? bag : bag[Number(d.i)];
     if (!row) { console.error('[gd-actions] gdSetField: no row', d.target, d.i); return; }
-    var v = this.type === 'checkbox' ? this.checked : this.value;
-    row[d.field] = d.trim === '1' && typeof v === 'string' ? v.trim() : v;
+    // data-cast says how to read the control. Without it a number field would
+    // be stored as the string "12" and arithmetic on it would concatenate.
+    var raw = this.type === 'checkbox' ? this.checked : this.value;
+    var v;
+    switch (d.cast) {
+      case 'number': v = parseFloat(raw) || 0; break;
+      case 'int':    v = parseInt(raw, 10) || 0; break;
+      case 'bool':   v = this.type === 'checkbox' ? this.checked : (raw === 'true'); break;
+      case 'trim':   v = String(raw == null ? '' : raw).trim(); break;
+      // Arabic and Latin commas both separate, which is what the pages that
+      // used this did inline.
+      case 'list':   v = String(raw == null ? '' : raw).split(/[،,]/)
+                          .map(function (x) { return x.trim(); })
+                          .filter(Boolean); break;
+      default:       v = raw;
+    }
+    row[d.field] = v;
     if (d.then && REG[d.then]) REG[d.then].call(this, e, d);
+  });
+
+  // <button data-act-click="gdRemoveAt" data-target="PKG_ADDONS" data-i="2" data-then="renderPkgAddons">
+  gdAction('gdRemoveAt', function (e, d) {
+    var bag = COLLECTIONS[d.target] ? COLLECTIONS[d.target]() : window[d.target];
+    if (!Array.isArray(bag)) { console.error('[gd-actions] gdRemoveAt: not an array', d.target); return; }
+    bag.splice(Number(d.i), 1);
+    if (d.then && REG[d.then]) REG[d.then].call(this, e, d);
+  });
+
+  // <button data-act-click="gdRemoveClosest" data-sel=".tier-row">
+  gdAction('gdRemoveClosest', function (e, d) {
+    var el = this.closest(d.sel);
+    if (el) el.remove();
+    if (d.then && REG[d.then]) REG[d.then].call(this, e, d);
+  });
+
+  // <button data-act-click="gdHide" data-target-id="aiImproveBox">
+  gdAction('gdHide', function (e, d) {
+    var el = document.getElementById(d.targetId);
+    if (el) el.style.display = 'none';
   });
 
   // <button data-act-click="gdClickTarget" data-target-id="photoFile">

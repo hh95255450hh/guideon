@@ -37,10 +37,15 @@ function inlineHandlersIn(src) {
   // attribute is a violation, so require whitespace before the name. Comment
   // lines are dropped first: a note that says `onclick="..."` is prose, and
   // counting it as a handler blocks a page that is actually clean.
-  const code = src.split('\n')
+  // Block comments matter as much as line ones: a continuation line inside
+  // /* … */ need not start with *, and guide-dashboard has exactly that.
+  const code = src
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .split('\n')
     .filter(l => {
       const t = l.trim();
-      return !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*') && !t.startsWith('<!--');
+      return !t.startsWith('//') && !t.startsWith('*');
     })
     .join('\n');
   return [...code.matchAll(INLINE)].map(m => m[0].trim());

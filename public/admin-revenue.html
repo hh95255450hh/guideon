@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -186,10 +188,10 @@
       <button data-period="30">30 يوم</button>
       <button data-period="365">سنة</button>
     </div>
-    <button class="btn" onclick="exportCSV()"><i class="bi bi-arrow-down" aria-hidden="true"></i> CSV</button>
-    <button class="btn" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> PDF</button>
-    <button class="btn" id="themeBtn" onclick="toggleTheme()"><i class="bi bi-sun" aria-hidden="true"></i></button>
-    <button class="btn" onclick="loadAll(true)" id="refreshBtn"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> تحديث</button>
+    <button class="btn" data-act-click="exportCSV"><i class="bi bi-arrow-down" aria-hidden="true"></i> CSV</button>
+    <button class="btn" data-act-click="window_print"><i class="bi bi-printer" aria-hidden="true"></i> PDF</button>
+    <button class="btn" id="themeBtn" data-act-click="toggleTheme"><i class="bi bi-sun" aria-hidden="true"></i></button>
+    <button class="btn" data-act-click="loadAll__bool0" data-a0="true" id="refreshBtn"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> تحديث</button>
     <a class="btn" href="/admin.html">← لوحة الإدارة</a>
   </div>
 
@@ -202,6 +204,49 @@
 </div>
 
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("hideTrzForm", function () {
+  var el = document.getElementById("trzForm");
+  if (el) el.style.display = "none";
+});
+gdAction("removeInvRow", function () {
+  if (this.parentElement) this.parentElement.remove();
+  recalcInv();
+});
+// The name no longer needs its apostrophes stripped: it travels as a data
+// attribute instead of being spliced into a JavaScript string literal.
+gdAction("settlePayout_row", function (e, d) {
+  settlePayout(d.pid, d.name, Number(d.net));
+});
+gdAction("exportCSV", function (e, d) { exportCSV(); });
+gdAction("window_print", function (e, d) { window.print(); });
+gdAction("toggleTheme", function (e, d) { toggleTheme(); });
+gdAction("loadAll__bool0", function (e, d) { loadAll((d.a0 === "true")); });
+gdAction("switchTab__a0", function (e, d) { switchTab(d.a0); });
+gdAction("toggleExpForm", function (e, d) { toggleExpForm(); });
+gdAction("saveExpense", function (e, d) { saveExpense(); });
+gdAction("cancelExpForm", function (e, d) { cancelExpForm(); });
+gdAction("renderExpenses", function (e, d) { renderExpenses(); });
+gdAction("saveRates", function (e, d) { saveRates(); });
+gdAction("renderTxns", function (e, d) { renderTxns(); });
+gdAction("sortTxn__a0", function (e, d) { sortTxn(d.a0); });
+gdAction("openTrzForm__a0", function (e, d) { openTrzForm(d.a0); });
+gdAction("trzTypeChanged", function (e, d) { trzTypeChanged(); });
+gdAction("fillTrzPayees__bool0", function (e, d) { fillTrzPayees((d.a0 === "true")); });
+gdAction("saveTrz", function (e, d) { saveTrz(); });
+gdAction("fillInvProviders__bool0", function (e, d) { fillInvProviders((d.a0 === "true")); });
+gdAction("addInvItem", function (e, d) { addInvItem(); });
+gdAction("genInvoice", function (e, d) { genInvoice(); });
+gdAction("delTrz__a0", function (e, d) { delTrz(d.a0); });
+gdAction("recalcInv", function (e, d) { recalcInv(); });
+gdAction("settleInvoice__a0_a1_a2", function (e, d) { settleInvoice(d.a0, d.a1, d.a2); });
+gdAction("delInvoice__a0", function (e, d) { delInvoice(d.a0); });
+gdAction("editExpense__a0", function (e, d) { editExpense(d.a0); });
+gdAction("deleteExpense__a0", function (e, d) { deleteExpense(d.a0); });
+
 /* ════════════════════════ State ════════════════════════ */
 let DATA = null;
 let FIN = { expTotal: 0, exp30: 0, recurringMonthly: 0, netProfit: 0, netGross: 0, margin: 0, byCategory: [], count: 0 };
@@ -257,7 +302,7 @@ async function loadAll(force) {
     loadRates();
   } catch (e) {
     document.getElementById('app').innerHTML =
-      `<div class="empty"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ${esc(e.message)}<br><br><button class="btn" onclick="loadAll(true)">إعادة المحاولة</button></div>`;
+      `<div class="empty"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ${esc(e.message)}<br><br><button class="btn" data-act-click="loadAll__bool0" data-a0="true">إعادة المحاولة</button></div>`;
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث'; }
   }
@@ -274,12 +319,12 @@ function render() {
 
   document.getElementById('app').innerHTML = `
     <div class="tabbar no-print">
-      <button data-tab="overview"   onclick="switchTab('overview')"><i class="bi bi-bar-chart" aria-hidden="true"></i> نظرة عامة</button>
-      <button data-tab="expenses"   onclick="switchTab('expenses')"><i class="bi bi-cash-stack" aria-hidden="true"></i> المصروفات</button>
-      <button data-tab="payables"   onclick="switchTab('payables')"><i class="bi bi-people-fill" aria-hidden="true"></i> المستحقّات</button>
-      <button data-tab="operations" onclick="switchTab('operations')"><i class="bi bi-receipt" aria-hidden="true"></i> العمليّات</button>
-      <button data-tab="treasury"   onclick="switchTab('treasury')"><i class="bi bi-bank" aria-hidden="true"></i> الخزانة</button>
-      <button data-tab="invoices"   onclick="switchTab('invoices')"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> الفواتير</button>
+      <button data-tab="overview"   data-act-click="switchTab__a0" data-a0="overview"><i class="bi bi-bar-chart" aria-hidden="true"></i> نظرة عامة</button>
+      <button data-tab="expenses"   data-act-click="switchTab__a0" data-a0="expenses"><i class="bi bi-cash-stack" aria-hidden="true"></i> المصروفات</button>
+      <button data-tab="payables"   data-act-click="switchTab__a0" data-a0="payables"><i class="bi bi-people-fill" aria-hidden="true"></i> المستحقّات</button>
+      <button data-tab="operations" data-act-click="switchTab__a0" data-a0="operations"><i class="bi bi-receipt" aria-hidden="true"></i> العمليّات</button>
+      <button data-tab="treasury"   data-act-click="switchTab__a0" data-a0="treasury"><i class="bi bi-bank" aria-hidden="true"></i> الخزانة</button>
+      <button data-tab="invoices"   data-act-click="switchTab__a0" data-a0="invoices"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> الفواتير</button>
     </div>
 
     <div class="tabpane" data-pane="overview">
@@ -380,7 +425,7 @@ function render() {
     <div class="panel">
       <div class="panel-head">
         <div><h3><i class="bi bi-bank" aria-hidden="true"></i> الإدارة المالية — المصروفات والرواتب</h3><div class="sub">سجّل كل ما يخرج من الصندوق: رواتب، خصومات، تسويق، إيجار…</div></div>
-        <button class="btn btn-primary" onclick="toggleExpForm()" id="expFormBtn"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة مصروف</button>
+        <button class="btn btn-primary" data-act-click="toggleExpForm" id="expFormBtn"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة مصروف</button>
       </div>
 
       <!-- Add/Edit form (hidden by default) -->
@@ -429,8 +474,8 @@ function render() {
           <input id="expNote" class="expinput" style="width:100%" placeholder="تفاصيل إضافيّة…">
         </div>
         <div style="margin-top:14px; display:flex; gap:10px">
-          <button class="btn btn-primary" onclick="saveExpense()" id="expSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ</button>
-          <button class="btn" onclick="cancelExpForm()">إلغاء</button>
+          <button class="btn btn-primary" data-act-click="saveExpense" id="expSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ</button>
+          <button class="btn" data-act-click="cancelExpForm">إلغاء</button>
           <span class="sub" id="expFormMsg" style="align-self:center"></span>
         </div>
       </div>
@@ -443,8 +488,8 @@ function render() {
 
       <!-- Full-width expenses table — the focus of this panel -->
       <div class="filters no-print" style="margin-bottom:12px">
-        <input id="expSearch" placeholder="<i class="bi bi-search" aria-hidden="true"></i> بحث في المصروفات" oninput="renderExpenses()" style="flex:1; min-width:220px">
-        <select id="expFilterCat" onchange="renderExpenses()">
+        <input id="expSearch" placeholder="<i class="bi bi-search" aria-hidden="true"></i> بحث في المصروفات" data-act-input="renderExpenses" style="flex:1; min-width:220px">
+        <select id="expFilterCat" data-act-change="renderExpenses">
           <option value="">كل التصنيفات</option>
           <option value="salary">راتب</option><option value="discount">خصم</option>
           <option value="marketing">تسويق</option><option value="operational">تشغيلي</option>
@@ -499,7 +544,7 @@ function render() {
         <div class="sub" style="margin-top:8px"><i class="bi bi-receipt" aria-hidden="true"></i> اتركها <strong>0</strong> حتّى تُسجّل في الضريبة. عند الإدخال، تتحوّل الفواتير إلى <strong>فواتير ضريبيّة</strong> رسميّة تلقائياً (تحتاج الرقم الضريبي لتظهر كـTax Invoice).</div>
 
         <div style="margin-top:14px; display:flex; gap:10px; align-items:center">
-          <button class="btn btn-primary" onclick="saveRates()" id="rateSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ النسب</button>
+          <button class="btn btn-primary" data-act-click="saveRates" id="rateSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ النسب</button>
           <span class="sub" id="rateMsg"></span>
         </div>
         <div class="sub" style="margin-top:12px"><i class="bi bi-lightbulb" aria-hidden="true"></i> لتخصيص نسبة لمزوّد بعينه (نسبة متفاوض عليها)، يُضبط حقل <code>commissionRate</code> على سجلّه — يتجاوز هذه النسبة.</div>
@@ -529,31 +574,31 @@ function render() {
         <div><h3><i class="bi bi-receipt" aria-hidden="true"></i> سجلّ العمليّات المالية</h3><div class="sub">آخر العمليّات المدفوعة والمعلّقة</div></div>
       </div>
       <div class="filters no-print">
-        <input id="fSearch" placeholder="<i class="bi bi-search" aria-hidden="true"></i> بحث (سائح، مزوّد، وجهة، مرجع)" oninput="renderTxns()" style="min-width:240px">
-        <select id="fStatus" onchange="renderTxns()">
+        <input id="fSearch" placeholder="<i class="bi bi-search" aria-hidden="true"></i> بحث (سائح، مزوّد، وجهة، مرجع)" data-act-input="renderTxns" style="min-width:240px">
+        <select id="fStatus" data-act-change="renderTxns">
           <option value="">كل الحالات</option>
           <option value="paid">ناجحة</option>
           <option value="pending">معلّقة</option>
           <option value="cancelled">ملغاة</option>
         </select>
-        <input id="fMin" type="number" placeholder="أدنى مبلغ" oninput="renderTxns()" style="width:110px">
-        <input id="fMax" type="number" placeholder="أعلى مبلغ" oninput="renderTxns()" style="width:110px">
-        <input id="fFrom" type="date" onchange="renderTxns()">
-        <input id="fTo" type="date" onchange="renderTxns()">
+        <input id="fMin" type="number" placeholder="أدنى مبلغ" data-act-input="renderTxns" style="width:110px">
+        <input id="fMax" type="number" placeholder="أعلى مبلغ" data-act-input="renderTxns" style="width:110px">
+        <input id="fFrom" type="date" data-act-change="renderTxns">
+        <input id="fTo" type="date" data-act-change="renderTxns">
         <span class="sub" id="txnCount" style="margin-inline-start:auto"></span>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead><tr>
-            <th onclick="sortTxn('ref')">المرجع</th>
-            <th onclick="sortTxn('tourist')">السائح</th>
-            <th onclick="sortTxn('provider')">المزوّد</th>
-            <th onclick="sortTxn('destination')">الوجهة</th>
-            <th onclick="sortTxn('amount')">المبلغ</th>
-            <th onclick="sortTxn('commission')">العمولة</th>
-            <th onclick="sortTxn('status')">الحالة</th>
-            <th onclick="sortTxn('method')">الطريقة</th>
-            <th onclick="sortTxn('date')">التاريخ</th>
+            <th data-act-click="sortTxn__a0" data-a0="ref">المرجع</th>
+            <th data-act-click="sortTxn__a0" data-a0="tourist">السائح</th>
+            <th data-act-click="sortTxn__a0" data-a0="provider">المزوّد</th>
+            <th data-act-click="sortTxn__a0" data-a0="destination">الوجهة</th>
+            <th data-act-click="sortTxn__a0" data-a0="amount">المبلغ</th>
+            <th data-act-click="sortTxn__a0" data-a0="commission">العمولة</th>
+            <th data-act-click="sortTxn__a0" data-a0="status">الحالة</th>
+            <th data-act-click="sortTxn__a0" data-a0="method">الطريقة</th>
+            <th data-act-click="sortTxn__a0" data-a0="date">التاريخ</th>
           </tr></thead>
           <tbody id="txnBody"></tbody>
         </table>
@@ -579,28 +624,28 @@ function render() {
         <div class="panel-head">
           <div><h3><i class="bi bi-briefcase" aria-hidden="true"></i> حركة الخزانة</h3><div class="sub">إيداع رأس مال · سحب · إرسال مبلغ لمزوّد</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-primary" onclick="openTrzForm('deposit')"><i class="bi bi-plus-lg" aria-hidden="true"></i> إيداع</button>
-            <button class="btn" onclick="openTrzForm('withdrawal')"><i class="bi bi-dash-lg" aria-hidden="true"></i> سحب</button>
-            <button class="btn" onclick="openTrzForm('send')"><i class="bi bi-upload" aria-hidden="true"></i> إرسال مبلغ</button>
+            <button class="btn btn-primary" data-act-click="openTrzForm__a0" data-a0="deposit"><i class="bi bi-plus-lg" aria-hidden="true"></i> إيداع</button>
+            <button class="btn" data-act-click="openTrzForm__a0" data-a0="withdrawal"><i class="bi bi-dash-lg" aria-hidden="true"></i> سحب</button>
+            <button class="btn" data-act-click="openTrzForm__a0" data-a0="send"><i class="bi bi-upload" aria-hidden="true"></i> إرسال مبلغ</button>
           </div>
         </div>
         <div id="trzForm" style="display:none;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px">
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
             <div><label class="explbl">النوع</label>
-              <select id="trzType" class="expinput" onchange="trzTypeChanged()">
+              <select id="trzType" class="expinput" data-act-change="trzTypeChanged">
                 <option value="deposit"><i class="bi bi-plus-lg" aria-hidden="true"></i> إيداع</option><option value="withdrawal"><i class="bi bi-dash-lg" aria-hidden="true"></i> سحب</option><option value="send"><i class="bi bi-upload" aria-hidden="true"></i> إرسال لمزوّد</option>
               </select></div>
             <div><label class="explbl">المبلغ (ر.ع) *</label><input id="trzAmount" class="expinput" type="number" step="0.001" min="0" placeholder="0.000"></div>
             <div id="trzPayeeTypeWrap" style="display:none"><label class="explbl">نوع المستفيد</label>
-              <select id="trzPayeeType" class="expinput" onchange="fillTrzPayees(true)">
+              <select id="trzPayeeType" class="expinput" data-act-change="fillTrzPayees__bool0" data-a0="true">
                 <option value="guide"><i class="bi bi-compass" aria-hidden="true"></i> مرشد</option><option value="company"><i class="bi bi-building" aria-hidden="true"></i> شركة</option><option value="team"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> فريق</option>
               </select></div>
             <div id="trzPayeeWrap" style="display:none"><label class="explbl">المستفيد</label><select id="trzPayee" class="expinput"></select></div>
             <div><label class="explbl">الوصف</label><input id="trzDesc" class="expinput" placeholder="مثال: إيداع رأس مال"></div>
           </div>
           <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
-            <button class="btn btn-primary" onclick="saveTrz()" id="trzSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> تنفيذ</button>
-            <button class="btn" onclick="document.getElementById('trzForm').style.display='none'">إلغاء</button>
+            <button class="btn btn-primary" data-act-click="saveTrz" id="trzSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> تنفيذ</button>
+            <button class="btn" data-act-click="hideTrzForm">إلغاء</button>
             <span class="sub" id="trzMsg"></span>
           </div>
         </div>
@@ -619,7 +664,7 @@ function render() {
         <div class="panel-head"><div><h3><i class="bi bi-file-earmark-text" aria-hidden="true"></i> إصدار فاتورة</h3><div class="sub">فاتورة احترافيّة (PDF) للمرشدين والشركات والفرق — بنود متعدّدة وضريبة تلقائيّة</div></div></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
           <div><label class="explbl">نوع المستفيد</label>
-            <select id="invType" class="expinput" onchange="fillInvProviders(true)">
+            <select id="invType" class="expinput" data-act-change="fillInvProviders__bool0" data-a0="true">
               <option value="guide"><i class="bi bi-compass" aria-hidden="true"></i> مرشد</option><option value="company"><i class="bi bi-building" aria-hidden="true"></i> شركة</option><option value="team"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> فريق</option>
             </select></div>
           <div><label class="explbl">المستفيد *</label><select id="invRecipient" class="expinput"></select></div>
@@ -627,11 +672,11 @@ function render() {
         <div style="margin-top:16px">
           <label class="explbl">البنود</label>
           <div id="invItems"></div>
-          <button class="btn" type="button" onclick="addInvItem()" style="margin-top:8px"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة بند</button>
+          <button class="btn" type="button" data-act-click="addInvItem" style="margin-top:8px"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة بند</button>
         </div>
         <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <span class="sub">الإجمالي: <strong id="invTotal" class="money" style="font-size:1.2rem">0.000</strong> ر.ع</span>
-          <button class="btn btn-primary" onclick="genInvoice()" id="invBtn" style="margin-inline-start:auto"><i class="bi bi-receipt" aria-hidden="true"></i> إصدار الفاتورة (PDF)</button>
+          <button class="btn btn-primary" data-act-click="genInvoice" id="invBtn" style="margin-inline-start:auto"><i class="bi bi-receipt" aria-hidden="true"></i> إصدار الفاتورة (PDF)</button>
           <span class="sub" id="invMsg"></span>
         </div>
       </div>
@@ -705,7 +750,7 @@ function renderTreasury() {
       <td>${esc(x.payeeName) || '—'}</td>
       <td class="money" style="color:${x.type === 'deposit' ? 'var(--teal)' : 'var(--danger,#e5484d)'}">${x.type === 'deposit' ? '+' : '−'}${fmt(x.amount)}</td>
       <td>${new Date(x.createdAt).toLocaleDateString('en-GB')}</td>
-      <td style="white-space:nowrap">${x.type === 'send' ? `<a class="icon-btn" title="الفاتورة (PDF)" href="/api/admin/treasury/${x.id}/voucher" target="_blank"><i class="bi bi-receipt" aria-hidden="true"></i></a>` : ''}<button class="icon-btn" title="حذف" onclick="delTrz('${x.id}')"><i class="bi bi-trash" aria-hidden="true"></i></button></td>
+      <td style="white-space:nowrap">${x.type === 'send' ? `<a class="icon-btn" title="الفاتورة (PDF)" href="/api/admin/treasury/${x.id}/voucher" target="_blank"><i class="bi bi-receipt" aria-hidden="true"></i></a>` : ''}<button class="icon-btn" title="حذف" data-act-click="delTrz__a0" data-a0="${x.id}"><i class="bi bi-trash" aria-hidden="true"></i></button></td>
     </tr>`).join('');
 }
 function openTrzForm(type) {
@@ -783,9 +828,9 @@ function addInvItem() {
   row.className = 'inv-item';
   row.style.cssText = 'display:flex;gap:10px;margin-bottom:8px;align-items:center';
   row.innerHTML = `
-    <input class="expinput inv-desc" placeholder="البيان (مثال: عمولة المنصّة — يونيو)" oninput="recalcInv()" style="flex:1">
-    <input class="expinput inv-amt" type="number" step="0.001" min="0" placeholder="0.000" oninput="recalcInv()" style="width:130px">
-    <button class="icon-btn" type="button" title="حذف البند" onclick="this.parentElement.remove();recalcInv()"><i class="bi bi-trash" aria-hidden="true"></i></button>`;
+    <input class="expinput inv-desc" placeholder="البيان (مثال: عمولة المنصّة — يونيو)" data-act-input="recalcInv" style="flex:1">
+    <input class="expinput inv-amt" type="number" step="0.001" min="0" placeholder="0.000" data-act-input="recalcInv" style="width:130px">
+    <button class="icon-btn" type="button" title="حذف البند" data-act-click="removeInvRow"><i class="bi bi-trash" aria-hidden="true"></i></button>`;
   wrap.appendChild(row);
 }
 function recalcInv() {
@@ -845,7 +890,7 @@ async function loadInvoices() {
       const transfer = i.paidOutAt
         ? `<span style="color:#16a34a;font-weight:700"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> تمّ التحويل</span><br>
            <span style="font-size:.74rem;color:#64748b">${esc(i.paidOutByName) || '—'} · ${new Date(i.paidOutAt).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span>`
-        : `<button class="btn btn-sm" style="background:#0f7b6c;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="settleInvoice('${i.id}','${esc(i.recipientName)}',${i.total})"><i class="bi bi-cash-stack" aria-hidden="true"></i> تحويل للمرشد</button>`;
+        : `<button class="btn btn-sm" style="background:#0f7b6c;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer" data-act-click="settleInvoice__a0_a1_a2" data-a0="${i.id}" data-a1="${esc(i.recipientName)}" data-a2="${i.total}"><i class="bi bi-cash-stack" aria-hidden="true"></i> تحويل للمرشد</button>`;
       return `
       <tr>
         <td>${esc(i.number)}</td>
@@ -854,7 +899,7 @@ async function loadInvoices() {
         <td class="money">${fmt(i.total)}</td>
         <td>${new Date(i.createdAt).toLocaleDateString('en-GB')}</td>
         <td style="white-space:nowrap">${transfer}</td>
-        <td style="white-space:nowrap"><a class="icon-btn" title="فتح PDF" href="/api/admin/invoices/${i.id}/pdf" target="_blank"><i class="bi bi-receipt" aria-hidden="true"></i></a><button class="icon-btn" title="حذف" onclick="delInvoice('${i.id}')"><i class="bi bi-trash" aria-hidden="true"></i></button></td>
+        <td style="white-space:nowrap"><a class="icon-btn" title="فتح PDF" href="/api/admin/invoices/${i.id}/pdf" target="_blank"><i class="bi bi-receipt" aria-hidden="true"></i></a><button class="icon-btn" title="حذف" data-act-click="delInvoice__a0" data-a0="${i.id}"><i class="bi bi-trash" aria-hidden="true"></i></button></td>
       </tr>`; }).join('') : '<tr><td colspan="7" class="empty">لا فواتير صادرة بعد</td></tr>';
   } catch (_) {}
 }
@@ -1207,8 +1252,8 @@ function renderExpenses() {
       <td class="money" style="color:var(--red)">−${fmt(e.amount)}</td>
       <td>${e.spentAt ? new Date(e.spentAt).toLocaleDateString('en-GB') : '—'}</td>
       <td style="white-space:nowrap">
-        <button class="icon-btn" onclick="editExpense('${e.id}')" title="تعديل"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-        <button class="icon-btn" onclick="deleteExpense('${e.id}')" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        <button class="icon-btn" data-act-click="editExpense__a0" data-a0="${e.id}" title="تعديل"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+        <button class="icon-btn" data-act-click="deleteExpense__a0" data-a0="${e.id}" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
       </td>
     </tr>
   `).join('');
@@ -1282,7 +1327,7 @@ async function loadPayouts() {
         <td><span class="cat-tag">${p.type === 'company' ? 'شركة' : 'مرشد'}</span></td>
         <td>${(p.rate * 100).toFixed(0)}%</td>
         <td class="money" style="color:var(--teal)">${fmt(p.net)}</td>
-        <td><button class="btn btn-primary" style="padding:5px 10px;font-size:.75rem" onclick="settlePayout('${esc(p.providerId)}','${esc(p.name).replace(/'/g,'')}',${p.net})">تحويل ✓</button></td>
+        <td><button class="btn btn-primary" style="padding:5px 10px;font-size:.75rem" data-act-click="settlePayout_row" data-pid="${esc(p.providerId)}" data-name="${esc(p.name)}" data-net="${p.net}">تحويل ✓</button></td>
       </tr>`).join('');
   } catch {}
 }
