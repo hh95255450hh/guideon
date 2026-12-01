@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -37,13 +39,14 @@
 <script src="/js/image-compress.js?v=3"></script>
 <script src="/js/gd-map.js?v=6" defer></script>
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1">
+<style>.rv-thumb{transition:transform .2s,box-shadow .2s}.rv-thumb:hover{transform:scale(1.05);box-shadow:0 6px 16px rgba(15,28,62,.18)}</style>
 </head>
 <body>
 
 <nav class="navbar navbar-dark sticky-top">
   <div class="container">
     <a class="navbar-brand" href="/"><img src="/logo.png" alt="Guideon" height="48"></a>
-    <button class="btn btn-sm btn-outline-light ms-auto" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+    <button class="btn btn-sm btn-outline-light ms-auto" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
   </div>
 </nav>
 
@@ -108,7 +111,7 @@
     <div class="col-lg-4">
       <div class="price-card">
         <div class="d-flex justify-content-end mb-2">
-          <select class="form-select form-select-sm" style="width:auto" id="currencySelect" onchange="setCurrency(this.value)" title="Currency">
+          <select class="form-select form-select-sm" style="width:auto" id="currencySelect" data-act-change="setCurrency__this_value" title="Currency">
             <option value="OMR">🇴🇲 OMR</option>
             <option value="USD">🇺🇸 USD $</option>
             <option value="EUR">🇪🇺 EUR €</option>
@@ -135,12 +138,12 @@
 
         <div class="mb-3">
           <label class="form-label small fw-700"><i class="bi bi-people" aria-hidden="true"></i> <span data-i18n="num_travelers">Number of Travelers</span></label>
-          <input type="number" class="form-control" id="adultCount" value="2" min="2" max="50" onchange="recalcPrice()">
+          <input type="number" class="form-control" id="adultCount" value="2" min="2" max="50" data-act-change="recalcPrice">
           <div class="form-text small" id="adultHint" data-i18n="travelers_hint">Tour starts at 2 people. Each extra person is charged separately.</div>
           <!-- children input shown only for tiered (age-based) pricing -->
           <div id="childWrap" style="display:none;margin-top:8px">
             <label class="form-label small fw-700" id="childLbl"><i class="bi bi-person-arms-up" aria-hidden="true"></i> الأطفال · Children</label>
-            <input type="number" class="form-control" id="childCount" value="0" min="0" max="50" onchange="recalcPrice()">
+            <input type="number" class="form-control" id="childCount" value="0" min="0" max="50" data-act-change="recalcPrice">
             <div class="form-text small" id="childHint"></div>
           </div>
           <!-- keep a hidden mirror for the simple (non-tiered) flow -->
@@ -154,7 +157,7 @@
         <div class="mb-3 small" id="priceBreakdown" style="background:#f8f9fa;padding:12px;border-radius:8px">
           <div class="text-muted" data-i18n="pick_pkg_first">Pick a package above to see price breakdown.</div>
         </div>
-        <button class="btn btn-teal w-100 fw-700 py-2" id="bookBtn" onclick="bookTour()" disabled style="background:#0f7b6c !important;color:#fff !important;border:none"><i class="bi bi-credit-card" aria-hidden="true"></i> <span data-i18n="pay_and_book">ادفع واحجز · Pay &amp; Book</span></button>
+        <button class="btn btn-teal w-100 fw-700 py-2" id="bookBtn" data-act-click="bookTour" disabled style="background:#0f7b6c !important;color:#fff !important;border:none"><i class="bi bi-credit-card" aria-hidden="true"></i> <span data-i18n="pay_and_book">ادفع واحجز · Pay &amp; Book</span></button>
         <p class="small text-muted text-center mt-2 mb-0" id="bookHint" data-i18n="select_date_hint">Select a date and package to book.</p>
       </div>
     </div>
@@ -166,6 +169,28 @@
 <script src="/js/i18n.js?v=59"></script>
 <script src="/js/chatbot.js?v=15" defer></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("selectSlot_json", function (e, d) {
+  try { selectSlot(JSON.parse(d.slot)); }
+  catch (err) { console.error("[tour-package] bad slot data", err); }
+});
+gdAction("openReviewPhoto", function (e, d) {
+  GdGallery.open(window.__rvPhotos[d.k], Number(d.i));
+});
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("setCurrency__this_value", function (e, d) { setCurrency(this.value); });
+gdAction("recalcPrice", function (e, d) { recalcPrice(); });
+gdAction("bookTour", function (e, d) { bookTour(); });
+gdAction("selectVariant__a0", function (e, d) { selectVariant(d.a0); });
+gdAction("toggleAddon__a0_this_checked", function (e, d) { toggleAddon(d.a0, this.checked); });
+gdAction("selectFreeDate__this_value", function (e, d) { selectFreeDate(this.value); });
+gdAction("selectDate__a0_this", function (e, d) { selectDate(d.a0, this); });
+gdAction("closeGuestModal", function (e, d) { closeGuestModal(); });
+gdAction("submitGuest", function (e, d) { submitGuest(); });
+
 const qs = p => new URLSearchParams(window.location.search).get(p);
 const PKG_ID = qs('id');
 
@@ -332,7 +357,7 @@ function renderPackage() {
 
   document.getElementById('variantsSection').classList.remove('d-none');
   document.getElementById('pkgVariants').innerHTML = variants.map((v, i) => `
-    <div class="variant-card" onclick="selectVariant(${i})" data-idx="${i}">
+    <div class="variant-card" data-act-click="selectVariant__a0" data-a0="${i}" data-idx="${i}">
       <div class="d-flex justify-content-between align-items-start">
         <div class="flex-grow-1" style="padding-right:40px">
           <div class="variant-name">${escapeHtml(v.name || 'Package')}</div>
@@ -352,7 +377,7 @@ function renderPackage() {
     document.getElementById('addonsSection').classList.remove('d-none');
     document.getElementById('pkgAddons').innerHTML = p.addons.map((a, i) => `
       <label class="addon-row" for="addon-${i}">
-        <input type="checkbox" id="addon-${i}" onchange="toggleAddon(${i},this.checked)">
+        <input type="checkbox" id="addon-${i}" data-act-change="toggleAddon__a0_this_checked" data-a0="${i}">
         <div class="flex-grow-1">
           <strong>${escapeHtml(a.name || '')}</strong>
           ${a.description ? `<div class="small text-muted">${escapeHtml(a.description)}</div>` : ''}
@@ -371,7 +396,7 @@ function renderPackage() {
     // Available every day → free date picker for any future date.
     datesEl.innerHTML = `
       <input type="date" id="freeDateInput" class="form-control form-control-sm" min="${today}"
-             onchange="selectFreeDate(this.value)" style="max-width:210px">
+             data-act-change="selectFreeDate__this_value" style="max-width:210px">
       <div class="small text-muted mt-1" style="width:100%">
         ${isAr ? '<i class="bi bi-calendar3" aria-hidden="true"></i> متاحة كل يوم — اختر أي تاريخ يناسبك.'
                : '<i class="bi bi-calendar3" aria-hidden="true"></i> Available every day — pick any date that suits you.'}
@@ -379,13 +404,13 @@ function renderPackage() {
   } else if (future.length) {
     // Guide set specific dates → show them as quick-pick buttons
     datesEl.innerHTML = future.map(d => `
-      <button class="date-btn" onclick="selectDate('${d}',this)">${formatDate(d)}</button>
+      <button class="date-btn" data-act-click="selectDate__a0_this" data-a0="${d}">${formatDate(d)}</button>
     `).join('');
   } else {
     // No preset dates → let the tourist request any future date; guide confirms it
     datesEl.innerHTML = `
       <input type="date" id="freeDateInput" class="form-control form-control-sm" min="${today}"
-             onchange="selectFreeDate(this.value)" style="max-width:210px">
+             data-act-change="selectFreeDate__this_value" style="max-width:210px">
       <div class="small text-muted mt-1" style="width:100%">
         ${isAr ? 'اختر أي تاريخ — سيؤكّد المرشد التوفّر بعد إرسال طلبك.'
                : 'Pick any date — the guide will confirm availability after you request.'}
@@ -420,7 +445,7 @@ function renderTimeSlots(date) {
   if (!slots.length) { section.style.display = 'none'; return; }
   const fmtDur = m => m < 60 ? m + ' دقيقة' : Math.floor(m/60) + 'س' + (m%60 ? m%60+'د' : '');
   btns.innerHTML = slots.map(s => `
-    <div class="dur-btn" id="pkgslot_${s.startTime.replace(':','')}" onclick="selectSlot(${JSON.stringify(s).replace(/"/g,'&quot;')})">
+    <div class="dur-btn" id="pkgslot_${s.startTime.replace(':','')}" data-act-click="selectSlot_json" data-slot="${JSON.stringify(s).replace(/"/g,'&quot;')}">
       <div class="fw-700" style="font-size:.82rem"><i class="bi bi-clock" aria-hidden="true"></i> ${s.startTime} – ${s.endTime}</div>
       <div style="font-size:.72rem;color:#888">${fmtDur(s.durationMin)}</div>
     </div>`).join('');
@@ -488,7 +513,7 @@ async function loadReviews(packageId) {
       let photos = '';
       if (Array.isArray(r.photos) && r.photos.length) {
         const k = window.__rvPhotos.push(r.photos) - 1;
-        photos = r.photos.map((p, i) => `<img src="${escapeHtml(p)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in;transition:transform .2s,box-shadow .2s" onmouseover="this.style.transform='scale(1.05)';this.style.boxShadow='0 6px 16px rgba(15,28,62,.18)'" onmouseout="this.style.transform='';this.style.boxShadow=''" onclick="GdGallery.open(window.__rvPhotos[${k}], ${i})" alt="">`).join('');
+        photos = r.photos.map((p, i) => `<img src="${escapeHtml(p)}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in;transition:transform .2s,box-shadow .2s" class="rv-thumb" data-act-click="openReviewPhoto" data-k="${k}" data-i="${i}" alt="">`).join('');
       }
       return `
         <div class="p-3 mb-2" style="background:#fff;border:1px solid #eef0f4;border-radius:12px">
@@ -750,14 +775,14 @@ function openGuestModal(body) {
       '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
           '<h5 style="margin:0;font-weight:800;color:#0f3d3a">احجز كزائر · Quick booking</h5>' +
-          '<button onclick="closeGuestModal()" style="border:none;background:none;font-size:24px;line-height:1;cursor:pointer;color:#888">&times;</button>' +
+          '<button data-act-click="closeGuestModal" style="border:none;background:none;font-size:24px;line-height:1;cursor:pointer;color:#888">&times;</button>' +
         '</div>' +
         '<p style="font-size:13px;color:#666;margin:0 0 14px">أدخل بياناتك لإتمام الحجز والدفع — دون إنشاء حساب.<br>Enter your details to book & pay — no account needed.</p>' +
         '<input id="gName"  class="form-control mb-2" placeholder="الاسم الكامل · Full name" autocomplete="name">' +
         '<input id="gEmail" class="form-control mb-2" type="email" placeholder="البريد الإلكتروني · Email" autocomplete="email">' +
         '<input id="gPhone" class="form-control mb-2" type="tel" placeholder="رقم الهاتف · Phone" autocomplete="tel">' +
         '<div id="gErr" style="color:#c0392b;font-size:13px;min-height:18px;margin-bottom:6px"></div>' +
-        '<button id="gSubmit" class="btn w-100 fw-700 py-2" onclick="submitGuest()" style="background:#0f7b6c;color:#fff;border:none">💳 ادفع واحجز · Pay &amp; Book</button>' +
+        '<button id="gSubmit" class="btn w-100 fw-700 py-2" data-act-click="submitGuest" style="background:#0f7b6c;color:#fff;border:none">💳 ادفع واحجز · Pay &amp; Book</button>' +
         '<div style="text-align:center;margin-top:10px;font-size:13px">' +
           '<a href="/login.html?return=' + encodeURIComponent(window.location.href) + '" style="color:#0f7b6c">لديك حساب؟ سجّل الدخول · Have an account? Log in</a>' +
         '</div>' +

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -54,8 +56,8 @@
     </button>
     <div class="collapse navbar-collapse" id="navMenu">
       <div class="navbar-controls ms-auto">
-        <button class="btn btn-sm btn-outline-light lang-toggle" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
-        <select class="currency-selector" id="currencySelect" onchange="setCurrency(this.value)">
+        <button class="btn btn-sm btn-outline-light lang-toggle" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+        <select class="currency-selector" id="currencySelect" data-act-change="setCurrency__this_value">
           <option value="OMR">OMR</option><option value="USD">USD</option>
           <option value="EUR">EUR</option><option value="GBP">GBP</option>
         </select>
@@ -66,7 +68,7 @@
         <div id="navUser" class="d-none d-flex gap-2 align-items-center">
           <span class="text-white opacity-75 small" id="navName"></span>
           <a href="#" class="btn btn-outline-light btn-sm" id="navDashBtn" data-i18n="nav_dashboard">Dashboard</a>
-          <button class="btn btn-sm btn-danger" onclick="doLogout()" data-i18n="nav_signout">Sign Out</button>
+          <button class="btn btn-sm btn-danger" data-act-click="doLogout" data-i18n="nav_signout">Sign Out</button>
         </div>
       </div>
     </div>
@@ -101,9 +103,9 @@
       <div class="col-md-2">
         <label class="form-label text-white small fw-600 mb-1" data-i18n="guests_lbl">Guests</label>
         <div class="d-flex align-items-center bg-white rounded-3 px-2" style="height:38px">
-          <button class="part-btn" onclick="changeGuests(-1)">−</button>
+          <button class="part-btn" data-act-click="changeGuests__a0" data-a0="-1">−</button>
           <span class="part-count flex-grow-1 text-center" id="guestCount">1</span>
-          <button class="part-btn" onclick="changeGuests(1)">+</button>
+          <button class="part-btn" data-act-click="changeGuests__a0" data-a0="1">+</button>
           <input type="hidden" id="fGuests" value="1">
         </div>
       </div>
@@ -116,7 +118,7 @@
         </select>
       </div>
       <div class="col-md-1">
-        <button class="btn-search btn w-100" onclick="loadGuides()" style="background:var(--gold);border:none;border-radius:10px;padding:9px;font-size:1.2rem"><i class="bi bi-search" aria-hidden="true"></i></button>
+        <button class="btn-search btn w-100" data-act-click="loadGuides" style="background:var(--gold);border:none;border-radius:10px;padding:9px;font-size:1.2rem"><i class="bi bi-search" aria-hidden="true"></i></button>
       </div>
     </div>
 
@@ -153,8 +155,8 @@
         </select>
       </div>
       <div class="col-md-3 d-flex align-items-end gap-2">
-        <button class="btn btn-sm btn-outline-light w-100" onclick="clearFilters()" data-i18n="clear_filters">Clear Filters</button>
-        <button class="btn btn-sm w-100" id="wishlistToggleBtn" onclick="toggleWishlistView()" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4)"><i class="bi bi-heart-fill" aria-hidden="true"></i> <span data-i18n="saved_guides">Saved</span></button>
+        <button class="btn btn-sm btn-outline-light w-100" data-act-click="clearFilters" data-i18n="clear_filters">Clear Filters</button>
+        <button class="btn btn-sm w-100" id="wishlistToggleBtn" data-act-click="toggleWishlistView" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4)"><i class="bi bi-heart-fill" aria-hidden="true"></i> <span data-i18n="saved_guides">Saved</span></button>
       </div>
     </div>
   </div>
@@ -164,39 +166,39 @@
 <div style="background:#fff;border-bottom:1px solid var(--border);padding:12px 0">
   <div class="container">
     <div class="category-tabs" id="catTabs">
-      <div class="cat-tab active" onclick="selectCategory('',this)" data-cat="">
+      <div class="cat-tab active" data-act-click="selectCategory__a0_this" data-a0="" data-cat="">
         <span class="cat-icon"><i class="bi bi-globe-europe-africa" aria-hidden="true"></i></span>
         <span data-i18n="cat_all">All</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Historical',this)" data-cat="Historical">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Historical" data-cat="Historical">
         <span class="cat-icon"><i class="bi bi-bank2" aria-hidden="true"></i></span>
         <span data-i18n="cat_historical">Historical</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Desert',this)" data-cat="Desert">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Desert" data-cat="Desert">
         <span class="cat-icon"><i class="bi bi-sun" aria-hidden="true"></i></span>
         <span data-i18n="cat_desert">Desert Safari</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Cultural',this)" data-cat="Cultural">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Cultural" data-cat="Cultural">
         <span class="cat-icon"><i class="bi bi-mask" aria-hidden="true"></i></span>
         <span data-i18n="cat_cultural">Cultural</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Mountain',this)" data-cat="Mountain">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Mountain" data-cat="Mountain">
         <span class="cat-icon"><i class="bi bi-image-alt" aria-hidden="true"></i></span>
         <span data-i18n="cat_mountain">Mountain</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Marine',this)" data-cat="Marine">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Marine" data-cat="Marine">
         <span class="cat-icon"><i class="bi bi-water" aria-hidden="true"></i></span>
         <span data-i18n="cat_marine">Marine</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Wildlife',this)" data-cat="Wildlife">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Wildlife" data-cat="Wildlife">
         <span class="cat-icon"><i class="bi bi-tree" aria-hidden="true"></i></span>
         <span data-i18n="cat_wildlife">Wildlife</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Adventure',this)" data-cat="Adventure">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Adventure" data-cat="Adventure">
         <span class="cat-icon"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
         <span data-i18n="cat_adventure">Adventure</span>
       </div>
-      <div class="cat-tab" onclick="selectCategory('Aerial',this)" data-cat="Aerial">
+      <div class="cat-tab" data-act-click="selectCategory__a0_this" data-a0="Aerial" data-cat="Aerial">
         <span class="cat-icon"><i class="bi bi-balloon" aria-hidden="true"></i></span>
         <span data-i18n="cat_aerial">Aerial Adventures</span>
       </div>
@@ -209,13 +211,13 @@
   <!-- Wishlist bar (hidden by default) -->
   <div id="wishlistBar" class="wishlist-bar d-none">
     <span class="wishlist-count"><i class="bi bi-heart-fill" aria-hidden="true"></i> <span data-i18n="saved_guides">Saved Guides</span>: <span id="wishlistCountNum">0</span></span>
-    <button class="btn btn-sm btn-outline-danger" onclick="clearWishlist()" data-i18n="clear_wishlist">Clear All</button>
+    <button class="btn btn-sm btn-outline-danger" data-act-click="clearWishlist" data-i18n="clear_wishlist">Clear All</button>
   </div>
 
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 class="mb-0 fw-700" id="resultCount">...</h5>
     <div class="d-flex gap-2 align-items-center">
-      <button class="btn btn-sm btn-outline-teal" id="mapToggle" onclick="toggleMap()"><i class="bi bi-map" aria-hidden="true"></i> <span id="mapToggleLabel">الخريطة</span></button>
+      <button class="btn btn-sm btn-outline-teal" id="mapToggle" data-act-click="toggleMap"><i class="bi bi-map" aria-hidden="true"></i> <span id="mapToggleLabel">الخريطة</span></button>
       <a href="/" class="text-muted small" data-i18n="back_home">← Back to Home</a>
     </div>
   </div>
@@ -243,6 +245,23 @@
 <script src="/js/seo.js" defer></script>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.seoSet)seoSet({ title:'Find a Guide — Guideon', description:'Browse certified local guides across Oman. Filter by destination, language, price, and rating.' });});</script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("setCurrency__this_value", function (e, d) { setCurrency(this.value); });
+gdAction("doLogout", function (e, d) { doLogout(); });
+gdAction("changeGuests__a0", function (e, d) { changeGuests(Number(d.a0)); });
+gdAction("loadGuides", function (e, d) { loadGuides(); });
+gdAction("clearFilters", function (e, d) { clearFilters(); });
+gdAction("toggleWishlistView", function (e, d) { toggleWishlistView(); });
+gdAction("selectCategory__a0_this", function (e, d) { selectCategory(d.a0, this); });
+gdAction("clearWishlist", function (e, d) { clearWishlist(); });
+gdAction("toggleMap", function (e, d) { toggleMap(); });
+gdAction("loadMoreGuides", function (e, d) { loadMoreGuides(); });
+gdAction("toggleWishlist__a0", function (e, d) { toggleWishlist(d.a0); });
+
 /* ── CURRENCY (TourHQ) ── */
 const RATES = { OMR: 1, USD: 2.60, EUR: 2.40, GBP: 2.05 };
 function getCurrency() { return localStorage.getItem('gd_currency') || 'OMR'; }
@@ -452,7 +471,7 @@ function renderLoadMore(total) {
     document.getElementById('guideGrid').after(bar);
   }
   if (SEARCH_HAS_MORE && !SHOWING_WISHLIST) {
-    bar.innerHTML = `<button class="btn btn-outline-teal px-4" onclick="loadMoreGuides()">${I18N.t('load_more') || 'Load more'} ↓</button>
+    bar.innerHTML = `<button class="btn btn-outline-teal px-4" data-act-click="loadMoreGuides">${I18N.t('load_more') || 'Load more'} ↓</button>
                      <div class="small text-muted mt-2">${ALL_GUIDES.length} / ${total || '?'}</div>`;
   } else {
     bar.innerHTML = '';
@@ -554,7 +573,7 @@ function renderGuides(guides) {
         <div class="icon">${SHOWING_WISHLIST ? '<i class="bi bi-heart-fill" aria-hidden="true"></i>' : '<i class="bi bi-search" aria-hidden="true"></i>'}</div>
         <h5>${SHOWING_WISHLIST ? I18N.t('wishlist_empty') : I18N.t('no_results')}</h5>
         <p class="text-muted">${SHOWING_WISHLIST ? I18N.t('wishlist_empty_sub') : I18N.t('no_results_sub')}</p>
-        ${!SHOWING_WISHLIST ? `<button class="btn-teal btn mt-2" onclick="clearFilters()">${I18N.t('clear_filters')}</button>` : ''}
+        ${!SHOWING_WISHLIST ? `<button class="btn-teal btn mt-2" data-act-click="clearFilters">${I18N.t('clear_filters')}</button>` : ''}
       </div>`;
     return;
   }
@@ -573,7 +592,7 @@ function renderGuides(guides) {
           <!-- Airbnb-style header with avatar -->
           <div class="guide-card-header"${g.photo ? ` data-photo="${window.gdSafeUrl(g.photo)}" data-photo-overlay="1"` : ''}>
             ${badge}
-            <button class="wishlist-btn ${wishlisted ? 'saved' : ''}" data-id="${g.id}" onclick="toggleWishlist('${g.id}')" title="${I18N.t('saved_guides')}">
+            <button class="wishlist-btn ${wishlisted ? 'saved' : ''}" data-id="${g.id}" data-act-click="toggleWishlist__a0" data-a0="${g.id}" title="${I18N.t('saved_guides')}">
               <span class="heart-icon">${wishlisted ? '♥' : '♡'}</span>
             </button>
             ${g.photo
@@ -598,7 +617,7 @@ function renderGuides(guides) {
             <div class="mb-2">${(g.languages||[]).map(l => `<span class="lang-badge me-1">${window.gdEsc(l)}</span>`).join('')}</div>
             <p class="small text-muted mb-3" style="line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${window.gdEsc(g.bio || '')}</p>
 
-            <button class="btn-view btn btn-sm w-100" onclick="location.href='${profileUrl}'">${I18N.t('view_profile')}</button>
+            <button class="btn-view btn btn-sm w-100" data-act-click="gdNav" data-href="${profileUrl}">${I18N.t('view_profile')}</button>
           </div>
         </div>
       </div>`;
