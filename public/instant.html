@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>المرشد الفوري · Instant Guide — Guideon</title>
@@ -103,7 +105,7 @@ textarea,input[type=number]{width:100%;border:1.5px solid var(--line);border-rad
     <div class="err" id="mErr"></div>
     <div class="row" style="margin-bottom:0">
       <button class="btn btn-teal" id="mSend" style="flex:1"><i class="bi bi-lightning-charge" aria-hidden="true"></i> اطلب الآن</button>
-      <button class="btn btn-light" onclick="closeModal()">إلغاء</button>
+      <button class="btn btn-light" data-act-click="closeModal">إلغاء</button>
     </div>
     <div class="sub" style="margin:10px 0 0">الدفع إلكترونيًا بعد قبول المرشد · لن يُخصم أي مبلغ قبل القبول.</div>
   </div>
@@ -133,6 +135,18 @@ textarea,input[type=number]{width:100%;border:1.5px solid var(--line);border-rad
 
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("dismissInstantStatus", function (e, d) { try { sessionStorage.setItem("instSeen-" + d.a0, "1"); } catch (err) {} var b = document.getElementById("statusBox"); if (b) b.classList.remove("show"); });
+gdAction("closeModal", function (e, d) { closeModal(); });
+gdAction("openModal__a0", function (e, d) { openModal(d.a0); });
+gdAction("setHours__a0", function (e, d) { setHours(d.a0); });
+gdAction("cancelReq__a0", function (e, d) { cancelReq(d.a0); });
+gdAction("payNow__a0_this", function (e, d) { payNow(d.a0, this); });
+gdAction("respond__a0_a1_this", function (e, d) { respond(d.a0, d.a1, this); });
+
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api = async (url, opts = {}) => {
   const r = await fetch(url, Object.assign({ credentials: 'include', headers: { 'Content-Type': 'application/json' } }, opts));
@@ -192,7 +206,7 @@ async function loadGuides() {
       </div>
       <div style="text-align:center">
         <div class="rate">${fmtOMR(g.hourlyRate)}<small style="font-weight:600;color:var(--muted)"> /ساعة</small></div>
-        <button class="btn btn-teal" style="margin-top:6px;padding:8px 14px" onclick="openModal(${i})">اطلب</button>
+        <button class="btn btn-teal" style="margin-top:6px;padding:8px 14px" data-act-click="openModal__a0" data-a0="${i}">اطلب</button>
       </div>
     </div>`).join('');
   GUIDES.forEach((g, i) => {
@@ -209,7 +223,7 @@ function openModal(i) {
   document.getElementById('mName').textContent = SELECTED.fullName;
   document.getElementById('mSub').textContent = `${fmtOMR(SELECTED.hourlyRate)} للساعة${SELECTED.distanceKm != null ? ' · يبعد ' + SELECTED.distanceKm + ' كم' : ''}`;
   const row = document.getElementById('hoursRow');
-  row.innerHTML = [1, 2, 3, 4, 6, 8].map(h => `<button class="chip ${h === HOURS ? 'on' : ''}" onclick="setHours(${h})">${h} س</button>`).join('');
+  row.innerHTML = [1, 2, 3, 4, 6, 8].map(h => `<button class="chip ${h === HOURS ? 'on' : ''}" data-act-click="setHours__a0" data-a0="${h}">${h} س</button>`).join('');
   document.getElementById('mErr').style.display = 'none';
   updateTotal();
   document.getElementById('reqModal').classList.add('show');
@@ -249,7 +263,7 @@ function renderStatus(cur, latest) {
     if (latest && ['declined', 'expired'].includes(latest.status) && (Date.now() - new Date(latest.respondedAt || latest.createdAt)) < 15 * 60e3 && !sessionStorage.getItem('instSeen-' + latest.id)) {
       t.textContent = latest.status === 'declined' ? 'المرشد غير متاح' : 'انتهت مهلة الطلب';
       b.textContent = 'لم يُخصم أي مبلغ. جرّب مرشدًا آخر قريبًا منك.';
-      a.innerHTML = `<button class="btn btn-light" onclick="sessionStorage.setItem('instSeen-${esc(latest.id)}','1');document.getElementById('statusBox').classList.remove('show')">حسنًا</button>`;
+      a.innerHTML = `<button class="btn btn-light" data-act-click="dismissInstantStatus" data-a0="${esc(latest.id)}">حسنًا</button>`;
       box.classList.add('show');
     } else box.classList.remove('show');
     return;
@@ -263,11 +277,11 @@ function renderStatus(cur, latest) {
       b.textContent = `${cur.hours} ساعة · ${fmtOMR(cur.totalAmount)} · المهلة المتبقية ${m}:${String(s).padStart(2, '0')}`;
     };
     tick(); countdownTimer = setInterval(tick, 1000);
-    a.innerHTML = `<button class="btn btn-red" onclick="cancelReq('${esc(cur.id)}')">إلغاء الطلب</button>`;
+    a.innerHTML = `<button class="btn btn-red" data-act-click="cancelReq__a0" data-a0="${esc(cur.id)}">إلغاء الطلب</button>`;
   } else if (cur.status === 'accepted') {
     t.textContent = `✅ قبل ${cur.otherName || 'المرشد'} طلبك`;
     b.textContent = `ادفع ${fmtOMR(cur.totalAmount)} الآن لتأكيد الحجز، وسيتوجّه المرشد إليك فورًا.`;
-    a.innerHTML = `<button class="btn btn-teal" style="flex:1" onclick="payNow('${esc(cur.bookingId)}', this)"><i class="bi bi-credit-card" aria-hidden="true"></i> ادفع الآن</button>`;
+    a.innerHTML = `<button class="btn btn-teal" style="flex:1" data-act-click="payNow__a0_this" data-a0="${esc(cur.bookingId)}"><i class="bi bi-credit-card" aria-hidden="true"></i> ادفع الآن</button>`;
   }
 }
 
@@ -337,8 +351,8 @@ async function loadIncoming() {
         <div class="sub" style="margin:6px 0">${r.hours} ساعة · ${fmtOMR(r.totalAmount)}${r.status === 'pending' ? ' · تنتهي خلال ' + left + ' د' : ''} ${map}</div>
         ${r.note ? `<div style="font-size:13px;color:var(--body);margin-bottom:6px">💬 ${esc(r.note)}</div>` : ''}
         ${r.status === 'pending' ? `<div class="row" style="margin:6px 0 0">
-          <button class="btn btn-teal" style="flex:1" onclick="respond('${esc(r.id)}','accept',this)">✅ قبول</button>
-          <button class="btn btn-light" onclick="respond('${esc(r.id)}','decline',this)">رفض</button></div>` : ''}
+          <button class="btn btn-teal" style="flex:1" data-act-click="respond__a0_a1_this" data-a0="${esc(r.id)}" data-a1="accept">✅ قبول</button>
+          <button class="btn btn-light" data-act-click="respond__a0_a1_this" data-a0="${esc(r.id)}" data-a1="decline">رفض</button></div>` : ''}
         ${r.status === 'accepted' ? '<div class="sub" style="margin:4px 0 0">بانتظار دفع السائح — يصلك إشعار عند الدفع للتوجّه إليه.</div>' : ''}
       </div>`;
     }).join('') : '<div class="empty">لا توجد طلبات بعد.</div>';

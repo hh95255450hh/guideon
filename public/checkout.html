@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="/manifest.json">
@@ -57,7 +59,7 @@
     <div class="pay-body">
       <div id="cancelNote" class="cancel-note"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> تم إلغاء عملية الدفع السابقة. يمكنك المحاولة مرّة أخرى.</div>
       <div id="errMsg" class="alert alert-danger d-none mb-3 small"></div>
-      <button class="thawani-btn" id="payBtn" onclick="goToThawani()">
+      <button class="thawani-btn" id="payBtn" data-act-click="goToThawani">
         <i class="bi bi-lock" aria-hidden="true"></i> ادفع بأمان عبر Paymob
       </button>
       <div class="pay-methods"><i class="bi bi-credit-card" aria-hidden="true"></i> Visa · Mastercard</div>
@@ -67,6 +69,12 @@
 </div>
 
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("goToThawani", function (e, d) { goToThawani(); });
+
 const qs = p => new URLSearchParams(location.search).get(p);
 let BOOKING_ID = null;
 

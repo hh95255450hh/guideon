@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>اكتشف عُمان · Explore Oman — Guideon</title>
@@ -201,6 +203,12 @@ html,body{height:100%;overflow:hidden;font-family:'Segoe UI',Tahoma,Arial,sans-s
 </div>
 
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("trackClick__a0", function (e, d) { trackClick(d.a0); });
+
 'use strict';
 
 // ─── STATE ────────────────────────────────────────────────────────────────
@@ -365,7 +373,7 @@ function renderCards() {
     const verHtml  = g.isVerified ? '<span class="verified-badge">✓ موثّق</span>' : '';
 
     return `
-      <a class="gcard" href="/guide-profile.html?id=${esc(g.id)}" onclick="trackClick('${esc(g.id)}')">
+      <a class="gcard" href="/guide-profile.html?id=${esc(g.id)}" data-act-click="trackClick__a0" data-a0="${esc(g.id)}">
         ${verHtml}
         ${imgHtml}
         <div class="gcard-body">
@@ -464,7 +472,7 @@ function renderMarkers() {
     const m = L.marker([jLat, jLng], { icon: GUIDE_ICON })
       .addTo(leafMap)
       .bindPopup(`
-        <div class="map-popup" onclick="window.location='/guide-profile.html?id=${encodeURIComponent(g.id)}'">
+        <div class="map-popup" data-act-click="gdNav" data-href="/guide-profile.html?id=${encodeURIComponent(g.id)}">
           <div class="mp-name">${window.gdEsc ? gdEsc(g.fullName||'') : (g.fullName||'')}</div>
           <div class="mp-rating">${rating > 0 ? '★ '+rating.toFixed(1) : 'جديد'}</div>
           <div class="mp-price">${price} / يوم</div>

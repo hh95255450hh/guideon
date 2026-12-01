@@ -109,6 +109,14 @@ const CSP_STRICT_PAGES = new Set([
   '/register.html', '/register',
   // First dashboard converted — owner is click-testing it.
   '/admin-homepage.html', '/admin-homepage',
+  // Batch 2 — small public pages, verified file-by-file.
+  '/offline.html', '/offline',
+  '/checkout.html', '/checkout',
+  '/teams.html',
+  '/explore.html', '/explore',
+  '/notifications.html', '/notifications',
+  '/company-profile.html',
+  '/instant.html',
 ]);
 
 app.use((req, res, next) => {
