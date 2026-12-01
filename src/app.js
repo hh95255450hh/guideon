@@ -121,6 +121,8 @@ const CSP_STRICT_PAGES = new Set([
   '/plan-trip.html', '/plan-trip',
   '/tour-package.html', '/tour-package',
   '/search.html', '/search',
+  '/index.html', '/',
+  '/guide-profile.html', '/guide-profile',
 ]);
 
 app.use((req, res, next) => {

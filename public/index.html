@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -146,9 +148,9 @@
         <li class="nav-item"><a class="nav-link" href="/contact.html"><span class="nav-ic"><i class="bi bi-envelope" aria-hidden="true"></i></span><span data-i18n="nav_contact">Contact</span></a></li>
       </ul>
       <div class="navbar-controls ms-auto">
-        <button class="btn btn-sm btn-outline-light lang-toggle" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
-        <button class="btn btn-sm btn-outline-light theme-btn" id="themeBtn" onclick="toggleDark()" title="Dark Mode"><i class="bi bi-moon" aria-hidden="true"></i></button>
-        <select class="currency-selector" id="currencySelect" onchange="setCurrency(this.value)">
+        <button class="btn btn-sm btn-outline-light lang-toggle" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+        <button class="btn btn-sm btn-outline-light theme-btn" id="themeBtn" data-act-click="toggleDark" title="Dark Mode"><i class="bi bi-moon" aria-hidden="true"></i></button>
+        <select class="currency-selector" id="currencySelect" data-act-change="setCurrency__this_value">
           <option value="OMR">OMR</option>
           <option value="USD">USD</option>
           <option value="EUR">EUR</option>
@@ -164,7 +166,7 @@
           <span class="text-white opacity-75 small" id="navName"></span>
           <a href="/wishlist.html" class="btn btn-sm btn-outline-light" title="Wishlist"><i class="bi bi-heart-fill" aria-hidden="true"></i></a>
           <a href="#" class="btn btn-outline-light btn-sm" id="navDashBtn" data-i18n="nav_dashboard">Dashboard</a>
-          <button class="btn btn-sm btn-danger" onclick="doLogout()" data-i18n="nav_signout">Sign Out</button>
+          <button class="btn btn-sm btn-danger" data-act-click="doLogout" data-i18n="nav_signout">Sign Out</button>
         </div>
       </div>
     </div>
@@ -233,7 +235,7 @@
               <input type="date" class="form-control" id="sDate">
             </div>
             <div class="col-md-2 col-12">
-              <button class="btn-search w-100" onclick="doSearch()"><i class="bi bi-search" aria-hidden="true"></i> <span data-i18n="search_btn">Search</span></button>
+              <button class="btn-search w-100" data-act-click="doSearch"><i class="bi bi-search" aria-hidden="true"></i> <span data-i18n="search_btn">Search</span></button>
             </div>
           </div>
         </div>
@@ -313,35 +315,35 @@
 <div style="background:#fff;border-bottom:1px solid var(--border);padding:16px 0">
   <div class="container">
     <div class="category-tabs">
-      <div class="cat-tab" onclick="window.location.href='/search.html'" data-cat="">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html" data-cat="">
         <span class="cat-icon"><i class="bi bi-globe-europe-africa" aria-hidden="true"></i></span>
         <span data-i18n="cat_all">All</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Historical'" data-cat="Historical">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Historical" data-cat="Historical">
         <span class="cat-icon"><i class="bi bi-bank2" aria-hidden="true"></i></span>
         <span data-i18n="cat_historical">Historical</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Desert'" data-cat="Desert">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Desert" data-cat="Desert">
         <span class="cat-icon"><i class="bi bi-sun" aria-hidden="true"></i></span>
         <span data-i18n="cat_desert">Desert Safari</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Cultural'" data-cat="Cultural">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Cultural" data-cat="Cultural">
         <span class="cat-icon"><i class="bi bi-mask" aria-hidden="true"></i></span>
         <span data-i18n="cat_cultural">Cultural</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Nature'" data-cat="Nature">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Nature" data-cat="Nature">
         <span class="cat-icon"><i class="bi bi-tree" aria-hidden="true"></i></span>
         <span data-i18n="cat_nature">Nature</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Marine'" data-cat="Marine">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Marine" data-cat="Marine">
         <span class="cat-icon"><i class="bi bi-water" aria-hidden="true"></i></span>
         <span data-i18n="cat_marine">Marine</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Adventure'" data-cat="Adventure">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Adventure" data-cat="Adventure">
         <span class="cat-icon"><i class="bi bi-person-arms-up" aria-hidden="true"></i></span>
         <span data-i18n="cat_adventure">Adventure</span>
       </div>
-      <div class="cat-tab" onclick="window.location.href='/search.html?specialisation=Aerial'" data-cat="Aerial">
+      <div class="cat-tab" data-act-click="gdNav" data-href="/search.html?specialisation=Aerial" data-cat="Aerial">
         <span class="cat-icon"><i class="bi bi-balloon" aria-hidden="true"></i></span>
         <span data-i18n="cat_aerial">Aerial Adventures</span>
       </div>
@@ -613,7 +615,7 @@
     <h2 class="section-title mb-4" data-i18n="sec_dests">Popular Destinations</h2>
     <div class="row g-3">
       <div class="col-6 col-md-4">
-        <div class="dest-spotlight dest-colors" onclick="goSearch('Muscat')" style="cursor:pointer">
+        <div class="dest-spotlight dest-colors" data-act-click="goSearch__a0" data-a0="Muscat" style="cursor:pointer">
           <div class="dest-bg"><i class="bi bi-moon-stars" aria-hidden="true"></i></div>
           <div class="dest-overlay"></div>
           <div class="dest-info">
@@ -624,7 +626,7 @@
         </div>
       </div>
       <div class="col-6 col-md-4">
-        <div class="dest-spotlight dest-colors-2" onclick="goSearch('Nizwa')" style="cursor:pointer">
+        <div class="dest-spotlight dest-colors-2" data-act-click="goSearch__a0" data-a0="Nizwa" style="cursor:pointer">
           <div class="dest-bg"><i class="bi bi-bank" aria-hidden="true"></i></div>
           <div class="dest-overlay"></div>
           <div class="dest-info">
@@ -635,7 +637,7 @@
         </div>
       </div>
       <div class="col-6 col-md-4">
-        <div class="dest-spotlight dest-colors-3" onclick="goSearch('Salalah')" style="cursor:pointer">
+        <div class="dest-spotlight dest-colors-3" data-act-click="goSearch__a0" data-a0="Salalah" style="cursor:pointer">
           <div class="dest-bg"><i class="bi bi-tree" aria-hidden="true"></i></div>
           <div class="dest-overlay"></div>
           <div class="dest-info">
@@ -646,7 +648,7 @@
         </div>
       </div>
       <div class="col-6 col-md-4">
-        <div class="dest-spotlight dest-colors-4" onclick="goSearch('Musandam')" style="cursor:pointer">
+        <div class="dest-spotlight dest-colors-4" data-act-click="goSearch__a0" data-a0="Musandam" style="cursor:pointer">
           <div class="dest-bg"><i class="bi bi-water" aria-hidden="true"></i></div>
           <div class="dest-overlay"></div>
           <div class="dest-info">
@@ -657,7 +659,7 @@
         </div>
       </div>
       <div class="col-6 col-md-4">
-        <div class="dest-spotlight dest-colors-5" onclick="goSearch('Sur')" style="cursor:pointer">
+        <div class="dest-spotlight dest-colors-5" data-act-click="goSearch__a0" data-a0="Sur" style="cursor:pointer">
           <div class="dest-bg"><i class="bi bi-tree" aria-hidden="true"></i></div>
           <div class="dest-overlay"></div>
           <div class="dest-info">
@@ -668,7 +670,7 @@
         </div>
       </div>
       <div class="col-6 col-md-4">
-        <div class="dest-spotlight dest-colors-6" onclick="goSearch('Dhofar')" style="cursor:pointer">
+        <div class="dest-spotlight dest-colors-6" data-act-click="goSearch__a0" data-a0="Dhofar" style="cursor:pointer">
           <div class="dest-bg"><i class="bi bi-image-alt" aria-hidden="true"></i></div>
           <div class="dest-overlay"></div>
           <div class="dest-info">
@@ -702,7 +704,7 @@
             <div class="small text-muted mb-2">Mutrah Souq · Grand Mosque · Royal Opera</div>
             <div class="d-flex justify-content-between align-items-center">
               <span class="small text-muted"><span data-i18n="from_price">From</span> <strong class="text-teal">25 OMR</strong></span>
-              <button class="btn btn-sm btn-outline-secondary" onclick="location.href='/search.html?specialisation=Historical&destination=Muscat'" data-i18n="view_profile">View →</button>
+              <button class="btn btn-sm btn-outline-secondary" data-act-click="gdNav" data-href="/search.html?specialisation=Historical&destination=Muscat" data-i18n="view_profile">View →</button>
             </div>
           </div>
         </div>
@@ -719,7 +721,7 @@
             <div class="small text-muted mb-2">Dune Bashing · Bedouin Camp · Stargazing</div>
             <div class="d-flex justify-content-between align-items-center">
               <span class="small text-muted"><span data-i18n="from_price">From</span> <strong class="text-teal">40 OMR</strong></span>
-              <button class="btn btn-sm btn-outline-secondary" onclick="location.href='/search.html?specialisation=Desert'" data-i18n="view_profile">View →</button>
+              <button class="btn btn-sm btn-outline-secondary" data-act-click="gdNav" data-href="/search.html?specialisation=Desert" data-i18n="view_profile">View →</button>
             </div>
           </div>
         </div>
@@ -736,7 +738,7 @@
             <div class="small text-muted mb-2">Fjord Sailing · Snorkelling · Dolphin Watch</div>
             <div class="d-flex justify-content-between align-items-center">
               <span class="small text-muted"><span data-i18n="from_price">From</span> <strong class="text-teal">35 OMR</strong></span>
-              <button class="btn btn-sm btn-outline-secondary" onclick="location.href='/search.html?specialisation=Marine&destination=Musandam'" data-i18n="view_profile">View →</button>
+              <button class="btn btn-sm btn-outline-secondary" data-act-click="gdNav" data-href="/search.html?specialisation=Marine&destination=Musandam" data-i18n="view_profile">View →</button>
             </div>
           </div>
         </div>
@@ -985,6 +987,18 @@
 <script src="/js/seo.js" defer></script>
 <script>document.addEventListener('DOMContentLoaded',function(){if(window.seoSet)seoSet({type:'website'});if(window.seoOrganization)seoOrganization();});</script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("toggleDark", function (e, d) { toggleDark(); });
+gdAction("setCurrency__this_value", function (e, d) { setCurrency(this.value); });
+gdAction("doLogout", function (e, d) { doLogout(); });
+gdAction("doSearch", function (e, d) { doSearch(); });
+gdAction("goSearch__a0", function (e, d) { goSearch(d.a0); });
+gdAction("toggleWishlist__a0", function (e, d) { toggleWishlist(d.a0); });
+
 function toast(msg, type='') {
   const el = document.createElement('div');
   el.className = 'toast-msg' + (type ? ' '+type : '');
@@ -1135,7 +1149,7 @@ async function loadFeatured() {
         <div class="guide-card guide-card-wrap h-100">
           <div class="guide-card-header" ${g.photo ? `style="background-image:linear-gradient(rgba(15,28,62,.25),rgba(15,28,62,.45)),url('${window.gdSafeUrl(g.photo)}');background-size:cover;background-position:center"` : ''}>
             ${getBadge(g)}
-            <button class="wishlist-btn ${wishlisted ? 'saved' : ''}" data-id="${g.id}" onclick="toggleWishlist('${g.id}')" title="${I18N.t('saved_guides')}">
+            <button class="wishlist-btn ${wishlisted ? 'saved' : ''}" data-id="${g.id}" data-act-click="toggleWishlist__a0" data-a0="${g.id}" title="${I18N.t('saved_guides')}">
               <span class="heart-icon">${wishlisted ? '♥' : '♡'}</span>
             </button>
             ${g.photo
@@ -1150,7 +1164,7 @@ async function loadFeatured() {
             <div class="rating small mb-1">${stars(Math.round(g.rating))} <span class="text-muted">${g.rating} · ${I18N.t('reviews_count', g.totalReviews)}</span></div>
             <div class="mb-2">${(g.languages||[]).map(l=>`<span class="lang-badge me-1">${window.gdEsc(l)}</span>`).join('')}</div>
             <div class="mb-3 small text-muted"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${window.gdEsc((g.destinations||[]).join(' · '))}</div>
-            <button class="btn-view btn btn-sm w-100" onclick="location.href='/guide-profile.html?id=${g.id}'">${I18N.t('view_profile')}</button>
+            <button class="btn-view btn btn-sm w-100" data-act-click="gdNav" data-href="/guide-profile.html?id=${g.id}">${I18N.t('view_profile')}</button>
           </div>
         </div>
       </div>`;
@@ -1219,7 +1233,7 @@ async function loadFeaturedCompanies() {
             <div class="rating small mb-1">${stars(Math.round(rating))} <span class="text-muted">${ratingTxt} · ${I18N.t('reviews_count', reviews)}</span></div>
             ${services.length ? `<div class="mb-2">${services.slice(0,3).map(s => `<span class="lang-badge me-1">${window.gdEsc(s)}</span>`).join('')}</div>` : ''}
             ${dests.length   ? `<div class="mb-3 small text-muted">📍 ${dests.slice(0,3).map(window.gdEsc).join(' · ')}</div>` : '<div class="mb-3 small text-muted"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> —</div>'}
-            <button class="btn-view btn btn-sm w-100" onclick="location.href='/company-profile.html?id=${c.id}'">${I18N.t('view_profile') || 'عرض الملف ←'}</button>
+            <button class="btn-view btn btn-sm w-100" data-act-click="gdNav" data-href="/company-profile.html?id=${c.id}">${I18N.t('view_profile') || 'عرض الملف ←'}</button>
           </div>
         </div>
       </div>`;
@@ -1277,7 +1291,7 @@ async function loadFeaturedTeams() {
               <span class="small text-muted">${CAT[t.teamCategory] || 'فريق فعاليّات'}</span>
             </div>
             <div class="mb-3 small text-muted"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${window.gdEsc(t.teamGovernorate || 'عُمان')}${t.membersCount ? ` · 👥 ${t.membersCount}` : ''}</div>
-            <button class="btn-view btn btn-sm w-100" onclick="location.href='/team-profile.html?id=${t.id}'">عرض الفريق ←</button>
+            <button class="btn-view btn btn-sm w-100" data-act-click="gdNav" data-href="/team-profile.html?id=${t.id}">عرض الفريق ←</button>
           </div>
         </div>
       </div>`;
@@ -1323,7 +1337,7 @@ async function loadPopularTours() {
       const viewLbl = isAr ? 'عرض الرحلة' : 'View Tour';
       return `
       <div class="swiper-slide">
-        <div class="tour-card h-100" onclick="location.href='/tour-package.html?id=${t.id}'" style="cursor:pointer">
+        <div class="tour-card h-100" data-act-click="gdNav" data-href="/tour-package.html?id=${t.id}" style="cursor:pointer">
           <div class="tour-img" ${img ? `style="background-image:linear-gradient(rgba(15,28,62,.15),rgba(15,28,62,.4)),url('${img}')"` : ''}>
             ${bookings > 0 ? `<span class="tour-book-chip">🔥 ${bookings} ${bookLbl}</span>` : ''}
           </div>

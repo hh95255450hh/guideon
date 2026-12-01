@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -139,8 +141,8 @@
     </button>
     <div class="collapse navbar-collapse" id="navMenu">
       <div class="navbar-controls ms-auto d-flex align-items-center gap-2">
-        <button class="btn btn-sm btn-outline-light lang-toggle" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
-        <select class="currency-selector" id="currencySelect" onchange="setCurrency(this.value)">
+        <button class="btn btn-sm btn-outline-light lang-toggle" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+        <select class="currency-selector" id="currencySelect" data-act-change="setCurrency__this_value">
           <option value="OMR">OMR</option>
           <option value="USD">USD</option>
           <option value="EUR">EUR</option>
@@ -153,7 +155,7 @@
         <div id="navUser" class="d-none d-flex gap-2 align-items-center">
           <span class="text-white opacity-75 small" id="navName"></span>
           <a href="#" class="btn btn-outline-light btn-sm" id="navDashBtn" data-i18n="nav_dashboard">Dashboard</a>
-          <button class="btn btn-sm btn-danger" onclick="doLogout()" data-i18n="nav_signout">Sign Out</button>
+          <button class="btn btn-sm btn-danger" data-act-click="doLogout" data-i18n="nav_signout">Sign Out</button>
         </div>
       </div>
     </div>
@@ -206,8 +208,8 @@
           <!-- Actions -->
           <div class="col-md-auto text-md-end">
             <div class="d-flex gap-2 justify-content-md-end">
-              <span class="action-pill" onclick="toggleWishlist()" id="wishlistBtn"><i class="bi bi-heart" aria-hidden="true"></i> <span data-i18n="gp_btn_save">Save</span></span>
-              <span class="action-pill" onclick="shareGuide()"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span data-i18n="gp_btn_share">Share</span></span>
+              <span class="action-pill" data-act-click="toggleWishlist" id="wishlistBtn"><i class="bi bi-heart" aria-hidden="true"></i> <span data-i18n="gp_btn_save">Save</span></span>
+              <span class="action-pill" data-act-click="shareGuide"><i class="bi bi-link-45deg" aria-hidden="true"></i> <span data-i18n="gp_btn_share">Share</span></span>
               <a href="/search.html" class="action-pill" style="text-decoration:none" data-i18n="gp_all_guides">← All Guides</a>
             </div>
           </div>
@@ -301,7 +303,7 @@
             <div id="gpMsgThread" style="height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:#f8f9fa;border-radius:10px;margin-bottom:10px"></div>
             <div class="d-flex gap-2">
               <input class="form-control form-control-sm" id="gpMsgInput" data-i18n-ph="msg_type_ph" placeholder="Type a message...">
-              <button class="btn btn-sm" style="background:var(--teal);color:#fff;border:none;padding:0 16px" onclick="gpSendMsg()" data-i18n="msg_send">Send</button>
+              <button class="btn btn-sm" style="background:var(--teal);color:#fff;border:none;padding:0 16px" data-act-click="gpSendMsg" data-i18n="msg_send">Send</button>
             </div>
           </div>
         </div>
@@ -318,9 +320,9 @@
           <div id="noAvailMsg" class="text-muted small d-none" data-i18n="gp_no_avail">No upcoming available dates. Check back later.</div>
           <div id="calendarWrap">
             <div class="cal-header">
-              <button class="cal-nav" onclick="calPrev()">‹</button>
+              <button class="cal-nav" data-act-click="calPrev">‹</button>
               <div class="cal-month" id="calMonthLabel"></div>
-              <button class="cal-nav" onclick="calNext()">›</button>
+              <button class="cal-nav" data-act-click="calNext">›</button>
             </div>
             <div class="cal-grid" id="calGrid"></div>
             <div class="d-flex gap-3 mt-3" style="font-size:.78rem;color:#888">
@@ -347,7 +349,7 @@
           <div id="pReviewList">
             <div class="text-muted small text-center py-3">No reviews yet.</div>
           </div>
-          <button class="btn btn-outline-secondary btn-sm w-100 mt-3 d-none" id="loadMoreBtn" onclick="loadMoreReviews()">Load More Reviews</button>
+          <button class="btn btn-outline-secondary btn-sm w-100 mt-3 d-none" id="loadMoreBtn" data-act-click="loadMoreReviews">Load More Reviews</button>
         </div>
 
       </div><!-- /left col -->
@@ -383,9 +385,9 @@
           <div class="mb-3">
             <label class="form-label fw-600 small" data-i18n="participants">Participants</label>
             <div class="d-flex align-items-center gap-2">
-              <button class="btn btn-outline-secondary btn-sm" onclick="changePax(-1)">−</button>
+              <button class="btn btn-outline-secondary btn-sm" data-act-click="changePax__a0" data-a0="-1">−</button>
               <span class="fw-700 px-3" id="paxDisplay">1</span>
-              <button class="btn btn-outline-secondary btn-sm" onclick="changePax(1)">+</button>
+              <button class="btn btn-outline-secondary btn-sm" data-act-click="changePax__a0" data-a0="1">+</button>
               <span class="small text-muted" data-i18n="gp_max_pax">(max 10)</span>
             </div>
           </div>
@@ -397,7 +399,7 @@
             <div class="form-text small" data-i18n="trip_requirements_hint">The clearer your request, the more accurate the guide's price offer.</div>
           </div>
 
-          <button class="btn-book-now" id="bBtn" onclick="submitBooking()" data-i18n="book_btn">Request Booking</button>
+          <button class="btn-book-now" id="bBtn" data-act-click="submitBooking" data-i18n="book_btn">Request Booking</button>
           <div class="small text-muted mt-2 text-center" data-i18n="gp_confirm_note">Guide confirms within 24 hours · Free cancellation</div>
 
         </div><!-- /booking-panel -->
@@ -413,6 +415,43 @@
 <script src="/js/chatbot.js?v=15" defer></script>
 <script src="/js/seo.js" defer></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("scrollToBooking", function () {
+  (document.querySelector(".booking-panel") || document.body).scrollIntoView({ behavior: "smooth" });
+});
+gdAction("scrollToTours", function () {
+  var el = document.getElementById("guideToursList");
+  if (el) el.scrollIntoView({ behavior: "smooth" });
+});
+// Keyboard equivalent of clicking a date: these tiles are focusable, so
+// Enter and Space must select just as a click does.
+gdAction("selectDate_key", function (e, d) {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  selectDate(d.a0);
+});
+gdAction("selectTimeSlot_json", function (e, d) {
+  try { selectTimeSlot(JSON.parse(d.slot)); }
+  catch (err) { console.error("[guide-profile] bad slot data", err); }
+});
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("setCurrency__this_value", function (e, d) { setCurrency(this.value); });
+gdAction("doLogout", function (e, d) { doLogout(); });
+gdAction("toggleWishlist", function (e, d) { toggleWishlist(); });
+gdAction("shareGuide", function (e, d) { shareGuide(); });
+gdAction("gpSendMsg", function (e, d) { gpSendMsg(); });
+gdAction("calPrev", function (e, d) { calPrev(); });
+gdAction("calNext", function (e, d) { calNext(); });
+gdAction("loadMoreReviews", function (e, d) { loadMoreReviews(); });
+gdAction("changePax__a0", function (e, d) { changePax(Number(d.a0)); });
+gdAction("submitBooking", function (e, d) { submitBooking(); });
+gdAction("window_open__this_dataset_full_a1", function (e, d) { window.open(this.dataset.full, d.a1); });
+gdAction("selectDate__a0", function (e, d) { selectDate(d.a0); });
+gdAction("setTourTime__a0", function (e, d) { setTourTime(d.a0); });
+
 // ═══════════════════════════════════════════════════════════
 //  State
 // ═══════════════════════════════════════════════════════════
@@ -495,7 +534,7 @@ async function loadGuideTours() {
         <div class="mb-2" style="font-size:2rem"><i class="bi bi-map" aria-hidden="true"></i></div>
         <div class="fw-700 mb-1" style="color:#0f1c3e">${I18N.t('no_ready_tours_title') || 'لا توجد رحلات جاهزة بعد'}</div>
         <div class="small mb-3">${I18N.t('no_ready_tours_sub') || 'يمكنك طلب رحلة مخصّصة بمتطلباتك والحصول على عرض سعر.'}</div>
-        <button class="btn btn-success fw-700 px-4" onclick="(document.querySelector('.booking-panel')||document.body).scrollIntoView({behavior:'smooth'})">
+        <button class="btn btn-success fw-700 px-4" data-act-click="scrollToBooking">
           ${I18N.t('request_custom_trip') || '<i class="bi bi-stars" aria-hidden="true"></i> اطلب رحلة مخصصة'}
         </button>
       </div>`;
@@ -519,7 +558,7 @@ async function loadGuideTours() {
         <div class="text-muted small mb-1">${I18N.t('from') || 'From'}</div>
         <div class="fw-800 mb-1" style="color:var(--teal);font-size:1.5rem;">OMR ${isFinite(cheapest) ? cheapest : '—'}</div>
         <div class="text-muted small mb-2">${tours.length} ${I18N.t('packages') || 'packages'} ${I18N.t('available') || 'available'}</div>
-        <button class="btn btn-outline-success btn-sm w-100 fw-700" onclick="document.getElementById('guideToursList').scrollIntoView({behavior:'smooth'})">
+        <button class="btn btn-outline-success btn-sm w-100 fw-700" data-act-click="scrollToTours">
           ${I18N.t('view_tours_btn') || '<i class="bi bi-map" aria-hidden="true"></i> عرض الرحلات الجاهزة'}
         </button>
         <div class="d-flex align-items-center my-2">
@@ -693,7 +732,7 @@ function renderAll() {
               <img alt="" src="${window.gdSafeUrl(a.photos[0])}" style="width:100%;height:100%;object-fit:cover" loading="lazy">
               ${a.photos.length > 1 ? `
                 <div style="position:absolute;bottom:8px;right:8px;display:flex;gap:4px">
-                  ${a.photos.slice(1,4).map(u=>`<img alt="" src="${window.gdSafeUrl(u)}" data-full="${window.gdSafeUrl(u)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;border:2px solid #fff;cursor:pointer" onclick="window.open(this.dataset.full,'_blank')" loading="lazy">`).join('')}
+                  ${a.photos.slice(1,4).map(u=>`<img alt="" src="${window.gdSafeUrl(u)}" data-full="${window.gdSafeUrl(u)}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;border:2px solid #fff;cursor:pointer" data-act-click="window_open__this_dataset_full_a1" data-a1="_blank" loading="lazy">`).join('')}
                 </div>` : ''}
               <div style="position:absolute;top:8px;left:8px;background:rgba(15,28,62,.75);color:#fff;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700">${assetIcons[a.type]||'✨'} ${window.gdEsc(assetLabels[a.type]||a.type||'')}</div>
             </div>` : `
@@ -779,7 +818,7 @@ function renderCalendar() {
     if (isToday)    cls += ' today';
     const selectable = isAvail && !isPast;
     const a11y = selectable
-      ? `role="button" tabindex="0" aria-label="${ds} — available, select this date"${isSelected?' aria-pressed="true"':''} onclick="selectDate('${ds}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectDate('${ds}');}"`
+      ? `role="button" tabindex="0" aria-label="${ds} — available, select this date"${isSelected?' aria-pressed="true"':''} data-act-click="selectDate__a0" data-a0="${ds}" data-act-keydown="selectDate_key" data-a0="${ds}"`
       : '';
     html += `<div class="${cls}" ${a11y} title="${selectable?'Available · Click to select':''}">${day}</div>`;
   }
@@ -838,13 +877,13 @@ function selectDate(ds) {
 
   if (type === 'time') {
     btns.innerHTML = slots.map(s => `
-      <div class="dur-btn" id="tslot_${s.startTime.replace(':','')}" onclick="selectTimeSlot(${JSON.stringify(s).replace(/"/g,'&quot;')})">
+      <div class="dur-btn" id="tslot_${s.startTime.replace(':','')}" data-act-click="selectTimeSlot_json" data-slot="${JSON.stringify(s).replace(/"/g,'&quot;')}">
         <div class="fw-700" style="font-size:.85rem"><i class="bi bi-clock" aria-hidden="true"></i> ${s.startTime} – ${s.endTime}</div>
         <div style="font-size:.72rem;color:#888">${s.durationMin < 60 ? s.durationMin+' دقيقة' : Math.floor(s.durationMin/60)+'س'+(s.durationMin%60?s.durationMin%60+'د':'')} · OMR ${s.price}</div>
       </div>`).join('');
   } else {
     btns.innerHTML = slots.map(s => `
-      <div class="dur-btn" id="slot_${s.key}" onclick="setTourTime('${s.key}')">
+      <div class="dur-btn" id="slot_${s.key}" data-act-click="setTourTime__a0" data-a0="${s.key}">
         <div class="fw-700" style="font-size:.8rem">${s.label}</div>
       </div>`).join('');
   }
