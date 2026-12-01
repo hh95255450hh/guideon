@@ -35,6 +35,7 @@ function generateReferralCode() {
 // Strip every sensitive field before a user object is sent to a client (used
 // by register/login/me/google/profile). Shared so no endpoint leaks tokens.
 const { publicUser } = require('../utils/sanitizeUser');
+const { deviceIsTrusted } = require('../utils/twoFactorTrust');
 
 // A real bcrypt hash to compare against when an email isn't found, so login
 // takes the same time whether or not the account exists (defeats timing-based
