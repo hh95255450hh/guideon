@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="/manifest.json">
@@ -28,10 +30,10 @@
   <div class="container">
     <a class="navbar-brand" href="/"><img src="/logo.png" alt="Guideon" height="48"></a>
     <div class="ms-auto d-flex gap-2 align-items-center">
-      <button class="btn btn-sm btn-outline-light" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> EN</button>
+      <button class="btn btn-sm btn-outline-light" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> EN</button>
       <span class="text-white opacity-75 small" id="navName"></span>
       <a href="#" class="btn btn-sm btn-outline-light" id="publicLink" target="_blank"><i class="bi bi-eye" aria-hidden="true"></i> صفحتي</a>
-      <button class="btn btn-sm btn-danger" onclick="doLogout()">خروج</button>
+      <button class="btn btn-sm btn-danger" data-act-click="doLogout">خروج</button>
     </div>
   </div>
 </nav>
@@ -53,8 +55,8 @@
         <h5 class="fw-700 mb-3"><i class="bi bi-pencil-square" aria-hidden="true"></i> ملفّ الفريق</h5>
         <div class="text-center mb-3">
           <div id="teamPhoto" style="width:90px;height:90px;border-radius:50%;background:#e2f0ee center/cover no-repeat;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#0f7b6c;font-weight:800"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></div>
-          <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
-          <button class="btn btn-sm btn-outline-secondary mt-2" onclick="document.getElementById('photoFile').click()"><i class="bi bi-camera" aria-hidden="true"></i> شعار الفريق</button>
+          <input type="file" id="photoFile" accept="image/*" style="display:none" data-act-change="uploadPhoto__this">
+          <button class="btn btn-sm btn-outline-secondary mt-2" data-act-click="gdClickTarget" data-target-id="photoFile"><i class="bi bi-camera" aria-hidden="true"></i> شعار الفريق</button>
         </div>
         <div class="mb-2"><label class="form-label small fw-600">اسم الفريق</label><input class="form-control" id="fTeamName"></div>
         <div class="row g-2">
@@ -79,7 +81,7 @@
           <div class="col-6"><input class="form-control form-control-sm" id="sTiktok" placeholder="🎵 TikTok"></div>
           <div class="col-6"><input class="form-control form-control-sm" id="sWebsite" placeholder="🌐 Website"></div>
         </div>
-        <button class="btn btn-teal w-100 mt-3" onclick="saveProfile()" id="saveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الملف</button>
+        <button class="btn btn-teal w-100 mt-3" data-act-click="saveProfile" id="saveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الملف</button>
         <div class="small text-muted mt-2" id="profMsg"></div>
       </div>
     </div>
@@ -89,7 +91,7 @@
       <div class="info-card">
         <div class="d-flex justify-content-between align-items-center mb-3">
           <h5 class="fw-700 mb-0"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> فعاليّاتي</h5>
-          <button class="btn btn-sm btn-teal" onclick="openEvent()"><i class="bi bi-plus-lg" aria-hidden="true"></i> فعاليّة جديدة</button>
+          <button class="btn btn-sm btn-teal" data-act-click="openEvent"><i class="bi bi-plus-lg" aria-hidden="true"></i> فعاليّة جديدة</button>
         </div>
         <div id="eventsList"><div class="text-center text-muted py-4">جارٍ التحميل…</div></div>
       </div>
@@ -109,8 +111,8 @@
         <input type="hidden" id="evId">
         <div class="text-center mb-3">
           <div id="evCover" style="height:120px;border-radius:10px;background:#e2f0ee center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.8rem"><i class="bi bi-image" aria-hidden="true"></i></div>
-          <input type="file" id="evCoverFile" accept="image/*" style="display:none" onchange="uploadCover(this)">
-          <button class="btn btn-sm btn-outline-secondary mt-2" onclick="document.getElementById('evCoverFile').click()"><i class="bi bi-camera" aria-hidden="true"></i> صورة الغلاف</button>
+          <input type="file" id="evCoverFile" accept="image/*" style="display:none" data-act-change="uploadCover__this">
+          <button class="btn btn-sm btn-outline-secondary mt-2" data-act-click="gdClickTarget" data-target-id="evCoverFile"><i class="bi bi-camera" aria-hidden="true"></i> صورة الغلاف</button>
         </div>
         <div class="row g-2">
           <div class="col-md-8"><label class="form-label small fw-600">عنوان الفعاليّة *</label><input class="form-control" id="evTitle"></div>
@@ -137,7 +139,7 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline-secondary" data-bs-dismiss="modal">إلغاء</button>
-        <button class="btn btn-teal" onclick="saveEvent()" id="evSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ</button>
+        <button class="btn btn-teal" data-act-click="saveEvent" id="evSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ</button>
       </div>
     </div>
   </div>
@@ -148,6 +150,20 @@
 <script src="/js/image-compress.js?v=3"></script>
 <script src="/js/common-widgets.js?v=34"></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("doLogout", function (e, d) { doLogout(); });
+gdAction("uploadPhoto__this", function (e, d) { uploadPhoto(this); });
+gdAction("saveProfile", function (e, d) { saveProfile(); });
+gdAction("openEvent", function (e, d) { openEvent(); });
+gdAction("uploadCover__this", function (e, d) { uploadCover(this); });
+gdAction("saveEvent", function (e, d) { saveEvent(); });
+gdAction("openEvent__a0", function (e, d) { openEvent(d.a0); });
+gdAction("delEvent__a0", function (e, d) { delEvent(d.a0); });
+
 let TEAM = null, EVENTS = [];
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function doLogout(){ fetch('/api/auth/logout',{method:'POST',credentials:'include'}).finally(()=>location.href='/login.html'); }
@@ -233,8 +249,8 @@ async function loadEvents(){
             <div class="small text-muted my-1">${esc(CAT_LABEL[e.category]||e.category)} · ${e.eventDate?new Date(e.eventDate).toLocaleDateString('en-GB'):'—'}</div>
             <div class="small">${e.ticketPrice>0?e.ticketPrice+' ر.ع':'مجّاني'} · ${esc(e.governorate||'—')}</div>
             <div class="mt-2 d-flex gap-2">
-              <button class="btn btn-sm btn-outline-secondary flex-grow-1" onclick="openEvent('${e.id}')"><i class="bi bi-pencil" aria-hidden="true"></i> تعديل</button>
-              <button class="btn btn-sm btn-outline-danger" onclick="delEvent('${e.id}')"><i class="bi bi-trash" aria-hidden="true"></i></button>
+              <button class="btn btn-sm btn-outline-secondary flex-grow-1" data-act-click="openEvent__a0" data-a0="${e.id}"><i class="bi bi-pencil" aria-hidden="true"></i> تعديل</button>
+              <button class="btn btn-sm btn-outline-danger" data-act-click="delEvent__a0" data-a0="${e.id}"><i class="bi bi-trash" aria-hidden="true"></i></button>
             </div>
           </div>
         </div>

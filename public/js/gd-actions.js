@@ -125,6 +125,15 @@
     if (d.then && REG[d.then]) REG[d.then].call(this, e, d);
   });
 
+  // <button data-act-click="gdClickTarget" data-target-id="photoFile">
+  // Opens a hidden <input type="file"> from a styled button. Every dashboard
+  // had its own inline copy of this one line.
+  gdAction('gdClickTarget', function (e, d) {
+    var el = document.getElementById(d.targetId);
+    if (!el) { console.error('[gd-actions] gdClickTarget: no element', d.targetId); return; }
+    el.click();
+  });
+
   // <button data-act-click="gdCall" data-fn="renderSlides"> — a bare global
   // call whose name is only known at render time.
   gdAction('gdCall', function (e, d) {

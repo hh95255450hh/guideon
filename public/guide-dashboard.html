@@ -59,7 +59,7 @@
   <div class="container">
     <div class="d-flex align-items-center gap-3 mb-3">
       <div style="position:relative">
-        <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;cursor:pointer;overflow:hidden" id="guideAvatar" onclick="document.getElementById('avatarInput').click()" title="Click to change photo">?</div>
+        <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#fff;cursor:pointer;overflow:hidden" id="guideAvatar" data-act-click="gdClickTarget" data-target-id="avatarInput" title="Click to change photo">?</div>
         <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadPhoto(this)">
         <div style="position:absolute;bottom:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.55rem;border-radius:0 0 50% 50%;width:56px;text-align:center;padding:2px 0;pointer-events:none"><i class="bi bi-camera" aria-hidden="true"></i></div>
       </div>
@@ -139,7 +139,7 @@
           <div id="guideMsgTyping" class="px-3 pb-1 text-muted small" style="display:none;font-style:italic">…</div>
           <div class="p-2 border-top d-flex gap-2 align-items-center">
             <input type="file" id="guideMsgFile" accept="image/*" style="display:none" onchange="guideAttach(this)">
-            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('guideMsgFile').click()" title="Attach image" style="flex-shrink:0"><i class="bi bi-paperclip" aria-hidden="true"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" data-act-click="gdClickTarget" data-target-id="guideMsgFile" title="Attach image" style="flex-shrink:0"><i class="bi bi-paperclip" aria-hidden="true"></i></button>
             <input class="form-control form-control-sm" id="guideMsgInput" data-i18n-ph="msg_reply_ph" placeholder="Write a reply..." oninput="guideTyping()">
             <button class="btn btn-sm btn-teal" onclick="guideSendMsg()" data-i18n="msg_send" style="flex-shrink:0">Send</button>
           </div>

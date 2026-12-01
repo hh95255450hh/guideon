@@ -76,7 +76,7 @@
   <div class="container">
     <div class="d-flex align-items-center gap-3 mb-3">
       <div style="position:relative;width:60px;height:60px;flex-shrink:0">
-        <div style="width:60px;height:60px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;overflow:hidden" id="companyLogo" onclick="document.getElementById('coPhotoInput').click()" title="Click to upload photo"><i class="bi bi-building" aria-hidden="true"></i></div>
+        <div style="width:60px;height:60px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;overflow:hidden" id="companyLogo" data-act-click="gdClickTarget" data-target-id="coPhotoInput" title="Click to upload photo"><i class="bi bi-building" aria-hidden="true"></i></div>
         <input type="file" id="coPhotoInput" accept="image/*" style="display:none" onchange="uploadCompanyPhoto(this)">
         <div style="position:absolute;bottom:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.5rem;border-radius:0 0 14px 14px;width:60px;text-align:center;padding:2px 0;pointer-events:none"><i class="bi bi-camera" aria-hidden="true"></i></div>
       </div>
@@ -309,7 +309,7 @@
           <div id="coMsgTyping" class="px-3 pb-1 text-muted small" style="display:none;font-style:italic">…</div>
           <div class="p-2 border-top d-flex gap-2 align-items-center">
             <input type="file" id="coMsgFile" accept="image/*" style="display:none" onchange="coAttach(this)">
-            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('coMsgFile').click()" title="إرفاق صورة" style="flex-shrink:0"><i class="bi bi-paperclip" aria-hidden="true"></i></button>
+            <button class="btn btn-sm btn-outline-secondary" data-act-click="gdClickTarget" data-target-id="coMsgFile" title="إرفاق صورة" style="flex-shrink:0"><i class="bi bi-paperclip" aria-hidden="true"></i></button>
             <input class="form-control form-control-sm" id="coMsgInput" placeholder="اكتب رداً…" oninput="coTyping()">
             <button class="btn btn-sm btn-teal" onclick="coSendMsg()" style="flex-shrink:0">إرسال</button>
           </div>
