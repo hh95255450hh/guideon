@@ -124,8 +124,12 @@
 
 <!-- Swiper CSS is only needed AFTER paint (carousels). Lazy-load it via
      the standard rel=preload→onload trick so it doesn't block FCP/LCP. -->
-<link rel="preload" href="/vendor/swiper-bundle.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="/vendor/swiper-bundle.min.css"></noscript>
+<!-- Loaded directly rather than with the preload + onload swap: that trick
+     needs an inline handler, and this page is served script-src-attr 'none',
+     so the handler never ran and the stylesheet never promoted. It is a small
+     file on our own origin; the render-blocking cost is not worth an
+     exception to the policy. -->
+<link rel="stylesheet" href="/vendor/swiper-bundle.min.css">
 <script src="/js/image-compress.js?v=3"></script>
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1">
 </head>

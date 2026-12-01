@@ -6,7 +6,7 @@ const path = require('path');
 const PUBLIC = path.join(__dirname, '..', 'public');
 const APP = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
 
-const EVENTS = 'click|dblclick|change|input|submit|keyup|keydown|keypress|focus|blur|mouseover|mouseenter|mouseleave';
+const EVENTS = 'click|dblclick|change|input|submit|keyup|keydown|keypress|focus|blur|mouseover|mouseenter|mouseleave|load|error';
 const INLINE = new RegExp('\\son(' + EVENTS + ')=(["\'])', 'g');
 
 /** The pages app.js serves with script-src-attr 'none'. */
