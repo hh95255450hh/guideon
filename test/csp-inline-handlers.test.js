@@ -7,39 +7,22 @@ const PUBLIC = path.join(__dirname, '..', 'public');
 const APP = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
 
 const EVENTS = 'click|dblclick|change|input|submit|keyup|keydown|keypress|focus|blur|mouseover|mouseenter|mouseleave|load|error';
-const INLINE = new RegExp('\\son(' + EVENTS + ')=(["\'])', 'g');
+const INLINE = new RegExp('\\son(?:' + EVENTS + ')=', 'g');
 
-/** The pages app.js serves with script-src-attr 'none'. */
-function strictPages() {
-  const block = APP.slice(APP.indexOf('const CSP_STRICT_PAGES'), APP.indexOf(']);', APP.indexOf('const CSP_STRICT_PAGES')));
-  return [...block.matchAll(/'([^']+)'/g)].map(m => m[1])
-    .filter(p => p.endsWith('.html'))
-    .map(p => p.replace(/^\//, ''));
-}
+/**
+ * The site is served script-src-attr 'none', so an inline event handler never
+ * runs — not ours and, far more importantly, not one an attacker stores in a
+ * profile field. CSP cannot tell the two apart, which is why ours had to go.
+ *
+ * These tests are the thing that keeps it true: one inline handler added back
+ * anywhere is a dead control that nothing else would report, because the
+ * browser blocks it in silence.
+ */
 
-/** The /js/*.js files a page loads, plus the ones those pull in at runtime. */
-function scriptsFor(pageSrc) {
-  const direct = [...pageSrc.matchAll(/src="\/js\/([a-z0-9-]+\.js)/gi)].map(m => m[1]);
-  const out = new Set(direct);
-  // common-widgets injects others (navbar, notifications, polish…) at runtime,
-  // so follow one level: a handler in those lands on the page just the same.
-  for (const s of direct) {
-    const f = path.join(PUBLIC, 'js', s);
-    if (!fs.existsSync(f)) continue;
-    const src = fs.readFileSync(f, 'utf8');
-    [...src.matchAll(/['"]\/js\/([a-z0-9-]+\.js)/gi)].forEach(m => out.add(m[1]));
-  }
-  return [...out];
-}
-
-function inlineHandlersIn(src) {
-  // A property assignment (el.onclick = fn) is fine under CSP; only an HTML
-  // attribute is a violation, so require whitespace before the name. Comment
-  // lines are dropped first: a note that says `onclick="..."` is prose, and
-  // counting it as a handler blocks a page that is actually clean.
-  // Block comments matter as much as line ones: a continuation line inside
-  // /* … */ need not start with *, and guide-dashboard has exactly that.
-  const code = src
+// Prose about a handler is not a handler. Block comments count as much as
+// line ones — a continuation line inside a block need not start with *.
+function stripComments(src) {
+  return src
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .split('\n')
@@ -48,93 +31,80 @@ function inlineHandlersIn(src) {
       return !t.startsWith('//') && !t.startsWith('*');
     })
     .join('\n');
-  return [...code.matchAll(INLINE)].map(m => m[0].trim());
 }
 
-test('csp: a page served script-src-attr none has no inline handlers left', () => {
-  for (const page of strictPages()) {
-    const file = path.join(PUBLIC, page);
-    assert.ok(fs.existsSync(file), `CSP_STRICT_PAGES lists ${page}, which does not exist`);
-    assert.deepStrictEqual(inlineHandlersIn(fs.readFileSync(file, 'utf8')), [],
-      `${page} is served with script-src-attr 'none' but still has inline handlers — they will silently stop working`);
-  }
+const inlineHandlersIn = src => [...stripComments(src).matchAll(INLINE)].map(m => m[0].trim());
+
+const htmlPages = () => fs.readdirSync(PUBLIC).filter(f => f.endsWith('.html'));
+const sharedScripts = () => fs.readdirSync(path.join(PUBLIC, 'js')).filter(f => f.endsWith('.js'));
+
+test('csp: the policy blocks inline handlers outright', () => {
+  assert.ok(/scriptSrcAttr:\s*\["'none'"\]/.test(APP),
+    "script-src-attr must be 'none' — note that DELETING the directive does not " +
+    'block anything, because CSP then falls back to script-src, which allows ' +
+    "'unsafe-inline'");
 });
 
-// The mistake this exists to prevent: login.html's own markup was clean, so it
-// went on the strict list — but chatbot.js renders the chat widget with inline
-// handlers, and those died silently on every strict page. A page is only ready
-// when everything it loads is ready too.
-test('csp: the scripts a strict page loads are clean as well', () => {
-  for (const page of strictPages()) {
-    const pageSrc = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
-    for (const script of scriptsFor(pageSrc)) {
-      const f = path.join(PUBLIC, 'js', script);
-      if (!fs.existsSync(f)) continue;
-      const found = inlineHandlersIn(fs.readFileSync(f, 'utf8'))
-        .filter(h => !/^\s*\*/.test(h));   // ignore prose in comments
-      assert.deepStrictEqual(found, [],
-        `${page} is strict but loads js/${script}, which still renders inline handlers`);
-    }
+test('csp: no page ships an inline event handler', () => {
+  const offenders = [];
+  for (const page of htmlPages()) {
+    const found = inlineHandlersIn(fs.readFileSync(path.join(PUBLIC, page), 'utf8'));
+    if (found.length) offenders.push(`${page}: ${found.slice(0, 4).join(' ')}`);
   }
+  assert.deepStrictEqual(offenders, [],
+    'these would be blocked by CSP and fail silently — wire them through gd-actions.js');
 });
 
-test('csp: every data-act name on a converted page is registered', () => {
-  // The one real regression risk of the conversion: markup points at a handler
-  // name that nothing registers, and the control is simply dead. This checks
-  // names written into template literals too, which no amount of loading the
-  // page in a browser would reach without being signed in.
-  const registrationsIn = src => [...src.matchAll(/gdAction\(\s*["']([^"']+)["']/g)].map(m => m[1]);
+test('csp: no shared script renders an inline event handler', () => {
+  // These are injected into pages at runtime, so a handler here lands on every
+  // page that loads the script. It was exactly this that broke the chat widget
+  // the first time the policy was tightened.
+  const offenders = [];
+  for (const script of sharedScripts()) {
+    const found = inlineHandlersIn(fs.readFileSync(path.join(PUBLIC, 'js', script), 'utf8'));
+    if (found.length) offenders.push(`js/${script}: ${found.slice(0, 4).join(' ')}`);
+  }
+  assert.deepStrictEqual(offenders, []);
+});
 
-  for (const page of strictPages()) {
+test('csp: every wired control has a handler registered somewhere', () => {
+  // The one real regression risk of the conversion: markup points at a name
+  // nothing registers and the control is simply dead. This reads names written
+  // inside template literals too, which no amount of loading a page in a
+  // browser would reach without being signed in.
+  const registrationsIn = src => [...src.matchAll(/gdAction\(\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+
+  const runtime = new Set(registrationsIn(
+    fs.readFileSync(path.join(PUBLIC, 'js', 'gd-actions.js'), 'utf8')));
+
+  const orphans = [];
+  for (const page of htmlPages()) {
     const src = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
     const used = new Set([...src.matchAll(/data-act-[a-z]+="([^"]+)"/g)].map(m => m[1]));
-    // A name may be registered in the page, in the shared runtime (gdNav and
-    // friends), or in any script the page loads — gd-messages registers its
-    // own, for instance.
-    const registered = new Set(registrationsIn(src));
-    for (const s of ['gd-actions.js', ...scriptsFor(src)]) {
-      const f = path.join(PUBLIC, 'js', s);
-      if (fs.existsSync(f)) registrationsIn(fs.readFileSync(f, 'utf8')).forEach(n => registered.add(n));
+    if (!used.size) continue;
+
+    const known = new Set([...runtime, ...registrationsIn(src)]);
+    for (const m of src.matchAll(/src="\/js\/([a-z0-9-]+\.js)/gi)) {
+      const f = path.join(PUBLIC, 'js', m[1]);
+      if (fs.existsSync(f)) registrationsIn(fs.readFileSync(f, 'utf8')).forEach(n => known.add(n));
     }
-    const orphans = [...used].filter(u => !registered.has(u));
-    assert.deepStrictEqual(orphans, [],
-      `${page}: these controls are wired to handlers nothing registers`);
-  }
-});
 
-test('csp: a converted page loads the delegation runtime', () => {
-  for (const page of strictPages()) {
-    const src = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
-    if (!/data-act-/.test(src)) continue;   // a page may simply have had none
     assert.ok(/gd-actions\.js/.test(src),
-      `${page} uses data-act-* but never loads gd-actions.js, so nothing is bound`);
+      `${page} wires controls with data-act-* but never loads gd-actions.js`);
+    [...used].filter(u => !known.has(u)).forEach(u => orphans.push(`${page}: ${u}`));
   }
+  assert.deepStrictEqual(orphans, [],
+    'these controls are wired to handlers nothing registers — they do nothing when clicked');
 });
 
-test('csp: the directive is set to none, not merely removed', () => {
-  // Deleting script-src-attr does NOT block inline handlers — CSP falls back
-  // to script-src, which still allows 'unsafe-inline'.
-  assert.ok(/script-src-attr 'none'/.test(APP),
-    "the override must set script-src-attr to 'none'");
-  assert.ok(/scriptSrcAttr:\s*\[/.test(APP),
-    'the base policy must keep declaring scriptSrcAttr while pages are still being converted');
-});
-
-test('csp: progress is visible — how much of the site is still exempt', () => {
-  const pages = fs.readdirSync(PUBLIC).filter(f => f.endsWith('.html'));
-  const strict = new Set(strictPages());
-  let remaining = 0;
-  const worst = [];
-  for (const p of pages) {
-    if (strict.has(p)) continue;
-    const n = [...fs.readFileSync(path.join(PUBLIC, p), 'utf8').matchAll(INLINE)].length;
-    remaining += n;
-    if (n) worst.push([n, p]);
+test('csp: a data-act name never carries code', () => {
+  // The attribute holds a NAME. If an expression ever ends up in one, the
+  // conversion has been misunderstood and the value is attacker-reachable.
+  for (const page of htmlPages()) {
+    const src = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
+    for (const m of src.matchAll(/data-act-[a-z]+="([^"]*)"/g)) {
+      assert.match(m[1], /^[A-Za-z_$][\w$]*$/,
+        `${page}: data-act value "${m[1]}" is not a plain handler name`);
+    }
   }
-  worst.sort((a, b) => b[0] - a[0]);
-  console.log(`      inline handlers still to convert: ${remaining} across ${worst.length} pages`);
-  console.log('      largest: ' + worst.slice(0, 5).map(([n, p]) => `${p} (${n})`).join(', '));
-  // Not an assertion on the count — this test documents the remaining work so
-  // it cannot quietly stall. It fails only if the work goes backwards.
-  assert.ok(strict.size > 0, 'no page has been converted yet');
 });

@@ -45,7 +45,7 @@
   // phase; the rest bubble to document normally.
   var BUBBLING = ['click', 'dblclick', 'change', 'input', 'submit',
                   'keyup', 'keydown', 'keypress', 'mouseover', 'mouseenter', 'mouseleave'];
-  var CAPTURING = ['focus', 'blur'];
+  var CAPTURING = ['focus', 'blur', 'error', 'load'];
 
   function dispatch(ev, e) {
     var attr = 'data-act-' + ev;
@@ -170,6 +170,14 @@
     el.click();
   });
 
+  // <img data-act-error="gdFallbackImage" data-fallback="/logo.png">
+  // Replaces a broken image. Note the capture listener: error does not
+  // bubble, so a delegated handler only sees it in the capture phase —
+  // which is why CAPTURING below includes it.
+  gdAction("gdFallbackImage", function (e, d) {
+    if (this.src && this.src.indexOf(d.fallback) !== -1) return;  // avoid a loop
+    this.src = d.fallback;
+  });
   // <button data-act-click="gdCall" data-fn="renderSlides"> — a bare global
   // call whose name is only known at render time.
   gdAction('gdCall', function (e, d) {

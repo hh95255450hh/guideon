@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- Delegated handlers; this page ships no inline ones. -->
+<script src="/js/gd-actions.js?v=1"></script>
 <link rel="preload" as="script" href="/js/common-widgets.js?v=34">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
@@ -110,6 +112,7 @@ window.showToast = function (msg, type) {
 };
 </script>
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1">
+<style>.adm-lift{transition:transform .15s}.adm-lift:hover{transform:translateY(-2px)}</style>
 </head>
 <body>
 
@@ -121,12 +124,12 @@ window.showToast = function (msg, type) {
     </button>
     <div class="collapse navbar-collapse" id="navMenu">
       <div class="navbar-controls ms-auto">
-        <button class="btn btn-sm btn-outline-light lang-toggle" onclick="I18N.toggle()"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
+        <button class="btn btn-sm btn-outline-light lang-toggle" data-act-click="I18N_toggle"><i class="bi bi-globe2" aria-hidden="true"></i> عربي</button>
         <a href="/admin-revenue.html" class="btn btn-sm btn-info fw-700"><i class="bi bi-cash-coin" aria-hidden="true"></i> <span data-i18n="admin_revenue_link">Revenue</span></a>
         <a href="/admin-homepage.html" class="btn btn-sm btn-warning fw-700"><i class="bi bi-palette" aria-hidden="true"></i> <span data-i18n="admin_homepage_link">Homepage Manager</span></a>
         <a href="/marketing/" class="btn btn-sm btn-success fw-700"><i class="bi bi-megaphone" aria-hidden="true"></i> <span data-i18n="admin_marketing_link">Marketing Kit</span></a>
         <span class="text-white opacity-75 small"><i class="bi bi-shield-check" aria-hidden="true"></i> <span data-i18n="admin_panel">Admin Panel</span></span>
-        <button class="btn btn-sm btn-danger" onclick="doLogout()" data-i18n="nav_signout">Sign Out</button>
+        <button class="btn btn-sm btn-danger" data-act-click="doLogout" data-i18n="nav_signout">Sign Out</button>
       </div>
     </div>
   </div>
@@ -154,7 +157,7 @@ window.showToast = function (msg, type) {
       <a href="/admin-revenue.html" class="text-decoration-none">
         <div class="guide-card p-3 h-100 d-flex align-items-center gap-3"
              style="background:linear-gradient(135deg,#0a5c50,#14a085);color:#fff;cursor:pointer;transition:.15s"
-             onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+             class="adm-lift">
           <div style="font-size:2.2rem"><i class="bi bi-cash-coin" aria-hidden="true"></i></div>
           <div>
             <div class="fw-800" style="font-size:1.05rem">لوحة الإيرادات</div>
@@ -209,24 +212,24 @@ window.showToast = function (msg, type) {
     <a href="/admin-revenue.html" class="admin-tab" style="background:linear-gradient(135deg,#0a5c50,#14a085);color:#fff;text-decoration:none">
       <i class="bi bi-cash-coin" aria-hidden="true"></i> لوحة الإيرادات ←
     </a>
-    <button class="admin-tab active" onclick="showTab('pending',this)" data-i18n="tab_pending_g">
+    <button class="admin-tab active" data-act-click="showTab__a0_this" data-a0="pending" data-i18n="tab_pending_g">
       <i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending Approvals <span class="badge bg-danger ms-1" id="pendingBadge" style="font-size:.7rem">0</span>
     </button>
-    <button class="admin-tab" onclick="showTab('activity',this)"><i class="bi bi-clipboard" aria-hidden="true"></i> <span data-i18n="tab_activity">Activity</span></button>
-    <button class="admin-tab" onclick="showTab('guides',this)"><i class="bi bi-backpack" aria-hidden="true"></i> <span data-i18n="tab_guides">All Guides</span></button>
-    <button class="admin-tab" onclick="showTab('companies',this)"><i class="bi bi-building" aria-hidden="true"></i> <span data-i18n="tab_companies">Companies</span></button>
-    <button class="admin-tab" onclick="showTab('teams',this)"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> <span data-i18n="tab_teams_admin">الفرق</span></button>
-    <button class="admin-tab" onclick="showTab('tourists',this)"><i class="bi bi-person" aria-hidden="true"></i> <span data-i18n="tab_tourists">Tourists</span></button>
-    <button class="admin-tab" onclick="showTab('bookings',this)"><i class="bi bi-clipboard" aria-hidden="true"></i> <span data-i18n="tab_bookings">Bookings</span></button>
-    <button class="admin-tab" onclick="showTab('admins',this)"><i class="bi bi-award" aria-hidden="true"></i> <span data-i18n="tab_admins">Admins</span></button>
-    <button class="admin-tab" onclick="showTab('staff',this)" data-i18n="tab_staff">👔 Staff</button>
-    <button class="admin-tab" onclick="showTab('messages',this)"><i class="bi bi-chat-dots" aria-hidden="true"></i> Messages <span class="badge bg-danger" id="adminMsgBadge" style="display:none"></span></button>
-    <button class="admin-tab" onclick="showTab('chatmod',this); loadAllChats()"><i class="bi bi-search" aria-hidden="true"></i> Chat Moderation</button>
-    <button class="admin-tab" onclick="showTab('content',this)"><i class="bi bi-map" aria-hidden="true"></i> المحتوى</button>
-    <button class="admin-tab" onclick="showTab('broadcast',this)"><i class="bi bi-megaphone" aria-hidden="true"></i> <span data-i18n="tab_broadcast">Broadcast</span></button>
-    <button class="admin-tab" onclick="showTab('analytics',this)"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> <span data-i18n="tab_analytics">Analytics</span></button>
-    <button class="admin-tab" onclick="showTab('audit',this)"><i class="bi bi-search" aria-hidden="true"></i> <span data-i18n="tab_audit">Audit Log</span></button>
-    <button class="admin-tab" onclick="showTab('export',this)"><i class="bi bi-download" aria-hidden="true"></i> <span data-i18n="tab_export">Export</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="activity"><i class="bi bi-clipboard" aria-hidden="true"></i> <span data-i18n="tab_activity">Activity</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="guides"><i class="bi bi-backpack" aria-hidden="true"></i> <span data-i18n="tab_guides">All Guides</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="companies"><i class="bi bi-building" aria-hidden="true"></i> <span data-i18n="tab_companies">Companies</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="teams"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> <span data-i18n="tab_teams_admin">الفرق</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="tourists"><i class="bi bi-person" aria-hidden="true"></i> <span data-i18n="tab_tourists">Tourists</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="bookings"><i class="bi bi-clipboard" aria-hidden="true"></i> <span data-i18n="tab_bookings">Bookings</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="admins"><i class="bi bi-award" aria-hidden="true"></i> <span data-i18n="tab_admins">Admins</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="staff" data-i18n="tab_staff">👔 Staff</button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="messages"><i class="bi bi-chat-dots" aria-hidden="true"></i> Messages <span class="badge bg-danger" id="adminMsgBadge" style="display:none"></span></button>
+    <button class="admin-tab" data-act-click="showChatMod"><i class="bi bi-search" aria-hidden="true"></i> Chat Moderation</button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="content"><i class="bi bi-map" aria-hidden="true"></i> المحتوى</button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="broadcast"><i class="bi bi-megaphone" aria-hidden="true"></i> <span data-i18n="tab_broadcast">Broadcast</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="analytics"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i> <span data-i18n="tab_analytics">Analytics</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="audit"><i class="bi bi-search" aria-hidden="true"></i> <span data-i18n="tab_audit">Audit Log</span></button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="export"><i class="bi bi-download" aria-hidden="true"></i> <span data-i18n="tab_export">Export</span></button>
   </div>
 
   <!-- ════════════════ ACTIVITY TIMELINE ════════════════ -->
@@ -234,7 +237,7 @@ window.showToast = function (msg, type) {
     <div class="card p-3 p-md-4 shadow-sm" style="border-radius:14px">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="fw-700 mb-0"><i class="bi bi-clipboard" aria-hidden="true"></i> <span data-i18n="activity_title">Recent Activity</span></h6>
-        <button class="btn btn-sm btn-outline-secondary" onclick="loadActivity()" data-i18n="refresh_btn">Refresh</button>
+        <button class="btn btn-sm btn-outline-secondary" data-act-click="loadActivity" data-i18n="refresh_btn">Refresh</button>
       </div>
       <p class="text-muted small mb-3" data-i18n="activity_desc">Latest actions by guides, companies and tourists across the platform.</p>
       <div id="activityFeed"><div class="text-center text-muted py-5" data-i18n="loading">Loading…</div></div>
@@ -250,12 +253,12 @@ window.showToast = function (msg, type) {
   <div id="tab-guides" class="d-none">
     <div class="gd-kpis mb-3" id="guideKpis"></div>
     <div class="filter-bar" id="guideFilters">
-      <button class="filter-btn on" onclick="filterGuides('all',this)">All</button>
-      <button class="filter-btn" onclick="filterGuides('verified',this)"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Verified</button>
-      <button class="filter-btn" onclick="filterGuides('pending',this)"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending</button>
-      <button class="filter-btn" onclick="filterGuides('licensed',this)"><i class="bi bi-bank2" aria-hidden="true"></i> MOT Licensed</button>
-      <button class="filter-btn" onclick="filterGuides('unlicensed',this)"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Unlicensed</button>
-      <button class="filter-btn" onclick="filterGuides('suspended',this)"><i class="bi bi-slash-circle" aria-hidden="true"></i> Suspended</button>
+      <button class="filter-btn on" data-act-click="filterGuides__a0_this" data-a0="all">All</button>
+      <button class="filter-btn" data-act-click="filterGuides__a0_this" data-a0="verified"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Verified</button>
+      <button class="filter-btn" data-act-click="filterGuides__a0_this" data-a0="pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending</button>
+      <button class="filter-btn" data-act-click="filterGuides__a0_this" data-a0="licensed"><i class="bi bi-bank2" aria-hidden="true"></i> MOT Licensed</button>
+      <button class="filter-btn" data-act-click="filterGuides__a0_this" data-a0="unlicensed"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Unlicensed</button>
+      <button class="filter-btn" data-act-click="filterGuides__a0_this" data-a0="suspended"><i class="bi bi-slash-circle" aria-hidden="true"></i> Suspended</button>
     </div>
     <div class="t-card">
       <table class="table table-hover align-middle mb-0">
@@ -278,10 +281,10 @@ window.showToast = function (msg, type) {
   <div id="tab-companies" class="d-none">
     <div class="gd-kpis mb-3" id="companyKpis"></div>
     <div class="filter-bar" id="companyFilters">
-      <button class="filter-btn on" onclick="filterCompanies('all',this)">All</button>
-      <button class="filter-btn" onclick="filterCompanies('verified',this)"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Approved</button>
-      <button class="filter-btn" onclick="filterCompanies('pending',this)"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending</button>
-      <button class="filter-btn" onclick="filterCompanies('suspended',this)"><i class="bi bi-slash-circle" aria-hidden="true"></i> Suspended</button>
+      <button class="filter-btn on" data-act-click="filterCompanies__a0_this" data-a0="all">All</button>
+      <button class="filter-btn" data-act-click="filterCompanies__a0_this" data-a0="verified"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Approved</button>
+      <button class="filter-btn" data-act-click="filterCompanies__a0_this" data-a0="pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pending</button>
+      <button class="filter-btn" data-act-click="filterCompanies__a0_this" data-a0="suspended"><i class="bi bi-slash-circle" aria-hidden="true"></i> Suspended</button>
     </div>
     <div class="t-card">
       <table class="table table-hover align-middle mb-0">
@@ -303,9 +306,9 @@ window.showToast = function (msg, type) {
   <!-- ════════════════ EVENT TEAMS ════════════════ -->
   <div id="tab-teams" class="d-none">
     <div class="filter-bar" id="teamFilters">
-      <button class="filter-btn on" onclick="filterTeams('all',this)">الكل</button>
-      <button class="filter-btn" onclick="filterTeams('verified',this)"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> موثّقة</button>
-      <button class="filter-btn" onclick="filterTeams('pending',this)"><i class="bi bi-hourglass-split" aria-hidden="true"></i> قيد المراجعة</button>
+      <button class="filter-btn on" data-act-click="filterTeams__a0_this" data-a0="all">الكل</button>
+      <button class="filter-btn" data-act-click="filterTeams__a0_this" data-a0="verified"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> موثّقة</button>
+      <button class="filter-btn" data-act-click="filterTeams__a0_this" data-a0="pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i> قيد المراجعة</button>
     </div>
     <div class="t-card">
       <table class="table table-hover align-middle mb-0">
@@ -392,11 +395,11 @@ window.showToast = function (msg, type) {
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title"><i class="bi bi-receipt" aria-hidden="true"></i> <span data-i18n="trip_full_details">Trip & Guide Details</span></h5>
-          <button type="button" class="btn-close" onclick="closeBookingDetail()" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-act-click="closeBookingDetail" aria-label="Close"></button>
         </div>
         <div class="modal-body" id="bookingDetailBody" style="max-height:70vh;overflow-y:auto"></div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" onclick="closeBookingDetail()" data-i18n="close_btn">Close</button>
+          <button class="btn btn-secondary" data-act-click="closeBookingDetail" data-i18n="close_btn">Close</button>
         </div>
       </div>
     </div>
@@ -408,13 +411,13 @@ window.showToast = function (msg, type) {
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title"><i class="bi bi-pencil" aria-hidden="true"></i> <span id="editUserTitle" data-i18n="edit_profile_title">تعديل الملف / Edit profile</span></h5>
-          <button type="button" class="btn-close" onclick="closeEditUser()" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-act-click="closeEditUser" aria-label="Close"></button>
         </div>
         <div class="modal-body" id="editUserBody" style="max-height:72vh;overflow-y:auto"></div>
         <div class="modal-footer">
           <span id="editUserMsg" class="small text-muted me-auto"></span>
-          <button class="btn btn-secondary" onclick="closeEditUser()" data-i18n="cancel_btn">إلغاء / Cancel</button>
-          <button class="btn btn-primary" id="editUserSaveBtn" onclick="saveEditUser()" data-i18n="save_btn">حفظ / Save</button>
+          <button class="btn btn-secondary" data-act-click="closeEditUser" data-i18n="cancel_btn">إلغاء / Cancel</button>
+          <button class="btn btn-primary" id="editUserSaveBtn" data-act-click="saveEditUser" data-i18n="save_btn">حفظ / Save</button>
         </div>
       </div>
     </div>
@@ -431,7 +434,7 @@ window.showToast = function (msg, type) {
         <div class="col-md-2"><input class="form-control" id="stPhone" data-i18n-ph="staff_phone_ph" placeholder="Phone (optional)"></div>
         <div class="col-md-2"><input class="form-control" id="stPassword" type="text" data-i18n-ph="staff_pwd_ph" placeholder="Password (8+ chars)" minlength="8" required></div>
         <div class="col-md-2">
-          <select class="form-select" id="stRole" required onchange="toggleStaffPerms()">
+          <select class="form-select" id="stRole" required data-act-change="toggleStaffPerms">
             <option value="" data-i18n="staff_select_role">Select role...</option>
             <option value="support" data-i18n="role_support">🎧 Customer Support</option>
             <option value="moderator" data-i18n="role_moderator">🛡️ Content Moderator</option>
@@ -517,7 +520,7 @@ window.showToast = function (msg, type) {
       <!-- thread -->
       <div id="adminThreadView" style="display:none">
         <div class="gd-chat-header">
-          <button class="back" onclick="adminShowConvoList()" id="adminBackBtn">← رجوع</button>
+          <button class="back" data-act-click="adminShowConvoList" id="adminBackBtn">← رجوع</button>
           <div class="avatar" id="adminThreadAvatar">?</div>
           <div class="meta">
             <div class="name" id="adminThreadName">—</div>
@@ -528,8 +531,8 @@ window.showToast = function (msg, type) {
         <div id="adminThreadMessages" class="gd-chat-body"></div>
         <div id="adminThreadTyping" class="px-3 pb-1 text-muted small" style="display:none;font-style:italic;background:#f4f6f9">…</div>
         <div class="gd-chat-input">
-          <input id="adminMsgInput" placeholder="اكتب رداً…" oninput="adminTyping()" onkeydown="if(event.key==='Enter')adminSendMsg()">
-          <button class="send" onclick="adminSendMsg()" aria-label="Send" title="إرسال">
+          <input id="adminMsgInput" placeholder="اكتب رداً…" data-act-input="adminTyping" data-act-keydown="adminSendOnEnter">
+          <button class="send" data-act-click="adminSendMsg" aria-label="Send" title="إرسال">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
           </button>
         </div>
@@ -546,8 +549,8 @@ window.showToast = function (msg, type) {
           <p class="text-muted small mb-0">يمكنك مراجعة كلّ محادثة بين السياح والمرشدين/الشركات لمنع تجاوز المنصّة والكشف عن النزاعات.</p>
         </div>
         <div class="d-flex gap-2">
-          <input id="chatModSearch" class="form-control form-control-sm" placeholder="🔎 ابحث باسم أو معرّف…" style="width:240px" oninput="filterChatList()">
-          <button class="btn btn-sm btn-outline-secondary" onclick="loadAllChats()">↻ تحديث</button>
+          <input id="chatModSearch" class="form-control form-control-sm" placeholder="🔎 ابحث باسم أو معرّف…" style="width:240px" data-act-input="filterChatList">
+          <button class="btn btn-sm btn-outline-secondary" data-act-click="loadAllChats">↻ تحديث</button>
         </div>
       </div>
 
@@ -584,24 +587,24 @@ window.showToast = function (msg, type) {
           <p class="text-muted small mb-0">تحكّم كامل بصور وتفاصيل صفحات المناطق والمسارات. التغييرات تظهر مباشرة على الموقع.</p>
         </div>
         <div class="d-flex gap-2">
-          <button class="btn btn-sm" id="cmTabRegions" style="background:var(--teal);color:#fff" onclick="cmSwitch('regions')">🏞️ المناطق</button>
-          <button class="btn btn-sm btn-outline-secondary" id="cmTabTrails" onclick="cmSwitch('trails')"><i class="bi bi-signpost-2" aria-hidden="true"></i> المسارات</button>
+          <button class="btn btn-sm" id="cmTabRegions" style="background:var(--teal);color:#fff" data-act-click="cmSwitch__a0" data-a0="regions">🏞️ المناطق</button>
+          <button class="btn btn-sm btn-outline-secondary" id="cmTabTrails" data-act-click="cmSwitch__a0" data-a0="trails"><i class="bi bi-signpost-2" aria-hidden="true"></i> المسارات</button>
         </div>
       </div>
 
       <div class="alert alert-info small d-flex justify-content-between align-items-center">
         <span><i class="bi bi-lightbulb" aria-hidden="true"></i> اضغط على أي حقل لتعديله. لتغيير الصورة اضغط "رفع صورة". لا تُنشر التغييرات حتى تضغط <strong>حفظ الكل</strong>.</span>
         <div class="d-flex gap-2 flex-shrink-0">
-          <button class="btn btn-sm btn-outline-danger" onclick="cmReset()">↺ استعادة الافتراضي</button>
-          <button class="btn btn-sm btn-success" onclick="cmSaveAll()" id="cmSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الكل</button>
+          <button class="btn btn-sm btn-outline-danger" data-act-click="cmReset">↺ استعادة الافتراضي</button>
+          <button class="btn btn-sm btn-success" data-act-click="cmSaveAll" id="cmSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الكل</button>
         </div>
       </div>
 
       <div id="cmEditor"><div class="text-center py-5 text-muted">جارٍ التحميل…</div></div>
 
       <div class="d-flex justify-content-between mt-3">
-        <button class="btn btn-outline-teal btn-sm" onclick="cmAddItem()"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة عنصر جديد</button>
-        <button class="btn btn-success" onclick="cmSaveAll()"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الكل</button>
+        <button class="btn btn-outline-teal btn-sm" data-act-click="cmAddItem"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة عنصر جديد</button>
+        <button class="btn btn-success" data-act-click="cmSaveAll"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الكل</button>
       </div>
     </div>
   </div>
@@ -631,7 +634,7 @@ window.showToast = function (msg, type) {
         </div>
         <div class="col-12">
           <button class="btn btn-primary" type="submit" data-i18n="bc_send">Send Broadcast</button>
-          <button class="btn btn-outline-secondary ms-2" type="button" onclick="document.getElementById('broadcastForm').reset()" data-i18n="bc_clear">Clear</button>
+          <button class="btn btn-outline-secondary ms-2" type="button" data-act-click="resetBroadcastForm" data-i18n="bc_clear">Clear</button>
         </div>
         <div id="bcResult" class="col-12 small"></div>
       </form>
@@ -657,7 +660,7 @@ window.showToast = function (msg, type) {
       <p class="text-muted small mb-3" data-i18n="audit_desc">Every admin action is recorded here.</p>
       <div class="d-flex gap-2 mb-3 flex-wrap">
         <input id="auditFilter" class="form-control form-control-sm" data-i18n-ph="audit_filter_ph" placeholder="Filter by action" style="max-width:260px">
-        <button class="btn btn-sm btn-outline-secondary" onclick="loadAudit()" data-i18n="refresh_btn">Refresh</button>
+        <button class="btn btn-sm btn-outline-secondary" data-act-click="loadAudit" data-i18n="refresh_btn">Refresh</button>
       </div>
     </div>
     <div class="t-card">
@@ -697,6 +700,68 @@ window.showToast = function (msg, type) {
 <script src="/js/i18n.js?v=59"></script>
 <script src="/js/chatbot.js?v=15" defer></script>
 <script>
+
+// Controls name their handler in the markup (data-act-*); the binding
+// lives here, so the page ships no inline handler for an injected one
+// to hide among. See public/js/gd-actions.js.
+// Row actions: the id and the display name arrive as data, so the name no
+// longer has to be escaped to survive being spliced into code.
+gdAction("messageUser_row",   function (e, d) { messageUser(d.id, d.name); });
+gdAction("deleteUser_row",    function (e, d) { deleteUser(d.id, d.name); });
+gdAction("adminOpenThread_row", function (e, d) { adminOpenThread(d.id, d.name); });
+gdAction("suspendUser_row",   function (e, d) { suspendUser(d.id, d.name); });
+gdAction("unsuspendUser_row", function (e, d) { unsuspendUser(d.id, d.name); });
+gdAction("deleteAdmin_row",   function (e, d) { deleteAdmin(d.id, d.name); });
+gdAction("goToTourist_row",   function (e, d) { e.preventDefault(); goToTourist(d.id); });
+gdAction("showChatMod", function (e) { showTab("chatmod", this); loadAllChats(); });
+gdAction("adminSendOnEnter", function (e) { if (e.key === "Enter") adminSendMsg(); });
+gdAction("resetBroadcastForm", function () {
+  var f = document.getElementById("broadcastForm");
+  if (f) f.reset();
+});
+gdAction("previewCmImage", function (e, d) {
+  var img = document.getElementById(d.targetId);
+  if (img) img.src = this.value || "/logo.png";
+});
+gdAction("I18N_toggle", function (e, d) { I18N.toggle(); });
+gdAction("doLogout", function (e, d) { doLogout(); });
+gdAction("showTab__a0_this", function (e, d) { showTab(d.a0, this); });
+gdAction("loadActivity", function (e, d) { loadActivity(); });
+gdAction("filterGuides__a0_this", function (e, d) { filterGuides(d.a0, this); });
+gdAction("filterCompanies__a0_this", function (e, d) { filterCompanies(d.a0, this); });
+gdAction("filterTeams__a0_this", function (e, d) { filterTeams(d.a0, this); });
+gdAction("closeBookingDetail", function (e, d) { closeBookingDetail(); });
+gdAction("closeEditUser", function (e, d) { closeEditUser(); });
+gdAction("saveEditUser", function (e, d) { saveEditUser(); });
+gdAction("toggleStaffPerms", function (e, d) { toggleStaffPerms(); });
+gdAction("adminShowConvoList", function (e, d) { adminShowConvoList(); });
+gdAction("adminTyping", function (e, d) { adminTyping(); });
+gdAction("adminSendMsg", function (e, d) { adminSendMsg(); });
+gdAction("filterChatList", function (e, d) { filterChatList(); });
+gdAction("loadAllChats", function (e, d) { loadAllChats(); });
+gdAction("cmSwitch__a0", function (e, d) { cmSwitch(d.a0); });
+gdAction("cmReset", function (e, d) { cmReset(); });
+gdAction("cmSaveAll", function (e, d) { cmSaveAll(); });
+gdAction("cmAddItem", function (e, d) { cmAddItem(); });
+gdAction("loadAudit", function (e, d) { loadAudit(); });
+gdAction("toggleStaffSuspend__a0_bool1", function (e, d) { toggleStaffSuspend(d.a0, (d.a1 === "true")); });
+gdAction("deleteStaff__a0_a1", function (e, d) { deleteStaff(d.a0, d.a1); });
+gdAction("verifyGuide__a0_a1", function (e, d) { verifyGuide(d.a0, d.a1); });
+gdAction("suspendUser__a0_a1", function (e, d) { suspendUser(d.a0, d.a1); });
+gdAction("verifyCompany__a0_a1", function (e, d) { verifyCompany(d.a0, d.a1); });
+gdAction("verifyTeam__a0_a1", function (e, d) { verifyTeam(d.a0, d.a1); });
+gdAction("openEditUser__a0_a1", function (e, d) { openEditUser(d.a0, d.a1); });
+gdAction("unsuspendUser__a0_a1", function (e, d) { unsuspendUser(d.a0, d.a1); });
+gdAction("viewBookingDetails__a0", function (e, d) { viewBookingDetails(d.a0); });
+gdAction("markComplete__a0", function (e, d) { markComplete(d.a0); });
+gdAction("toggleAddPkg", function (e, d) { toggleAddPkg(); });
+gdAction("createPkg__this", function (e, d) { createPkg(this); });
+gdAction("savePkg__a0_this", function (e, d) { savePkg(d.a0, this); });
+gdAction("deletePkg__a0_this", function (e, d) { deletePkg(d.a0, this); });
+gdAction("cmRemove__a0", function (e, d) { cmRemove(d.a0); });
+gdAction("cmUpload__a0_this", function (e, d) { cmUpload(d.a0, this); });
+gdAction("openChatModThread__a0_a1_a2_a3", function (e, d) { openChatModThread(d.a0, d.a1, d.a2, d.a3); });
+
 // ── Helpers ──────────────────────────────────────────────────
 function toast(msg, type='') {
   const el = document.createElement('div');
@@ -790,7 +855,7 @@ function actorLinkHtml(ev) {
   const style = 'class="tl-actor" style="color:var(--teal,#0f7b6c);font-weight:700;text-decoration:underline;cursor:pointer"';
   if (ev.actorType === 'guide')   return `<a href="/guide-profile.html?id=${id}" target="_blank" rel="noopener" ${style}>${name}</a>`;
   if (ev.actorType === 'company') return `<a href="/company-profile.html?id=${id}" target="_blank" rel="noopener" ${style}>${name}</a>`;
-  if (ev.actorType === 'tourist') return `<a href="#" onclick="goToTourist('${escapeHtml(String(ev.actorId))}');return false;" ${style}>${name}</a>`;
+  if (ev.actorType === 'tourist') return `<a href="#" data-act-click="goToTourist_row" data-id="${escapeHtml(String(ev.actorId))}" ${style}>${name}</a>`;
   return '';
 }
 
@@ -842,9 +907,9 @@ async function loadStaff() {
         <td class="small text-muted">${new Date(s.createdAt).toLocaleDateString()}</td>
         <td>
           ${s.isSuspended
-            ? `<button class="btn btn-sm btn-outline-success" onclick="toggleStaffSuspend('${s.id}',false)">Activate</button>`
-            : `<button class="btn btn-sm btn-outline-warning" onclick="toggleStaffSuspend('${s.id}',true)">Suspend</button>`}
-          <button class="btn btn-sm btn-outline-danger" onclick="deleteStaff('${jattr(s.id)}','${jattr(s.fullName)}')">Delete</button>
+            ? `<button class="btn btn-sm btn-outline-success" data-act-click="toggleStaffSuspend__a0_bool1" data-a0="${s.id}" data-a1="false">Activate</button>`
+            : `<button class="btn btn-sm btn-outline-warning" data-act-click="toggleStaffSuspend__a0_bool1" data-a0="${s.id}" data-a1="true">Suspend</button>`}
+          <button class="btn btn-sm btn-outline-danger" data-act-click="deleteStaff__a0_a1" data-a0="${jattr(s.id)}" data-a1="${jattr(s.fullName)}">Delete</button>
         </td>
       </tr>`).join('') : '<tr><td colspan="7" class="text-center text-muted py-4">No staff yet. Add one above.</td></tr>';
   } catch (e) {
@@ -1055,7 +1120,7 @@ async function loadAdmins() {
         <td>${new Date(a.createdAt).toLocaleDateString()}</td>
         <td>
           ${a.id === me ? '<span class="badge bg-secondary">You</span>' :
-            `<button class="btn btn-sm btn-outline-danger" onclick="deleteAdmin('${a.id}','${a.fullName.replace(/'/g,'\\\'')}')">Delete</button>`}
+            `<button class="btn btn-sm btn-outline-danger" data-act-click="deleteAdmin_row" data-id="${a.id}" data-name="${a.fullName}">Delete</button>`}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="5" class="text-center text-muted py-4">No admins.</td></tr>';
@@ -1250,8 +1315,8 @@ async function loadPending() {
               ${!g.isMinistryLicensed ? `<div class="mt-2 small" style="color:#b37400">ℹ️ ${I18N.t('unlicensed_note')}</div>` : ''}
             </div>
             <div class="d-flex flex-column gap-2 ms-2">
-              <button class="btn-approve" onclick="verifyGuide('${g.id}','${jattr(g.fullName)}')">${I18N.t('approve_btn2')}</button>
-              <button class="btn-suspend-sm" onclick="suspendUser('${g.id}','${jattr(g.fullName)}')">${I18N.t('suspend_btn')}</button>
+              <button class="btn-approve" data-act-click="verifyGuide__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('approve_btn2')}</button>
+              <button class="btn-suspend-sm" data-act-click="suspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('suspend_btn')}</button>
             </div>
           </div>
         </div>`).join('');
@@ -1278,8 +1343,8 @@ async function loadPending() {
               ${c.companyDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(c.companyDescription)}</div>` : ''}
             </div>
             <div class="d-flex flex-column gap-2 ms-2">
-              <button class="btn-approve" onclick="verifyCompany('${jattr(c.id)}','${jattr(c.companyName||c.fullName)}')">${I18N.t('approve_btn2')}</button>
-              <button class="btn-suspend-sm" onclick="suspendUser('${jattr(c.id)}','${jattr(c.companyName||c.fullName)}')">${I18N.t('suspend_btn')}</button>
+              <button class="btn-approve" data-act-click="verifyCompany__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('approve_btn2')}</button>
+              <button class="btn-suspend-sm" data-act-click="suspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('suspend_btn')}</button>
             </div>
           </div>
         </div>`).join('');
@@ -1305,8 +1370,8 @@ async function loadPending() {
               ${t.teamDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(t.teamDescription)}</div>` : ''}
             </div>
             <div class="d-flex flex-column gap-2 ms-2">
-              <button class="btn-approve" onclick="verifyTeam('${jattr(t.id)}','${jattr(t.teamName||t.fullName||'')}')">${I18N.t('approve_btn2') || 'توثيق ✓'}</button>
-              <button class="btn-suspend-sm" onclick="suspendUser('${jattr(t.id)}','${jattr(t.teamName||t.fullName)}')">${I18N.t('suspend_btn') || 'تعليق'}</button>
+              <button class="btn-approve" data-act-click="verifyTeam__a0_a1" data-a0="${jattr(t.id)}" data-a1="${jattr(t.teamName||t.fullName||'')}">${I18N.t('approve_btn2') || 'توثيق ✓'}</button>
+              <button class="btn-suspend-sm" data-act-click="suspendUser__a0_a1" data-a0="${jattr(t.id)}" data-a1="${jattr(t.teamName||t.fullName)}">${I18N.t('suspend_btn') || 'تعليق'}</button>
             </div>
           </div>
         </div>`).join('');
@@ -1382,11 +1447,11 @@ function renderGuides() {
       </td>
       <td class="py-2">
         <div class="gd-actions">
-          ${!g.isVerified && !g.isSuspended ? `<button class="btn-approve" onclick="verifyGuide('${g.id}','${jattr(g.fullName)}')">${I18N.t('approve_btn')}</button>` : ''}
-          <button class="gd-iconbtn gd-iconbtn--primary" onclick="openEditUser('${g.id}','guide')" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-          <button class="gd-iconbtn" onclick="messageUser('${g.id}', ${JSON.stringify(g.fullName).replace(/"/g,'&quot;')})" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-          ${!g.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" onclick="suspendUser('${g.id}','${jattr(g.fullName)}')" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}">⛔</button>` : `<button class="btn-unsuspend-sm" onclick="unsuspendUser('${g.id}','${jattr(g.fullName)}')">${I18N.t('reactivate_btn')}</button>`}
-          <button class="gd-iconbtn gd-iconbtn--danger" onclick="deleteUser('${g.id}', ${JSON.stringify(g.fullName).replace(/"/g,'&quot;')})" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          ${!g.isVerified && !g.isSuspended ? `<button class="btn-approve" data-act-click="verifyGuide__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('approve_btn')}</button>` : ''}
+          <button class="gd-iconbtn gd-iconbtn--primary" data-act-click="openEditUser__a0_a1" data-a0="${g.id}" data-a1="guide" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+          <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${g.id}" data-name="${g.fullName}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+          ${!g.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}">⛔</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('reactivate_btn')}</button>`}
+          <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${g.id}" data-name="${g.fullName}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </div>
       </td>
     </tr>`).join('')
@@ -1455,11 +1520,11 @@ function renderCompanies() {
       </td>
       <td class="py-2">
         <div class="gd-actions">
-          ${!c.isVerified && !c.isSuspended ? `<button class="btn-approve" onclick="verifyCompany('${jattr(c.id)}','${jattr(c.companyName||c.fullName)}')">${I18N.t('approve_btn')}</button>` : ''}
-          <button class="gd-iconbtn gd-iconbtn--primary" onclick="openEditUser('${c.id}','company')" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-          <button class="gd-iconbtn" onclick="messageUser('${c.id}', ${JSON.stringify(c.companyName||c.fullName).replace(/"/g,'&quot;')})" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-          ${!c.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" onclick="suspendUser('${jattr(c.id)}','${jattr(c.companyName||c.fullName)}')" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}">⛔</button>` : `<button class="btn-unsuspend-sm" onclick="unsuspendUser('${jattr(c.id)}','${jattr(c.companyName||c.fullName)}')">${I18N.t('reactivate_btn')}</button>`}
-          <button class="gd-iconbtn gd-iconbtn--danger" onclick="deleteUser('${c.id}', ${JSON.stringify(c.companyName||c.fullName).replace(/"/g,'&quot;')})" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          ${!c.isVerified && !c.isSuspended ? `<button class="btn-approve" data-act-click="verifyCompany__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('approve_btn')}</button>` : ''}
+          <button class="gd-iconbtn gd-iconbtn--primary" data-act-click="openEditUser__a0_a1" data-a0="${c.id}" data-a1="company" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+          <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${c.id}" data-name="${c.companyName||c.fullName}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+          ${!c.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}">⛔</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('reactivate_btn')}</button>`}
+          <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${c.id}" data-name="${c.companyName||c.fullName}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </div>
       </td>
     </tr>`).join('')
@@ -1505,10 +1570,10 @@ function renderTeams() {
         ${!t.isVerified && !t.isSuspended ? `<span class="chip chip-pending">قيد المراجعة</span>` : ''}
       </td>
       <td class="d-flex gap-1 flex-wrap py-2">
-        ${!t.isVerified && !t.isSuspended ? `<button class="btn-approve" onclick="verifyTeam('${jattr(t.id)}','${jattr(t.teamName||t.fullName||'')}')">توثيق ✓</button>` : ''}
-        <button class="btn btn-sm btn-outline-teal py-0 px-2" onclick="messageUser('${t.id}', ${JSON.stringify(t.teamName||t.fullName).replace(/"/g,'&quot;')})" title="مراسلة"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-        ${!t.isSuspended ? `<button class="btn-suspend-sm" onclick="suspendUser('${t.id}','${(t.teamName||t.fullName||'').replace(/'/g,'')}')">⛔</button>` : `<button class="btn-unsuspend-sm" onclick="unsuspendUser('${t.id}','${(t.teamName||t.fullName||'').replace(/'/g,'')}')">تفعيل</button>`}
-        <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteUser('${t.id}', ${JSON.stringify(t.teamName||t.fullName).replace(/"/g,'&quot;')})" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        ${!t.isVerified && !t.isSuspended ? `<button class="btn-approve" data-act-click="verifyTeam__a0_a1" data-a0="${jattr(t.id)}" data-a1="${jattr(t.teamName||t.fullName||'')}">توثيق ✓</button>` : ''}
+        <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${t.teamName||t.fullName}" title="مراسلة"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+        ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}">⛔</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}">تفعيل</button>`}
+        <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${t.teamName||t.fullName}" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
       </td>
     </tr>`).join('')
   : `<tr><td colspan="7" class="text-center text-muted py-4">لا فرق بعد.</td></tr>`;
@@ -1536,9 +1601,9 @@ async function loadTourists() {
         <td class="small">${fdate(t.createdAt)}</td>
         <td>${t.isSuspended ? `<span class="chip chip-suspended">${I18N.t('status_suspended')}</span>` : `<span class="chip chip-verified">${I18N.t('status_active')}</span>`}</td>
         <td>
-          <button class="btn btn-sm btn-outline-teal py-0 px-2" onclick="messageUser('${t.id}', ${JSON.stringify(t.fullName).replace(/"/g,'&quot;')})" title="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-          ${!t.isSuspended ? `<button class="btn-suspend-sm" onclick="suspendUser('${t.id}','${jattr(t.fullName)}')">${I18N.t('suspend_btn')}</button>` : `<button class="btn-unsuspend-sm" onclick="unsuspendUser('${t.id}','${jattr(t.fullName)}')">${I18N.t('reactivate_btn')}</button>`}
-          <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteUser('${t.id}', ${JSON.stringify(t.fullName).replace(/"/g,'&quot;')})" title="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${t.fullName}" title="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+          ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser__a0_a1" data-a0="${t.id}" data-a1="${jattr(t.fullName)}">${I18N.t('suspend_btn')}</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${t.id}" data-a1="${jattr(t.fullName)}">${I18N.t('reactivate_btn')}</button>`}
+          <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${t.fullName}" title="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </td>
       </tr>`).join('') || `<tr><td colspan="6" class="text-center text-muted py-4">${I18N.t('no_tourists_found')}</td></tr>`;
   } catch {}
@@ -1564,8 +1629,8 @@ async function loadAllBookings() {
           ${b.tourTime?`<div class="small text-muted">${b.tourTime==='morning'?'🌅 صباح':b.tourTime==='afternoon'?'🌇 مساء':'☀️ يوم كامل'}</div>`:''}
         </td>
         <td class="d-flex gap-1">
-          <button class="btn btn-sm btn-outline-secondary" onclick="viewBookingDetails('${b.id}')"><i class="bi bi-eye" aria-hidden="true"></i> ${I18N.t('details_btn')||'Details'}</button>
-          ${b.status==='confirmed'?`<button class="btn-approve" onclick="markComplete('${b.id}')">${I18N.t('complete_btn')}</button>`:''}
+          <button class="btn btn-sm btn-outline-secondary" data-act-click="viewBookingDetails__a0" data-a0="${b.id}"><i class="bi bi-eye" aria-hidden="true"></i> ${I18N.t('details_btn')||'Details'}</button>
+          ${b.status==='confirmed'?`<button class="btn-approve" data-act-click="markComplete__a0" data-a0="${b.id}">${I18N.t('complete_btn')}</button>`:''}
           ${b.status==='completed'?`<span style="color:#0f7b6c;font-weight:700;font-size:13px;">✅ ${I18N.t('trip_completed')||'تم إنهاء الرحلة'}</span>`:''}
         </td>
       </tr>`).join('') || `<tr><td colspan="8" class="text-center text-muted py-4">${I18N.t('no_bookings_found')}</td></tr>`;
@@ -1685,7 +1750,7 @@ function openEditUser(id, type) {
        <h6 class="fw-800 mb-0"><i class="bi bi-map" aria-hidden="true"></i> الرحلات والأسعار · Tours &amp; prices</h6>
        <div class="d-flex align-items-center gap-2">
          <span class="small text-muted" id="pkgCount"></span>
-         <button class="btn btn-sm btn-success py-0 px-2" onclick="toggleAddPkg()"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة رحلة</button>
+         <button class="btn btn-sm btn-success py-0 px-2" data-act-click="toggleAddPkg"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة رحلة</button>
        </div>
      </div>` +
     `<div id="addPkgForm" class="border rounded p-2 mb-2 d-none" style="background:#f6fff9">
@@ -1697,7 +1762,7 @@ function openEditUser(id, type) {
        </div>
        <div class="d-flex justify-content-between align-items-center">
          <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="apPub"><label class="form-check-label small">نشر مباشرة</label></div>
-         <button class="btn btn-sm btn-primary py-0 px-3" onclick="createPkg(this)">إنشاء</button>
+         <button class="btn btn-sm btn-primary py-0 px-3" data-act-click="createPkg__this">إنشاء</button>
        </div>
      </div>` +
     `<div id="editPkgs"><div class="text-muted small py-2">…جارٍ تحميل الرحلات</div></div>` +
@@ -1733,8 +1798,8 @@ async function loadEditPkgs(uid) {
         <div class="d-flex justify-content-between align-items-center mt-1">
           <span class="small text-muted">${esc(p.destination || '')} · ${esc(p.category || '')}</span>
           <div class="d-flex gap-1">
-            <button class="btn btn-sm btn-primary py-0 px-2" onclick="savePkg('${p.id}', this)">حفظ</button>
-            <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deletePkg('${p.id}', this)"><i class="bi bi-trash" aria-hidden="true"></i></button>
+            <button class="btn btn-sm btn-primary py-0 px-2" data-act-click="savePkg__a0_this" data-a0="${p.id}">حفظ</button>
+            <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deletePkg__a0_this" data-a0="${p.id}"><i class="bi bi-trash" aria-hidden="true"></i></button>
           </div>
         </div>
       </div>`;
@@ -1969,7 +2034,7 @@ async function adminLoadConvos(){
           const preview=(c.lastMessage.content||'<i class="bi bi-paperclip" aria-hidden="true"></i> attachment').slice(0,55);
           const unread=c.unread>0?`<span class="badge bg-danger ms-1">${c.unread}</span>`:'';
           const dot=c.online?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-inline-end:4px"></span>':'';
-          return `<button class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2" onclick="adminOpenThread('${c.otherId}',${JSON.stringify(c.otherName).replace(/"/g,'&quot;').replace(/'/g,'&#39;')})">
+          return `<button class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2" data-act-click="adminOpenThread_row" data-id="${c.otherId}" data-name="${c.otherName}">
             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px;height:38px;background:#e2f0ee;color:#0f7b6c;font-weight:700">${(c.otherName||'?').charAt(0).toUpperCase()}</div>
             <div class="flex-grow-1 text-start" style="min-width:0">
               <div class="d-flex justify-content-between"><span class="fw-600 small">${dot}${admEsc(c.otherName)}${unread}</span><span class="text-muted" style="font-size:.72rem">${admTime(c.lastMessage.createdAt)}</span></div>
@@ -2166,14 +2231,14 @@ function cmRender() {
     <div class="border rounded p-3 mb-3" style="background:#fafbfc" data-card="${idx}">
       <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-700 mb-0">#${idx+1} · ${(item.name_ar||item.name_en||item.id||'عنصر')}</h6>
-        <button class="btn btn-sm btn-outline-danger" onclick="cmRemove(${idx})"><i class="bi bi-trash" aria-hidden="true"></i> حذف</button>
+        <button class="btn btn-sm btn-outline-danger" data-act-click="cmRemove__a0" data-a0="${idx}"><i class="bi bi-trash" aria-hidden="true"></i> حذف</button>
       </div>
       <div class="row g-2 align-items-start">
         <div class="col-md-3 text-center">
-          <img alt="" src="${img||'/logo.png'}" id="cmImg_${idx}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;background:#eee" onerror="this.src='/logo.png'">
-          <input type="file" accept="image/*" id="cmFile_${idx}" style="display:none" onchange="cmUpload(${idx},this)">
-          <button class="btn btn-sm btn-outline-teal w-100 mt-2" onclick="document.getElementById('cmFile_${idx}').click()"><i class="bi bi-camera" aria-hidden="true"></i> رفع صورة</button>
-          <input class="form-control form-control-sm mt-1" placeholder="أو الصق رابط صورة" value="${String(img).replace(/"/g,'&quot;')}" data-idx="${idx}" data-k="${schema.img}" data-t="text" oninput="document.getElementById('cmImg_${idx}').src=this.value||'/logo.png'">
+          <img alt="" src="${img||'/logo.png'}" id="cmImg_${idx}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;background:#eee" data-act-error="gdFallbackImage" data-fallback="/logo.png">
+          <input type="file" accept="image/*" id="cmFile_${idx}" style="display:none" data-act-change="cmUpload__a0_this" data-a0="${idx}">
+          <button class="btn btn-sm btn-outline-teal w-100 mt-2" data-act-click="gdClickTarget" data-target-id="cmFile_${idx}"><i class="bi bi-camera" aria-hidden="true"></i> رفع صورة</button>
+          <input class="form-control form-control-sm mt-1" placeholder="أو الصق رابط صورة" value="${String(img).replace(/"/g,'&quot;')}" data-idx="${idx}" data-k="${schema.img}" data-t="text" data-act-input="previewCmImage" data-target-id="cmImg_${idx}">
         </div>
         <div class="col-md-9"><div class="row g-2">${fieldsHtml}</div></div>
       </div>
@@ -2303,7 +2368,7 @@ function renderChatList(items) {
     const flagged = /•••/.test(last.content || '') ? '<span class="badge bg-warning text-dark ms-1">⚠️ مُقنّع</span>' : '';
     const aN = (c.aName || c.aId).replace(/"/g,'&quot;');
     const bN = (c.bName || c.bId).replace(/"/g,'&quot;');
-    return `<button class="list-group-item list-group-item-action text-start" onclick="openChatModThread('${c.aId}','${c.bId}','${aN}','${bN}')">
+    return `<button class="list-group-item list-group-item-action text-start" data-act-click="openChatModThread__a0_a1_a2_a3" data-a0="${c.aId}" data-a1="${c.bId}" data-a2="${aN}" data-a3="${bN}">
       <div class="d-flex justify-content-between align-items-start">
         <div style="flex:1;min-width:0">
           <div class="fw-700 small">${aN} ↔ ${bN}</div>

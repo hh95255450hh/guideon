@@ -61,7 +61,15 @@ app.use(helmet({
     directives: {
       defaultSrc:    ["'self'"],
       scriptSrc:     ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://unpkg.com", "https://accounts.google.com", "https://accounts.google.com/gsi/client"],
-      scriptSrcAttr: ["'unsafe-inline'"],
+      // No inline event handlers anywhere on the site — every control names a
+      // handler that gd-actions.js binds by delegation. With them gone, this
+      // can be 'none', and an injected `<img onerror=…>` has nothing to run
+      // under: CSP cannot tell our handlers from an attacker's, so the only
+      // way to block theirs was to stop shipping ours.
+      //
+      // REMOVING this directive would not do the same thing — CSP falls back
+      // to script-src, which allows 'unsafe-inline'. It has to say 'none'.
+      scriptSrcAttr: ["'none'"],
       styleSrc:      ["'self'", "https:", "'unsafe-inline'"],
       imgSrc:        ["'self'", "data:", "https:", "https://upload.wikimedia.org"],
       mediaSrc:      ["'self'", "https:", "data:", "blob:"],
@@ -73,74 +81,6 @@ app.use(helmet({
     },
   },
 }));
-
-/**
- * Inline event handlers are what make a stored `<img onerror=…>` run: CSP
- * cannot tell our `onclick` from an attacker's, so the only way to block
- * theirs is to stop shipping ours. `script-src-attr 'none'` does that.
- *
- * Flipping it globally in one go would break every page that still has an
- * inline handler, so pages move over one at a time: a page is added here only
- * once its handlers go through gd-actions.js, and `npm test` fails if a page
- * on this list still contains an inline handler. When the list covers every
- * page, scriptSrcAttr above becomes 'none' and this middleware goes away.
- *
- * Note that simply REMOVING scriptSrcAttr would not help — CSP falls back to
- * script-src, which allows 'unsafe-inline'. It has to be set to 'none'.
- */
-// A page's own HTML is only half of it: the shared scripts it loads render
-// markup too. Adding a page here on the strength of its file alone once left
-// its own controls working while silently killing the chat widget's — the
-// console filled with CSP violations from chatbot.js. The shared scripts are
-// clean now, and the test checks a page's scripts as well as the page, so a
-// page may only join this list when everything it loads is ready.
-const CSP_STRICT_PAGES = new Set([
-  '/faq.html', '/faq',
-  '/login.html', '/login',
-  '/two-factor.html', '/two-factor',
-  '/contact.html',
-  '/about.html',
-  '/cancellation.html', '/cancellation',
-  '/how-it-works.html', '/how-it-works',
-  '/privacy.html', '/privacy',
-  '/terms.html', '/terms',
-  '/qr.html', '/qr',
-  '/wishlist.html', '/wishlist',
-  '/register.html', '/register',
-  // First dashboard converted — owner is click-testing it.
-  '/admin-homepage.html', '/admin-homepage',
-  // Batch 2 — small public pages, verified file-by-file.
-  '/offline.html', '/offline',
-  '/checkout.html', '/checkout',
-  '/teams.html',
-  '/explore.html', '/explore',
-  '/notifications.html', '/notifications',
-  '/company-profile.html',
-  '/instant.html',
-  '/profile.html', '/profile',
-  '/plan-trip.html', '/plan-trip',
-  '/tour-package.html', '/tour-package',
-  '/search.html', '/search',
-  '/index.html', '/',
-  '/guide-profile.html', '/guide-profile',
-  '/team-dashboard.html', '/team-dashboard',
-  '/tourist-dashboard.html', '/tourist-dashboard',
-  '/guide-dashboard.html', '/guide-dashboard',
-  '/company-dashboard.html', '/company-dashboard',
-  '/admin-revenue.html', '/admin-revenue',
-]);
-
-app.use((req, res, next) => {
-  if (req.method === 'GET' && CSP_STRICT_PAGES.has(req.path)) {
-    const current = res.getHeader('Content-Security-Policy');
-    if (current) {
-      res.setHeader('Content-Security-Policy',
-        String(current).replace(/script-src-attr [^;]+/, "script-src-attr 'none'"));
-    }
-  }
-  next();
-});
-module.exports.CSP_STRICT_PAGES = CSP_STRICT_PAGES;
 
 const { logger, httpLogger } = require('./config/logger');
 app.use(compression());
