@@ -34,8 +34,16 @@ function scriptsFor(pageSrc) {
 
 function inlineHandlersIn(src) {
   // A property assignment (el.onclick = fn) is fine under CSP; only an HTML
-  // attribute is a violation, so require whitespace before the name.
-  return [...src.matchAll(INLINE)].map(m => m[0].trim());
+  // attribute is a violation, so require whitespace before the name. Comment
+  // lines are dropped first: a note that says `onclick="..."` is prose, and
+  // counting it as a handler blocks a page that is actually clean.
+  const code = src.split('\n')
+    .filter(l => {
+      const t = l.trim();
+      return !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*') && !t.startsWith('<!--');
+    })
+    .join('\n');
+  return [...code.matchAll(INLINE)].map(m => m[0].trim());
 }
 
 test('csp: a page served script-src-attr none has no inline handlers left', () => {
