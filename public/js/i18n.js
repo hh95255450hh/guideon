@@ -162,7 +162,7 @@ const I18N = {
     });
 
     document.querySelectorAll('.lang-toggle').forEach((btn) => {
-      btn.textContent = '🌐 ' + meta.native;
+      btn.innerHTML = '<i class="bi bi-globe" aria-hidden="true"></i> ' + meta.native;
     });
   },
 
