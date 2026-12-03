@@ -123,7 +123,38 @@ async function guideMeta(id) {
     { name: 'Tour Guides', url: `${APP_URL}/#guides` },
     { name: g.fullName, url },
   ]);
-  return { title, description, image, url, jsonld: [jsonld, breadcrumb] };
+  // Search Console flagged every one of these as a Soft 404. The meta tags
+  // above were already correct — the BODY was the problem: without the page's
+  // script the crawler saw a spinner reading "Loading guide profile…", a
+  // hidden "Guide not found", and an em-dash in place of every field. That
+  // reads as an error page, so Google indexed none of the guide profiles — the
+  // pages the whole marketplace exists to surface.
+  //
+  // #pageContent is class="d-none" until the script runs, so filling it would
+  // still be invisible to a crawler that does not execute JS. #loadingState is
+  // visible from the first byte, so the summary goes there; the script hides it
+  // the moment the real profile is ready, and a human just sees the content
+  // sooner. The other three are filled too, for a crawler that does render.
+  const langs = Array.isArray(g.languages) ? g.languages.filter(Boolean) : [];
+  const bioText = (g.bio && g.bio.trim()) ? g.bio.trim() : description;
+  const facts = [
+    dests.length ? `${esc(dests.slice(0, 6).join('، '))}` : '',
+    langs.length ? `${esc(langs.slice(0, 6).join('، '))}` : '',
+  ].filter(Boolean);
+  const summary =
+    '<div class="container py-4" style="max-width:720px">' +
+      `<h1 style="font-size:1.6rem;font-weight:800">${esc(g.fullName)}</h1>` +
+      `<p style="line-height:1.8">${esc(bioText.slice(0, 600))}</p>` +
+      (facts.length ? `<p>${facts.join(' · ')}</p>` : '') +
+      '<p><a href="/search.html">All guides in Oman</a></p>' +
+    '</div>';
+  const body = [
+    ['loadingState',   summary],
+    ['pName',          esc(g.fullName)],
+    ['breadcrumbName', esc(g.fullName)],
+    ['pBio',           esc(bioText.slice(0, 600))],
+  ];
+  return { title, description, image, url, jsonld: [jsonld, breadcrumb], body };
 }
 
 async function tourMeta(id) {
@@ -155,7 +186,18 @@ async function tourMeta(id) {
     { name: 'Tours', url: `${APP_URL}/#tours` },
     { name: p.title, url },
   ]);
-  return { title, description, image, url, jsonld: [jsonld, breadcrumb] };
+  // Same skeleton problem as the guide profiles: without the page script a
+  // crawler sees the literal word "Loading..." where the tour title belongs
+  // and an empty paragraph where the description does. These containers are
+  // visible from the first byte (no d-none wrapper), so filling them is enough.
+  const descText = (p.description && p.description.trim())
+    ? p.description.trim()
+    : description;
+  const body = [
+    ['pkgTitle',       esc(p.title)],
+    ['pkgDescription', esc(descText.slice(0, 800))],
+  ];
+  return { title, description, image, url, jsonld: [jsonld, breadcrumb], body };
 }
 
 async function companyMeta(id) {
