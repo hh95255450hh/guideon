@@ -290,6 +290,18 @@
     document.body.appendChild(s);
   }
 
+  // Android install banner. The script decides for itself whether to appear —
+  // it stays away on desktop, on iOS, inside our own app's WebView, and once
+  // the visitor has dismissed it.
+  function loadAppBanner() {
+    if (document.querySelector('script[data-gd-appbanner]')) return;
+    const s = document.createElement('script');
+    s.src = '/js/gd-app-banner.js?v=1';
+    s.async = true;
+    s.dataset.gdAppbanner = '1';
+    document.body.appendChild(s);
+  }
+
   // Unified navbar — replaces any legacy <nav> on the page with the new
   // responsive bilingual bar. Pages can opt out with <body data-no-gd-nav>.
   function loadUnifiedNav() {
@@ -353,10 +365,10 @@
   // ─── Boot ──────────────────────────────────────────────────────────────
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-      loadUnifiedNav(); injectWhatsApp(); injectContact(); injectCookieBar(); loadNotifications(); enhancePasswordFields(); injectVerifyBanner();
+      loadUnifiedNav(); injectWhatsApp(); injectContact(); injectCookieBar(); loadNotifications(); enhancePasswordFields(); injectVerifyBanner(); loadAppBanner();
     });
   } else {
-    loadUnifiedNav(); injectWhatsApp(); injectContact(); injectCookieBar(); loadNotifications(); injectVerifyBanner();
+    loadUnifiedNav(); injectWhatsApp(); injectContact(); injectCookieBar(); loadNotifications(); injectVerifyBanner(); loadAppBanner();
   }
 })();
 

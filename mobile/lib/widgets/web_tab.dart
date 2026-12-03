@@ -56,6 +56,7 @@ class _WebTabState extends State<WebTab> with AutomaticKeepAliveClientMixin {
             _loading = false;
             _firstLoad = false;
           });
+          _markAsApp();         // stop the site offering to install the app we ARE
           _registerPushToken(); // link this device's FCM token to the logged-in user
         },
         // Show a friendly retry screen instead of Chrome's raw error page
@@ -159,6 +160,13 @@ class _WebTabState extends State<WebTab> with AutomaticKeepAliveClientMixin {
   // Register the device's FCM token through the WebView's own authenticated
   // session (which holds the express-session cookie after a web login). On a
   // logged-out page /auth/fcm-token just 401s and is ignored — harmless.
+  // Tell the page it is running inside the app. The site's install banner
+  // checks this first; without it the only signal is the `wv` token in the
+  // WebView's user agent, which works today but is a heuristic, not a fact.
+  void _markAsApp() {
+    _ctrl.runJavaScript('window.GUIDEON_APP = true;');
+  }
+
   void _registerPushToken() {
     final t = PushService.instance.token;
     if (t == null || t.isEmpty) return;
