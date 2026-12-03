@@ -1047,9 +1047,10 @@ exports.stats = async (req, res) => {
 // and ?q (search by name / email / company name).
 //
 // Uses findAllWhere (reliable equality fetch) then sorts/searches/slices
-// in JS. The earlier findPage path — which pushed order + count:'exact'
-// + range to Postgres — returned 0 rows on production, so we avoid it
-// here too. The users table is small; JS paging is more than fine.
+// in JS. The users table is small, so this is more than fine. Note the
+// findPage pushdown was NOT broken — re-tested live 2026-12-03; it only
+// ever failed on a non-existent column, silently. Safe to move to findPage
+// if this list ever grows.
 async function userPage(req, extraEq = {}, jsFilter = null) {
   const pageSize = Math.min(Math.max(parseInt(req.query.pageSize) || 50, 1), 200);
   const page     = Math.max(parseInt(req.query.page) || 1, 1);

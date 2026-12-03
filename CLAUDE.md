@@ -85,11 +85,16 @@ git add -A && git commit && git push   # auto-deploys via the webhook
 - **`common-widgets.js` is loaded on most pages and injects the global polish
   layer (`polish.css`/`polish.js`) + unified nav + widgets.** Bump its `?vNN`
   when you change it.
-- **Never use `SupabaseDB.findPage()` for guide search or admin user lists.**
-  Its `.order()` + `count:'exact'` + `.range()` pushdown **returned 0 rows on
-  production** and took the platform down. Use `findAllWhere(eq)` then
-  filter/sort/paginate in JS (current scale is small). This is the single
-  most important gotcha.
+- **`SupabaseDB.findPage()` works. The old "it returns 0 rows on production"
+  rule was a misdiagnosis** — re-tested against the live database 2026-12-03:
+  `.order()` + `count:'exact'` + `.range()` all push down correctly
+  (`users` eq+isVerified → 24 rows of 44, 71 ms). The ONE way it failed was a
+  column name that does not exist: PostgREST errored, the catch swallowed it,
+  and the caller got `{ rows: [], total: 0 }` — indistinguishable from "no
+  matches". That silent empty page is what looked like a broken pushdown.
+  It now **throws** instead, so a bad column fails loudly.
+  Existing `findAllWhere` + JS paging is fine at this scale and need not be
+  rewritten; just don't avoid `findPage` out of fear when a list grows.
 - **`readAll()` (bare `select *` on a whole table) can TIME OUT over the
   self-hosted DB link and return `[]`** — `statsController.js` documents this
   for the wide `users` table and works around it. Prefer `findAllWhere(eq)`

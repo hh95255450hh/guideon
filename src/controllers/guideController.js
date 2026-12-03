@@ -23,10 +23,13 @@ exports.searchGuides = async (req, res) => {
     // array/text/range filters + sort + pagination in JS. At GUIDEON's
     // current scale this is well within memory; correctness first.
     //
-    // (A previous attempt pushed ordering + count:'exact' to Postgres via
-    // findPage, but that path returned 0 rows on production data — the
-    // server-side .order() made the query fail and silently empty the
-    // result. Reverted to the proven findAllWhere fetch below.)
+    // (A previous attempt via findPage was blamed on the server-side
+    // .order(); re-tested on the live database 2026-12-03, the pushdown is
+    // fine and the real cause was a column name that does not exist, which
+    // findPage then swallowed into an empty page. It throws now. The JS
+    // filtering below stays because these filters are array-contains and
+    // governorate mapping, which do not push down cleanly — not out of fear
+    // of findPage.)
     // NOTE: do NOT put `isSuspended: false` in the eq filter — a Postgres eq
     // on a boolean column EXCLUDES rows where the column is NULL, so any guide
     // whose isSuspended was never set would silently vanish from search. Fetch

@@ -109,7 +109,8 @@ exports.nearby = async (req, res) => {
   try {
     const lat = parseFloat(req.query.lat), lng = parseFloat(req.query.lng);
     const hasLoc = validCoord(lat, lng);
-    // findAllWhere(eq) + JS filtering (see CLAUDE.md: never findPage here).
+    // findAllWhere(eq) + JS filtering: the distance sort has to happen in JS
+    // anyway, so there is nothing for a server-side page to do here.
     const rows = await users.findAllWhere({ instantAvailable: true });
     const out = [];
     for (const g of rows || []) {

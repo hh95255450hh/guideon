@@ -100,8 +100,18 @@ class SupabaseDB {
 
     const { data, count, error } = await q;
     if (error) {
+      // Do NOT swallow this into an empty page. It used to return
+      // { rows: [], total: 0 }, which looks exactly like "no matches" — so a
+      // typo'd column name (e.g. ordering by a column that does not exist)
+      // produced a perfectly healthy-looking empty result. That is what led to
+      // the long-standing belief that findPage "returns 0 rows on production"
+      // and to every list in the app being rewritten to pull whole tables into
+      // Node instead. Verified against the live database on 2026-12-03:
+      // findPage itself is sound; only a bad column ever failed, and silently.
       console.error(`[DB:${this.table}] findPage:`, error.message);
-      return { rows: [], total: 0, hasMore: false, limit, offset };
+      const err = new Error(`findPage(${this.table}): ${error.message}`);
+      err.code = 'DB_FINDPAGE';
+      throw err;
     }
     const rows = data || [];
     return {
