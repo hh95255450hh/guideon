@@ -402,7 +402,13 @@
         <button class="gd-nav-icon-btn gd-nav-burger" id="gdNavBurger" aria-label="${tr('Open menu','فتح القائمة')}">${svg('menu')}</button>
 
         <a class="gd-nav-brand" href="/">
-          <img src="/logo-nav.png" alt="Guideon" width="182" height="72">
+          <!-- The mark only. logo-nav.png is the full lockup — pin AND the word
+               "Guideon" in navy — so beside the white <span> below it, every page
+               on the site read "Guideon Guideon", with the image's own wordmark
+               nearly invisible against the navy bar it sits on. logo-mark.png is
+               that same file cropped at the 7px gutter its artwork already has
+               between the pin and the type; the original is untouched. -->
+          <img src="/logo-mark.png" alt="" width="52" height="72" aria-hidden="true">
           <span>Guideon</span>
         </a>
 
