@@ -87,3 +87,48 @@ test('landing pages no longer pin their own asset versions', () => {
     'a literal version here drifts silently — it is not in public/*.html');
   assert.ok(!/style\.css\?v=\d+/.test(code));
 });
+
+/**
+ * Second pass. The combo pages were enriched first; the category hubs
+ * (/tours/:category) and the per-place company pages were left at ~870-920
+ * characters because comboFacts required both a place and a category. Both
+ * arguments are now optional, so the hubs reuse the same derived facts
+ * instead of growing a second copy of them.
+ */
+
+test('comboFacts works with only one facet', () => {
+  const fn = LANDING.slice(LANDING.indexOf('function comboFacts'), LANDING.indexOf('function comboFAQ'));
+  assert.match(fn, /place \? \(ar \? place\.ar : place\.en\) : ""/);
+  assert.match(fn, /cat \? \(ar \? cat\.ar : cat\.en\) : ""/);
+  // and the heading must not read "What to know about  tours in " when one is absent
+  assert.match(fn, /scopeAr/);
+  assert.match(fn, /scopeEn/);
+});
+
+test('category hubs render the facts and the FAQ', () => {
+  const fn = LANDING.slice(LANDING.indexOf('async function renderCategory'), LANDING.indexOf('const MIN_COMBO'));
+  assert.match(fn, /\$\{comboFacts\(matches, null, cat, lang\)\}/);
+  assert.match(fn, /const catFaqs = n \? comboFAQ\(matches, null, cat, lang\) : \[\];/);
+  assert.match(fn, /catFaqs\.length \? \[\{[\s\S]{0,200}'FAQPage'/);
+});
+
+test('company pages state facts from company fields, not guide fields', () => {
+  const fn = LANDING.slice(LANDING.indexOf('function companyFacts'), LANDING.indexOf('function companyFAQ'));
+  // A company row has no pricePerDay — printing OMR 0 per day would be a lie.
+  assert.ok(!fn.includes('pricePerDay'), 'companies have no daily rate on the row');
+  for (const field of ['isVerified', 'rating', 'totalReviews', 'city', 'languages']) {
+    assert.ok(fn.includes(field), `companyFacts should use ${field}`);
+  }
+  assert.match(fn, /split\(\/\[,،\]\//, 'free-text city and language fields must be split');
+  assert.match(fn, /if \(!n\) return "";/);
+  assert.match(fn, /if \(!rows\.length\) return "";/);
+  assert.match(fn, /esc\(cities\.join/);
+  assert.match(fn, /esc\(langs\.join/);
+});
+
+test('company pages render their facts and FAQ', () => {
+  const fn = LANDING.slice(LANDING.indexOf('async function renderCompanies'));
+  assert.match(fn, /\$\{companyFacts\(matches, place, lang\)\}/);
+  assert.match(fn, /const companyFaqs = n \? companyFAQ\(matches, place, lang\) : \[\];/);
+  assert.match(fn, /companyFaqs\.length \? \[\{[\s\S]{0,200}'FAQPage'/);
+});

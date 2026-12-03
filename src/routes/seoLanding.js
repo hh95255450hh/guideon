@@ -422,11 +422,15 @@ async function renderCategory(req, res, next, lang) {
       ? `${n} مرشدًا موثّقًا يقدّمون تجارب ${esc(cat.ar)} في عُمان.`
       : `${n} verified guide${n === 1 ? '' : 's'} offering ${esc(cat.en.toLowerCase())} experiences across Oman.`;
 
+    const catFaqs = n ? comboFAQ(matches, null, cat, lang) : [];
+
     const bodyHtml = `
       <div class="crumbs"><a href="${ar ? '/?lang=ar' : '/'}">${t.home}</a> › <a href="/search.html">${t.tours}</a> › ${esc(ar ? cat.ar : cat.en)}</div>
       <p class="text-muted">${countLine}</p>
       <div class="my-3"><a href="${searchHref}" class="btn btn-teal">${esc(t.searchFilter(ar ? cat.ar : cat.en.toLowerCase()))}</a></div>
       ${cardsHtml}
+      ${comboFacts(matches, null, cat, lang)}
+      ${catFaqs.length ? `<h2 class="fw-700 mt-5 mb-2" style="font-size:1.2rem">${ar ? 'أسئلة شائعة' : 'Frequently asked'}</h2>${catFaqs.map(f => `<details class="seo-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}` : ''}
       ${relatedLinks(cat.slug, lang)}`;
 
     const jsonld = {
@@ -443,6 +447,10 @@ async function renderCategory(req, res, next, lang) {
             url: `${APP_URL}/guide-profile.html?id=${g.id}`,
             name: g.fullName,
           })) },
+        ...(catFaqs.length ? [{ '@type': 'FAQPage', mainEntity: catFaqs.map(f => ({
+          '@type': 'Question', name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })) }] : []),
       ],
     };
 
@@ -471,8 +479,11 @@ const MIN_COMBO = 3;
 // traveller is actually weighing and text that is different on every page.
 function comboFacts(matches, place, cat, lang) {
   const ar = lang === "ar";
-  const pName = ar ? place.ar : place.en;
-  const cName = ar ? cat.ar : cat.en;
+  // place is null on a category hub (/tours/:category) and cat is null on a
+  // place hub: the same facts are worth stating there, only the heading
+  // changes, so neither is required any more.
+  const pName = place ? (ar ? place.ar : place.en) : "";
+  const cName = cat ? (ar ? cat.ar : cat.en) : "";
   const n = matches.length;
   if (!n) return "";
 
@@ -528,9 +539,11 @@ function comboFacts(matches, place, cat, lang) {
   }
   if (!rows.length) return "";
 
+  const scopeAr = [cName ? `رحلات ${cName}` : "الرحلات", pName ? `في ${pName}` : "في عُمان"].join(" ");
+  const scopeEn = [cName ? `${cName.toLowerCase()} tours` : "tours", pName ? `in ${pName}` : "across Oman"].join(" ");
   const heading = ar
-    ? `ما تحتاج معرفته عن رحلات ${esc(cName)} في ${esc(pName)}`
-    : `What to know about ${esc(cName.toLowerCase())} tours in ${esc(pName)}`;
+    ? `ما تحتاج معرفته عن ${esc(scopeAr)}`
+    : `What to know about ${esc(scopeEn)}`;
   return `<section class="mt-4"><h2 class="fw-700 mb-2" style="font-size:1.2rem">${heading}</h2>`
     + `<ul style="line-height:1.9;color:#475569">${rows.join("")}</ul></section>`;
 }
@@ -540,8 +553,8 @@ function comboFacts(matches, place, cat, lang) {
 // the FAQPage schema below is never boilerplate.
 function comboFAQ(matches, place, cat, lang) {
   const ar = lang === "ar";
-  const pName = ar ? place.ar : place.en;
-  const cName = ar ? cat.ar : cat.en;
+  const pName = place ? (ar ? place.ar : place.en) : (ar ? "عُمان" : "Oman");
+  const cName = cat ? (ar ? cat.ar : cat.en) : (ar ? "سياحية" : "Guided");
   const n = matches.length;
   const prices = matches.map(g => Number(g.pricePerDay) || 0).filter(v => v > 0);
   const lo = prices.length ? Math.min.apply(null, prices) : 0;
@@ -660,6 +673,89 @@ async function renderCombo(req, res, next, lang) {
 // ── Tourism company pages ──
 // `place` is optional: without it this is the national index of every
 // registered tourism company, which is also the hub the per-place pages link to.
+
+// The per-place company pages carried a breadcrumb, one count line and the
+// cards - the same thinness the combo pages had. Companies hold a different
+// set of fields from guides (no pricePerDay), so the facts are read off what
+// a company row actually has: verification, ratings, where they are based and
+// which languages they work in.
+function companyFacts(matches, place, lang) {
+  const ar = lang === "ar";
+  const where = place ? (ar ? place.ar : place.en) : (ar ? "عُمان" : "Oman");
+  const n = matches.length;
+  if (!n) return "";
+
+  const verified = matches.filter(c => c.isVerified).length;
+  const rated = matches.filter(c => Number(c.rating) > 0);
+  const avg = rated.length
+    ? (rated.reduce((a, c) => a + Number(c.rating), 0) / rated.length).toFixed(1)
+    : 0;
+  const reviews = matches.reduce((a, c) => a + (Number(c.totalReviews) || 0), 0);
+
+  const citySet = new Set();
+  matches.forEach(c => String(c.city || "").split(/[,،]/).map(x => x.trim())
+    .filter(Boolean).forEach(x => citySet.add(x)));
+  const cities = Array.from(citySet).slice(0, 8);
+
+  const langSet = new Set();
+  matches.forEach(c => (Array.isArray(c.languages) ? c.languages : []).forEach(v => {
+    String(v).split(/[,،]/).map(x => x.trim()).filter(Boolean).forEach(x => langSet.add(x));
+  }));
+  const langs = Array.from(langSet).slice(0, 8);
+
+  const rows = [];
+  if (verified) {
+    rows.push(ar
+      ? `<li><strong>${verified}</strong> من ${n} شركة موثّقة على المنصّة بعد مراجعة سجلّها التجاري.</li>`
+      : `<li><strong>${verified}</strong> of the ${n} are verified on the platform after a check of their trade registration.</li>`);
+  }
+  if (avg) {
+    rows.push(ar
+      ? `<li>متوسّط التقييم <strong>${avg}</strong> من 5 بناءً على ${reviews} مراجعة.</li>`
+      : `<li>Average rating <strong>${avg}</strong> out of 5 across ${reviews} review${reviews === 1 ? "" : "s"}.</li>`);
+  }
+  if (cities.length) {
+    rows.push(ar
+      ? `<li>مقارّ هذه الشركات: ${esc(cities.join("، "))}.</li>`
+      : `<li>These companies are based in: ${esc(cities.join(", "))}.</li>`);
+  }
+  if (langs.length) {
+    rows.push(ar
+      ? `<li>اللغات التي تعمل بها: ${esc(langs.join("، "))}.</li>`
+      : `<li>Languages they work in: ${esc(langs.join(", "))}.</li>`);
+  }
+  if (!rows.length) return "";
+
+  const heading = ar
+    ? `شركات السياحة في ${esc(where)} — ما تحتاج معرفته`
+    : `Tourism companies in ${esc(where)} — what to know`;
+  return `<section class="mt-4"><h2 class="fw-700 mb-2" style="font-size:1.2rem">${heading}</h2>`
+    + `<ul style="line-height:1.9;color:#475569">${rows.join("")}</ul></section>`;
+}
+
+function companyFAQ(matches, place, lang) {
+  const ar = lang === "ar";
+  const where = place ? (ar ? place.ar : place.en) : (ar ? "عُمان" : "Oman");
+  const n = matches.length;
+  const verified = matches.filter(c => c.isVerified).length;
+  if (ar) return [
+    { q: `كم شركة سياحة متاحة في ${where} على Guideon؟`,
+      a: `تعرض هذه الصفحة ${n} شركة تنظّم رحلات وبرامج في ${where}، منها ${verified} موثّقة على المنصّة. وتتحدّث القائمة تلقائيًا كلّما سُجّلت شركة جديدة.` },
+    { q: `ما الفرق بين الحجز مع شركة ومع مرشد مستقلّ؟`,
+      a: `الشركة تنظّم البرنامج كاملاً — النقل والإقامة وفريق المرشدين — وتناسب المجموعات والرحلات متعدّدة الأيام. والمرشد المستقلّ أنسب لليوم الواحد وللتجارب الشخصية. كلاهما يُحجز ويُدفع عبر Guideon.` },
+    { q: `كيف أحجز برنامجًا مع شركة في ${where}؟`,
+      a: `افتح ملفّ الشركة من هذه الصفحة، راجع برامجها ومراجعاتها، ثم أرسل طلبك وحدّد التفاصيل في المحادثة، وادفع عبر المنصّة — لا تُدفع أي مبالغ خارجها.` },
+  ];
+  return [
+    { q: `How many tourism companies operate in ${where} on Guideon?`,
+      a: `This page lists ${n} compan${n === 1 ? "y" : "ies"} running trips and packages in ${where}, ${verified} of them verified on the platform. The list updates itself whenever another company registers.` },
+    { q: `What is the difference between booking a company and an independent guide?`,
+      a: `A company organises the whole programme — transport, accommodation and a team of guides — which suits groups and multi-day trips. An independent guide suits a single day and a more personal experience. Both are booked and paid through Guideon.` },
+    { q: `How do I book a programme with a company in ${where}?`,
+      a: `Open the company profile from this page, read their packages and reviews, send a request and agree the details in chat, then pay through the platform — never outside it.` },
+  ];
+}
+
 async function renderCompanies(req, res, next, lang) {
   const slug = req.params.place ? String(req.params.place).toLowerCase() : null;
   const place = slug ? PLACE_BY_SLUG[slug] : null;
@@ -708,10 +804,13 @@ async function renderCompanies(req, res, next, lang) {
       .map(p => `<a href="${ar ? '/ar' : ''}/tour-companies/${p.slug}">${esc(t.companiesIn(ar ? p.ar : p.en))}</a>`)
       .join('');
 
+    const companyFaqs = n ? companyFAQ(matches, place, lang) : [];
     const bodyHtml = `
       <div class="crumbs"><a href="${ar ? '/?lang=ar' : '/'}">${t.home}</a> › <a href="${ar ? '/ar' : ''}/tour-companies">${t.companies}</a>${place ? ` › ${esc(where)}` : ''}</div>
       <p class="text-muted">${ar ? `${n} شركة سياحة موثّقة${place ? ` تغطّي ${esc(where)}` : ' في السلطنة'}.` : `${n} verified tourism compan${n === 1 ? 'y' : 'ies'}${place ? ` covering ${esc(where)}` : ' across Oman'}.`}</p>
       ${cardsHtml}
+      ${companyFacts(matches, place, lang)}
+      ${companyFaqs.length ? `<h2 class="fw-700 mt-5 mb-2" style="font-size:1.2rem">${ar ? 'أسئلة شائعة' : 'Frequently asked'}</h2>${companyFaqs.map(f => `<details class="seo-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}` : ''}
       ${siblings ? `<h2 class="fw-700 mt-5 mb-2" style="font-size:1.2rem">${t.companies}</h2><div class="seo-links">${siblings}</div>` : ''}
       ${relatedLinks(place ? place.slug : '', lang)}`;
 
@@ -731,6 +830,10 @@ async function renderCompanies(req, res, next, lang) {
             url: `${APP_URL}/company-profile.html?id=${c.id}`,
             name: c.companyName || c.fullName,
           })) },
+        ...(companyFaqs.length ? [{ '@type': 'FAQPage', mainEntity: companyFaqs.map(f => ({
+          '@type': 'Question', name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })) }] : []),
       ],
     };
 
