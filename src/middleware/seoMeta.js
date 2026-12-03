@@ -318,7 +318,9 @@ async function regionMeta(id) {
     fort: ["fort", "forts"], castle: ["castle", "castles"],
     heritage: ["heritage site", "heritage sites"], museum: ["museum", "museums"],
     mosque: ["mosque", "mosques"], souq: ["souq", "souqs"],
-    city: ["town or city", "towns and cities"], village: ["village", "villages"],
+    // No label may contain "and": the sentence joins the last two parts with
+    // "and", and "2 towns and cities and 2 forts" reads like a mistake.
+    city: ["town", "towns"], village: ["village", "villages"],
     beach: ["beach", "beaches"], wadi: ["wadi", "wadis"],
     mountain: ["mountain", "mountains"], desert: ["desert area", "desert areas"],
     island: ["island", "islands"], cave: ["cave", "caves"],

@@ -153,3 +153,13 @@ test('both site names are escaped', () => {
   const fn = SEO.slice(SEO.indexOf('async function regionMeta'));
   assert.match(fn, /const chip = \(en, ar\) =>[\s\S]{0,200}esc\(en\)[\s\S]{0,100}esc\(ar\)/);
 });
+
+test('no site-type label contains "and"', () => {
+  // The sentence joins its last two parts with "and", so a label that already
+  // contains one reads as a mistake: "2 towns and cities and 2 forts".
+  const fn = SEO.slice(SEO.indexOf('const TYPE_EN'), SEO.indexOf('const counts'));
+  const code = fn.split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
+  const labels = [...code.matchAll(/"([^"]+)"/g)].map(m => m[1]);
+  assert.ok(labels.length > 20, 'the table should still be there');
+  for (const l of labels) assert.ok(!/\band\b/.test(l), `"${l}" contains and`);
+});
