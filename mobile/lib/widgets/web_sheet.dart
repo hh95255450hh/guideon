@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -47,9 +48,13 @@ class _WebSheetState extends State<WebSheet> {
     _ctrl = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: _routeNavigation,
         onProgress: (p) => setState(() => _progress = p / 100),
         onPageStarted: (_) => setState(() { _loading = true; }),
-        onPageFinished: (_) => setState(() { _loading = false; }),
+        onPageFinished: (_) {
+          setState(() { _loading = false; });
+          _markAsApp(); // stop the site offering to install the app we ARE
+        },
       ));
 
     // Android: grant the WebView camera/mic when a guideon.om page requests it
@@ -80,6 +85,41 @@ class _WebSheetState extends State<WebSheet> {
       }
     } catch (_) {/* not logged in / no cookies — load anyway */}
     if (mounted) _ctrl.loadRequest(Uri.parse(widget.url));
+  }
+
+  /// Same policy as `WebTab._routeNavigation`: Android WebView can only load
+  /// http/https, so tel:, mailto:, whatsapp:, sms:, geo: and intent: links —
+  /// which the site's footer carries on every page via common-widgets.js —
+  /// would otherwise end at a raw ERR_UNKNOWN_URL_SCHEME page. Hand those to
+  /// the system instead.
+  ///
+  /// https stays in-page deliberately: the Paymob checkout redirects on to the
+  /// bank's 3-D Secure page, whose host cannot be known in advance, and handing
+  /// that to an external browser would drop the session mid-payment. The one
+  /// exception is WhatsApp's own https links, which belong in the installed app.
+  Future<NavigationDecision> _routeNavigation(NavigationRequest req) async {
+    final uri = Uri.tryParse(req.url);
+    if (uri == null) return NavigationDecision.navigate;
+
+    final isWeb = uri.scheme == 'http' || uri.scheme == 'https';
+    final isWhatsAppWeb =
+        isWeb && (uri.host == 'wa.me' || uri.host.endsWith('whatsapp.com'));
+
+    if (isWeb && !isWhatsAppWeb) return NavigationDecision.navigate;
+
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // No dialler, no mail client, WhatsApp not installed: do nothing rather
+      // than show the browser's error page.
+    }
+    return NavigationDecision.prevent;
+  }
+
+  // Tell the page it runs inside the app, so the site's install banner doesn't
+  // offer to install the app the user is already in.
+  void _markAsApp() {
+    _ctrl.runJavaScript('window.GUIDEON_APP = true;');
   }
 
   @override
