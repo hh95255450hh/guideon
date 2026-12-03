@@ -24,8 +24,14 @@
 <meta name="author" content="Guideon">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://guideon.om/">
-<link rel="alternate" hreflang="en" href="https://guideon.om/">
-<link rel="alternate" hreflang="ar" href="https://guideon.om/">
+<!-- No hreflang="en"/"ar" pair here. Both used to point at this same URL, which
+     is a contradiction: hreflang says "the same content at a DIFFERENT URL for
+     this language", and /ar/ does not exist (404) — the home page switches
+     language in the browser, at one URL. Declaring it anyway is the kind of
+     conflicting annotation that ends in "duplicate, Google chose a different
+     canonical". The /tour-guides/... landing pages DO have real /ar/ twins and
+     keep their pair. x-default stays: it says this one URL serves any language.
+     If an Arabic home page ever gets its own URL, add the pair back. -->
 <link rel="alternate" hreflang="x-default" href="https://guideon.om/">
 
 <!-- Open Graph (WhatsApp / Facebook / LinkedIn previews) -->

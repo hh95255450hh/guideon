@@ -93,3 +93,28 @@ test('company profiles: the summary is not hidden behind d-none either', () => {
     assert.match(m[1], /esc\(/, `unescaped interpolation: ${m[1]}`);
   }
 });
+
+test('hreflang never claims two languages live at the same URL', () => {
+  // The home page declared hreflang en AND ar both pointing at https://guideon.om/.
+  // hreflang means "same content, DIFFERENT url for this language", and /ar/ is
+  // a 404 — the home page switches language in the browser at one URL. That
+  // contradiction is how a page ends up as "duplicate, Google chose a different
+  // canonical".
+  const fs2 = require('fs');
+  const dir = path.join(ROOT, 'public');
+  const offenders = [];
+  for (const f of fs2.readdirSync(dir).filter(x => x.endsWith('.html'))) {
+    const s = fs2.readFileSync(path.join(dir, f), 'utf8');
+    const en = (s.match(/hreflang="en" href="([^"]+)"/) || [])[1];
+    const ar = (s.match(/hreflang="ar" href="([^"]+)"/) || [])[1];
+    if (en && ar && en === ar) offenders.push(`${f} -> ${en}`);
+  }
+  assert.deepStrictEqual(offenders, []);
+});
+
+test('the landing pages keep their real hreflang pair', () => {
+  // Those DO have distinct /ar/ URLs, so removing the pair there would be wrong.
+  const landing = fs.readFileSync(path.join(ROOT, 'src', 'routes', 'seoLanding.js'), 'utf8');
+  assert.match(landing, /hreflang="ar" href="\$\{esc\(arUrl\)\}"/);
+  assert.match(landing, /hreflang="en" href="\$\{esc\(enUrl\)\}"/);
+});
