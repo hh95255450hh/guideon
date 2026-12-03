@@ -127,7 +127,7 @@ async function goToThawani() {
     location.href = d.url;
   } catch (ex) {
     err.textContent = ex.message; err.classList.remove('d-none');
-    btn.disabled = false; btn.textContent = '🔒 ادفع بأمان عبر Paymob';
+    btn.disabled = false; btn.innerHTML = '<i class="bi bi-lock-fill" aria-hidden="true"></i> ادفع بأمان عبر Paymob';
   }
 }
 </script>

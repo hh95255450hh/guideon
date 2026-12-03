@@ -275,7 +275,7 @@ async function loadGuides() {
     applyFilter();
   } catch {
     document.getElementById('cardScroll').innerHTML =
-      '<div class="empty"><div class="empty-icon">🌐</div><h3>تعذّر التحميل · Load failed</h3><p>تحقق من اتصالك · Check your connection</p></div>';
+      '<div class="empty"><div class="empty-icon"><i class="bi bi-globe" aria-hidden="true"></i></div><h3>تعذّر التحميل · Load failed</h3><p>تحقق من اتصالك · Check your connection</p></div>';
   }
 
   // Update login button
@@ -357,7 +357,7 @@ function esc(s) { return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 function renderCards() {
   const wrap = document.getElementById('cardScroll');
   if (!filtered.length) {
-    wrap.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><h3>لا نتائج · No results</h3><p>جرّب وجهة أخرى · Try another destination</p></div>';
+    wrap.innerHTML = '<div class="empty"><div class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></div><h3>لا نتائج · No results</h3><p>جرّب وجهة أخرى · Try another destination</p></div>';
     return;
   }
 
@@ -449,7 +449,7 @@ let GUIDE_ICON = null;
 function buildGuideIcon() {
   GUIDE_ICON = L.divIcon({
     className: '',
-    html: '<div style="background:#0f7b6c;color:#fff;border-radius:50% 50% 50% 0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:rotate(-45deg)"><span style="transform:rotate(45deg)">🧭</span></div>',
+    html: '<div style="background:#0f7b6c;color:#fff;border-radius:50% 50% 50% 0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3);transform:rotate(-45deg)"><span style="transform:rotate(45deg)"><i class="bi bi-compass-fill" aria-hidden="true"></i></span></div>',
     iconSize: [32, 32],
     iconAnchor: [16, 32],
     popupAnchor: [0, -34],
@@ -558,15 +558,15 @@ function locateUser() {
         radius: 8, color: '#fff', weight: 3, fillColor: '#0f7b6c', fillOpacity: 1
       }).addTo(leafMap);
     }
-    document.getElementById('nearMeBtn').textContent = '📍';
-    document.getElementById('fabLocate').textContent = '📍';
+    document.getElementById('nearMeBtn').innerHTML = '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>';
+    document.getElementById('fabLocate').innerHTML = '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>';
     activeFilter = 'all';
     document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
     document.querySelector('[data-filter="all"]').classList.add('active');
     applyFilter();
   }, () => {
-    document.getElementById('nearMeBtn').textContent = '📍';
-    document.getElementById('fabLocate').textContent = '📍';
+    document.getElementById('nearMeBtn').innerHTML = '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>';
+    document.getElementById('fabLocate').innerHTML = '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>';
   });
 }
 

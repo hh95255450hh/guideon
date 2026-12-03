@@ -65,7 +65,7 @@
 gdAction("setCat__a0", function (e, d) { setCat(d.a0); });
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={cultural:'🎭 ثقافيّة',sports:'⚽ رياضيّة',music:'🎵 موسيقيّة',adventure:'🏔️ مغامرات',kids:'🧒 أطفال',food:'🍽️ طعام',arts:'🎨 فنون',other:'📦 أخرى'};
+const CAT={cultural:'<i class="bi bi-mask" aria-hidden="true"></i> ثقافيّة',sports:'<i class="bi bi-trophy" aria-hidden="true"></i> رياضيّة',music:'<i class="bi bi-music-note-beamed" aria-hidden="true"></i> موسيقيّة',adventure:'<i class="bi bi-signpost-2-fill" aria-hidden="true"></i> مغامرات',kids:'<i class="bi bi-person-arms-up" aria-hidden="true"></i> أطفال',food:'<i class="bi bi-cup-hot-fill" aria-hidden="true"></i> طعام',arts:'<i class="bi bi-palette-fill" aria-hidden="true"></i> فنون',other:'<i class="bi bi-box-seam" aria-hidden="true"></i> أخرى'};
 let CURRENT='';
 
 function chips(){

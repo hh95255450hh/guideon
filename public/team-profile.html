@@ -34,7 +34,7 @@
 <script src="/js/common-widgets.js?v=41"></script>
 <script>
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT={cultural:'🎭 ثقافيّة',sports:'⚽ رياضيّة',music:'🎵 موسيقيّة',adventure:'🏔️ مغامرات',kids:'🧒 أطفال',food:'🍽️ طعام',arts:'🎨 فنون',other:'📦 أخرى'};
+const CAT={cultural:'<i class="bi bi-mask" aria-hidden="true"></i> ثقافيّة',sports:'<i class="bi bi-trophy" aria-hidden="true"></i> رياضيّة',music:'<i class="bi bi-music-note-beamed" aria-hidden="true"></i> موسيقيّة',adventure:'<i class="bi bi-signpost-2-fill" aria-hidden="true"></i> مغامرات',kids:'<i class="bi bi-person-arms-up" aria-hidden="true"></i> أطفال',food:'<i class="bi bi-cup-hot-fill" aria-hidden="true"></i> طعام',arts:'<i class="bi bi-palette-fill" aria-hidden="true"></i> فنون',other:'<i class="bi bi-box-seam" aria-hidden="true"></i> أخرى'};
 const id=new URLSearchParams(location.search).get('id');
 
 async function load(){
@@ -61,7 +61,7 @@ function render(t, events){
         <div>
           <h1 class="fw-800 mb-1">${esc(t.teamName||'فريق')} ${t.isVerified?'<span class="badge bg-light text-success">✓ موثّق</span>':''}</h1>
           <div><span class="cat-tag">${esc(CAT[t.teamCategory]||t.teamCategory||'')}</span></div>
-          <div class="opacity-90 small mt-1"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${esc(t.teamGovernorate||'عُمان')}${t.membersCount?` · 👥 ${t.membersCount} عضو`:''}${t.foundedYear?` · تأسّس ${t.foundedYear}`:''}</div>
+          <div class="opacity-90 small mt-1"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${esc(t.teamGovernorate||'عُمان')}${t.membersCount?` · <i class="bi bi-people-fill" aria-hidden="true"></i> ${t.membersCount} عضو`:''}${t.foundedYear?` · تأسّس ${t.foundedYear}`:''}</div>
           ${social(t)}
         </div>
       </div>

@@ -158,7 +158,7 @@ async function onGoogleCredential(resp) {
     let d;
     try { d = await r.json(); } catch { throw new Error('Server error. Please try again.'); }
     if (!d.success) throw new Error(d.message);
-    err.textContent = I18N.lang === 'ar' ? '✅ تم الدخول! جاري التحويل...' : '✅ Success! Redirecting...';
+    err.textContent = I18N.lang === 'ar' ? 'تم الدخول! جاري التحويل...' : 'Success! Redirecting...';
     err.className = 'alert alert-success small';
     setTimeout(() => { window.location.href = afterLoginUrl(d.user); }, 800);
   } catch (e) {

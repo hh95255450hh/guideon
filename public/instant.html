@@ -210,7 +210,7 @@ async function loadGuides() {
       </div>
     </div>`).join('');
   GUIDES.forEach((g, i) => {
-    const icon = L.divIcon({ className: 'gmark', html: '⚡', iconSize: [30, 30] });
+    const icon = L.divIcon({ className: 'gmark', html: '<i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>', iconSize: [30, 30] });
     const m = L.marker([g.lat, g.lng], { icon }).addTo(map).on('click', () => openModal(i));
     gMarkers.push(m);
   });
@@ -279,7 +279,7 @@ function renderStatus(cur, latest) {
     tick(); countdownTimer = setInterval(tick, 1000);
     a.innerHTML = `<button class="btn btn-red" data-act-click="cancelReq__a0" data-a0="${esc(cur.id)}">إلغاء الطلب</button>`;
   } else if (cur.status === 'accepted') {
-    t.textContent = `✅ قبل ${cur.otherName || 'المرشد'} طلبك`;
+    t.textContent = `قبل ${cur.otherName || 'المرشد'} طلبك`;
     b.textContent = `ادفع ${fmtOMR(cur.totalAmount)} الآن لتأكيد الحجز، وسيتوجّه المرشد إليك فورًا.`;
     a.innerHTML = `<button class="btn btn-teal" style="flex:1" data-act-click="payNow__a0_this" data-a0="${esc(cur.bookingId)}"><i class="bi bi-credit-card" aria-hidden="true"></i> ادفع الآن</button>`;
   }
@@ -295,7 +295,7 @@ async function payNow(bookingId, btn) {
     const d = await api('/api/payments/create-checkout', { method: 'POST', body: JSON.stringify({ bookingId }) });
     if (d.url) location.href = d.url; else throw new Error('Payment link unavailable');
   } catch (e) {
-    if (/already paid/i.test(e.message)) { document.getElementById('stTitle').textContent = '✅ تم الدفع — المرشد في طريقه إليك'; document.getElementById('stActs').innerHTML = ''; }
+    if (/already paid/i.test(e.message)) { document.getElementById('stTitle').textContent = 'تم الدفع — المرشد في طريقه إليك'; document.getElementById('stActs').innerHTML = ''; }
     else alert(e.message);
     btn.disabled = false;
   }
@@ -305,7 +305,7 @@ async function payNow(bookingId, btn) {
 let beatTimer = null, incTimer = null;
 function setAvUI(on) {
   document.getElementById('avToggle').checked = on;
-  document.getElementById('avLabel').textContent = on ? '🟢 متاح الآن' : 'غير متاح';
+  document.getElementById('avLabel').textContent = on ? 'متاح الآن' : 'غير متاح';
   document.getElementById('avSub').textContent = on ? 'يظهر موقعك التقريبي للسيّاح القريبين' : 'لن تظهر للسيّاح الآن';
 }
 function gErr(msg) { const e = document.getElementById('gErr'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; }
@@ -349,9 +349,9 @@ async function loadIncoming() {
       return `<div class="req">
         <div class="t"><b>${esc(r.otherName || 'سائح')}</b><span class="badge b-${esc(r.status)}">${labels[r.status] || esc(r.status)}</span></div>
         <div class="sub" style="margin:6px 0">${r.hours} ساعة · ${fmtOMR(r.totalAmount)}${r.status === 'pending' ? ' · تنتهي خلال ' + left + ' د' : ''} ${map}</div>
-        ${r.note ? `<div style="font-size:13px;color:var(--body);margin-bottom:6px">💬 ${esc(r.note)}</div>` : ''}
+        ${r.note ? `<div style="font-size:13px;color:var(--body);margin-bottom:6px"><i class="bi bi-chat-left-text-fill" aria-hidden="true"></i> ${esc(r.note)}</div>` : ''}
         ${r.status === 'pending' ? `<div class="row" style="margin:6px 0 0">
-          <button class="btn btn-teal" style="flex:1" data-act-click="respond__a0_a1_this" data-a0="${esc(r.id)}" data-a1="accept">✅ قبول</button>
+          <button class="btn btn-teal" style="flex:1" data-act-click="respond__a0_a1_this" data-a0="${esc(r.id)}" data-a1="accept"><i class="bi bi-check-lg" aria-hidden="true"></i> قبول</button>
           <button class="btn btn-light" data-act-click="respond__a0_a1_this" data-a0="${esc(r.id)}" data-a1="decline">رفض</button></div>` : ''}
         ${r.status === 'accepted' ? '<div class="sub" style="margin:4px 0 0">بانتظار دفع السائح — يصلك إشعار عند الدفع للتوجّه إليه.</div>' : ''}
       </div>`;

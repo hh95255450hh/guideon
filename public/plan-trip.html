@@ -85,8 +85,8 @@
       <!-- ══ MODE 1: AI SMART PLANNER ══ -->
       <div id="aiMode">
         <div class="planner-card mb-4">
-          <div class="ai-badge mb-3" data-pt-ar="✨ مدعوم بالذكاء الاصطناعي" data-pt-en="✨ AI-powered"><i class="bi bi-stars" aria-hidden="true"></i> مدعوم بالذكاء الاصطناعي</div>
-          <label class="fw-700 mb-2 d-block" for="reqText" data-pt-ar="صف رحلتك بكلماتك 👇" data-pt-en="Describe your trip in your own words 👇">صف رحلتك بكلماتك <i class="bi bi-hand-index" aria-hidden="true"></i></label>
+          <div class="ai-badge mb-3" data-pt-ar="مدعوم بالذكاء الاصطناعي" data-pt-en="AI-powered"><i class="bi bi-stars" aria-hidden="true"></i> مدعوم بالذكاء الاصطناعي</div>
+          <label class="fw-700 mb-2 d-block" for="reqText" data-pt-ar="صف رحلتك بكلماتك" data-pt-en="Describe your trip in your own words">صف رحلتك بكلماتك <i class="bi bi-hand-index" aria-hidden="true"></i></label>
           <textarea id="reqText" class="form-control mb-3" rows="3" placeholder="مثال: ٤ أيّام في عُمان، أحبّ الجبال والتاريخ، مع عائلتي، ميزانيّة متوسّطة" data-pt-ph-ar="مثال: ٤ أيّام في عُمان، أحبّ الجبال والتاريخ، مع عائلتي، ميزانيّة متوسّطة" data-pt-ph-en="e.g. 4 days in Oman, I love mountains and history, with my family, mid-range budget"></textarea>
           <div class="d-flex flex-wrap gap-2 mb-3" id="chips"></div>
           <div class="row g-2 mb-3">
@@ -94,7 +94,7 @@
             <div class="col-6 col-md-4"><input id="budget" class="form-control" placeholder="الميزانيّة (اختياري)" data-pt-ph-ar="الميزانيّة (اختياري)" data-pt-ph-en="Budget (optional)"></div>
             <div class="col-12 col-md-5"><input id="interests" class="form-control" placeholder="اهتماماتك (جبال، بحر…)" data-pt-ph-ar="اهتماماتك (جبال، بحر…)" data-pt-ph-en="Interests (mountains, sea…)"></div>
           </div>
-          <button id="goBtn" class="btn btn-teal w-100 py-3 fw-700" type="button" data-act-click="aiPlan" data-pt-ar="✨ ابنِ خطتي" data-pt-en="✨ Build my plan"><i class="bi bi-stars" aria-hidden="true"></i> ابنِ خطتي</button>
+          <button id="goBtn" class="btn btn-teal w-100 py-3 fw-700" type="button" data-act-click="aiPlan" data-pt-ar="ابنِ خطتي" data-pt-en="Build my plan"><i class="bi bi-stars" aria-hidden="true"></i> ابنِ خطتي</button>
         </div>
         <div id="out"></div>
       </div>
@@ -342,8 +342,8 @@ async function loadMyRequests() {
         </div>
         <div class="small text-muted mb-2">
           <i class="bi bi-people" aria-hidden="true"></i> ${window.gdEsc(String(t.groupSize||''))} ${I18N.t('persons_lbl')}
-          ${t.language ? ` · 🌐 ${window.gdEsc(t.language)}` : ''}
-          ${t.budget ? ` · 💰 ${I18N.t('omr_day')} ${window.gdEsc(String(t.budget))}/day` : ''}
+          ${t.language ? ` · <i class="bi bi-globe" aria-hidden="true"></i> ${window.gdEsc(t.language)}` : ''}
+          ${t.budget ? ` · <i class="bi bi-cash-coin" aria-hidden="true"></i> ${I18N.t('omr_day')} ${window.gdEsc(String(t.budget))}/day` : ''}
         </div>
         ${t.notes ? `<div class="small text-muted border-top pt-2 mt-2" style="line-height:1.5">${window.gdEsc(t.notes)}</div>` : ''}
         ${t.status === 'open' ? `<button class="btn btn-sm btn-outline-danger mt-2" data-act-click="closeRequest__a0" data-a0="${t.id}">${I18N.t('close_request')}</button>` : ''}
@@ -431,7 +431,7 @@ gdAction("bridgeToGuide", function (e, d) { bridgeToGuide(); });
     if(!request && !interests){ alert(PT('اكتب وصفاً لرحلتك أوّلاً','Describe your trip first')); return; }
     const days=document.getElementById('days').value;
     const budget=document.getElementById('budget').value.trim();
-    const btn=document.getElementById('goBtn'); btn.disabled=true; btn.textContent=PT('✨ جارٍ التخطيط…','✨ Planning…');
+    const btn=document.getElementById('goBtn'); btn.disabled=true; btn.textContent=PT('جارٍ التخطيط…','Planning…');
     const out=document.getElementById('out');
     out.innerHTML=`<div class="planner-card text-center" style="background:var(--teal);color:#fff">
       <div class="typing mb-2"><span></span><span></span><span></span></div>
@@ -444,7 +444,7 @@ gdAction("bridgeToGuide", function (e, d) { bridgeToGuide(); });
       if(!d.success) throw new Error(d.message||PT('تعذّر إنشاء الخطة','Could not build the plan'));
       aiRender(d.plan);
     }catch(e){ out.innerHTML=`<div class="planner-card text-center text-danger">${escp(e.message)}</div>`; }
-    finally{ btn.disabled=false; btn.textContent=PT('✨ ابنِ خطتي','✨ Build my plan'); }
+    finally{ btn.disabled=false; btn.textContent=PT('ابنِ خطتي','Build my plan'); }
   };
 
   function aiRender(p){
@@ -466,7 +466,7 @@ gdAction("bridgeToGuide", function (e, d) { bridgeToGuide(); });
         ${p.totalEstimatedOMR?`<div class="fw-700" style="color:var(--teal)">${PT('التكلفة التقديريّة:','Estimated cost:')} ${p.totalEstimatedOMR} ${PT('ر.ع','OMR')}</div>`:''}
       </div>
       ${days}
-      ${(p.tips&&p.tips.length)?`<div class="planner-card"><h6 class="fw-800 mb-2">💡 ${PT('نصائح','Tips')}</h6><ul class="mb-0 ps-3">${p.tips.map(t=>`<li class="mb-1">${escp(t)}</li>`).join('')}</ul></div>`:''}
+      ${(p.tips&&p.tips.length)?`<div class="planner-card"><h6 class="fw-800 mb-2"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i> ${PT('نصائح','Tips')}</h6><ul class="mb-0 ps-3">${p.tips.map(t=>`<li class="mb-1">${escp(t)}</li>`).join('')}</ul></div>`:''}
       <div class="planner-card text-center mt-3" style="background:#f8fafc">
         <div class="fw-700 mb-2">${PT('أعجبتك الخطة؟ دَع مرشداً معتمداً ينفّذها لك','Like the plan? Let a licensed guide run it for you')} <i class="bi bi-compass" aria-hidden="true"></i></div>
         <button class="btn btn-teal fw-700" type="button" data-act-click="bridgeToGuide">${PT('اطلب من مرشد ينفّذ هذه الرحلة','Ask a guide to run this trip')}</button>
