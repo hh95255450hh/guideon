@@ -199,8 +199,8 @@
       <div class="gd-cookie-inner">
         <div class="gd-cookie-text">
           ${isAr
-            ? '🍪 نستخدم ملفات تعريف الارتباط الضرورية لتشغيل الموقع، وملفات تحليلية لتحسين تجربتك. اطّلع على <a href="/privacy.html">سياسة الخصوصية</a>.'
-            : '🍪 We use essential cookies to run the site and analytics cookies to improve your experience. See our <a href="/privacy.html">Privacy Policy</a>.'}
+            ? '<i class="bi bi-cookie" aria-hidden="true"></i> نستخدم ملفات تعريف الارتباط الضرورية لتشغيل الموقع، وملفات تحليلية لتحسين تجربتك. اطّلع على <a href="/privacy.html">سياسة الخصوصية</a>.'
+            : '<i class="bi bi-cookie" aria-hidden="true"></i> We use essential cookies to run the site and analytics cookies to improve your experience. See our <a href="/privacy.html">Privacy Policy</a>.'}
         </div>
         <div class="gd-cookie-actions">
           <button class="gd-cookie-btn essential" id="gdCookieEssential">${isAr ? 'الضروري فقط' : 'Essential only'}</button>
@@ -244,13 +244,13 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pwd-toggle';
-      btn.textContent = '👁️';
+      btn.innerHTML = '<i class="bi bi-eye-fill" aria-hidden="true"></i>';
       btn.setAttribute('aria-label', showLabel);
       btn.setAttribute('title', showLabel);
       btn.addEventListener('click', () => {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        btn.textContent = show ? '🙈' : '👁️';
+        btn.innerHTML = show ? '<i class="bi bi-eye-slash-fill" aria-hidden="true"></i>' : '<i class="bi bi-eye-fill" aria-hidden="true"></i>';
         btn.setAttribute('aria-label', show ? hideLabel : showLabel);
         btn.setAttribute('title', show ? hideLabel : showLabel);
       });
@@ -315,7 +315,7 @@
       ? 'لم يُفعّل بريدك بعد. افتح الرابط الذي أرسلناه إلى'
       : "Your email isn't verified yet. Open the link we sent to";
     bar.innerHTML =
-      '<span>📧 ' + intro + ' <b>' + me.email + '</b></span>' +
+      '<span><i class="bi bi-envelope-fill" aria-hidden="true"></i> ' + intro + ' <b>' + me.email + '</b></span>' +
       '<button id="gd-verify-resend" style="background:#0f7b6c;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-weight:700;cursor:pointer">' + (isAr ? 'إعادة الإرسال' : 'Resend') + '</button>' +
       '<button id="gd-verify-close" style="background:transparent;border:none;color:#7a5a00;font-size:1.1rem;cursor:pointer;line-height:1">×</button>';
     document.body.prepend(bar);
@@ -334,7 +334,7 @@
           body: JSON.stringify({ email: me.email }),
         });
         const d = await r.json();
-        b.textContent = d.success ? (isAr ? '✓ تم الإرسال' : '✓ Sent') : (isAr ? 'حدث خطأ' : 'Error');
+        b.innerHTML = d.success ? (isAr ? '<i class="bi bi-check-lg" aria-hidden="true"></i> تم الإرسال' : '<i class="bi bi-check-lg" aria-hidden="true"></i> Sent') : (isAr ? 'حدث خطأ' : 'Error');
       } catch {
         b.textContent = isAr ? 'حدث خطأ' : 'Error';
       }
@@ -390,7 +390,7 @@ window.gdTrack = function (event, meta) {
   if (!window.__gdPolishLoaded) {
     window.__gdPolishLoaded = true;
     var s = document.createElement('script');
-    s.src = '/js/polish.js?v=4'; s.defer = true;
+    s.src = '/js/polish.js?v=5'; s.defer = true;
     document.head.appendChild(s);
   }
 })();

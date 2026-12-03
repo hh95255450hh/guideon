@@ -78,7 +78,7 @@
       var tbtn = document.createElement('button');
       tbtn.id = 'gdTheme';
       tbtn.setAttribute('aria-label', 'Toggle dark mode');
-      tbtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+      tbtn.innerHTML = document.documentElement.getAttribute('data-theme') === 'dark' ? '<i class="bi bi-sun-fill" aria-hidden="true"></i>' : '<i class="bi bi-moon-stars-fill" aria-hidden="true"></i>';
       tbtn.onclick = window.gdToggleTheme;
       if (host) { host.insertBefore(tbtn, host.firstChild); tbtn.style.marginInlineEnd = '8px'; return true; }
       return false;
@@ -93,7 +93,7 @@
         if (!document.getElementById('gdTheme')) {
           var b = document.createElement('button');
           b.id = 'gdTheme'; b.setAttribute('aria-label', 'Toggle dark mode');
-          b.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+          b.innerHTML = document.documentElement.getAttribute('data-theme') === 'dark' ? '<i class="bi bi-sun-fill" aria-hidden="true"></i>' : '<i class="bi bi-moon-stars-fill" aria-hidden="true"></i>';
           b.onclick = window.gdToggleTheme;
           b.style.cssText = 'position:fixed;top:14px;inset-inline-end:14px;z-index:3000;width:40px;height:40px;border-radius:50%;border:none;background:var(--teal,#0f7b6c);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;font-size:1.1rem';
           document.body.appendChild(b);
@@ -165,6 +165,6 @@
     if (dark) { document.documentElement.removeAttribute('data-theme'); try { localStorage.setItem('gd_theme', 'light'); } catch (e) {} }
     else { document.documentElement.setAttribute('data-theme', 'dark'); try { localStorage.setItem('gd_theme', 'dark'); } catch (e) {} }
     var btn = document.getElementById('gdTheme');
-    if (btn) btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+    if (btn) btn.innerHTML = document.documentElement.getAttribute('data-theme') === 'dark' ? '<i class="bi bi-sun-fill" aria-hidden="true"></i>' : '<i class="bi bi-moon-stars-fill" aria-hidden="true"></i>';
   };
 })();

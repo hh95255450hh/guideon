@@ -70,7 +70,7 @@
       <div class="cb-status"><div class="cb-dot"></div><span>Online · AI Tourism Assistant</span></div>
     </div>
     <button class="cb-clear" data-act-click="cbClear"><i class="bi bi-trash" aria-hidden="true"></i> Clear</button>
-    <button class="cb-close" data-act-click="cbToggle">✕</button>
+    <button class="cb-close" data-act-click="cbToggle" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
   </div>
   <div class="cb-msgs" id="cb-msgs"></div>
   <div class="cb-chips" id="cb-chips"></div>
@@ -88,8 +88,8 @@
 
   function initChatbot() {
     const CB_KEY  = 'Guideon_bot_v1';
-    const CHIPS   = ['🏜️ Best desert tour?','🕌 Top Muscat sights?','🗓️ Best time to visit?','🌊 Marine adventures?','💰 Budget trip tips?','أفضل وجهة في عُمان؟'];
-    const WELCOME = "مرحباً! 👋 أنا **GuideonBot**، مساعدك السياحي الذكي لعُمان.\n\nHello! I'm your AI guide for Oman — ask me about tours, destinations, travel tips, or booking a guide. Let's plan your perfect Omani adventure! 🌿 🇴🇲";
+    const CHIPS   = ['Best desert tour?','Top Muscat sights?','Best time to visit?','Marine adventures?','Budget trip tips?','أفضل وجهة في عُمان؟'];
+    const WELCOME = "مرحباً! أنا **GuideonBot**، مساعدك السياحي الذكي لعُمان.\n\nHello! I'm your AI guide for Oman — ask me about tours, destinations, travel tips, or booking a guide. Let's plan your perfect Omani adventure!";
 
     let msgs = [], open = false, busy = false;
 
@@ -147,8 +147,8 @@
       } catch (err) {
         hideTyping();
         appendBot(err.message.toLowerCase().includes('limit')
-          ? '⚠️ Chat limit reached (20/hour). Please try again later!\nتم الوصول للحد الأقصى (20 رسالة/ساعة). حاول لاحقاً!'
-          : '😔 I\'m temporarily unavailable. Please try again in a moment.\nأنا غير متاح مؤقتاً. حاول مجدداً بعد لحظة.');
+          ? '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Chat limit reached (20/hour). Please try again later!\nتم الوصول للحد الأقصى (20 رسالة/ساعة). حاول لاحقاً!'
+          : '<i class="bi bi-emoji-frown" aria-hidden="true"></i> I\'m temporarily unavailable. Please try again in a moment.\nأنا غير متاح مؤقتاً. حاول مجدداً بعد لحظة.');
       } finally { setBusy(false); }
     };
 
@@ -170,8 +170,8 @@
     window.cbResize  = (el) => { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 90) + 'px'; };
 
     function appendBot(text) { msgs.push({ role: 'assistant', content: text }); save(); renderBot(text); scrollEnd(); if (!open) showBadge(); }
-    function renderUser(text) { append('user', `<div class="cb-bubble">${esc(text)}</div><div class="cb-time">${time()}</div>`, '👤'); }
-    function renderBot(text)  { append('bot',  `<div class="cb-bubble">${fmt(text)}</div><div class="cb-time">GuideonBot · ${time()}</div>`, '🌿'); }
+    function renderUser(text) { append('user', `<div class="cb-bubble">${esc(text)}</div><div class="cb-time">${time()}</div>`, '<i class="bi bi-person-fill" aria-hidden="true"></i>'); }
+    function renderBot(text)  { append('bot',  `<div class="cb-bubble">${fmt(text)}</div><div class="cb-time">GuideonBot · ${time()}</div>`, '<i class="bi bi-robot" aria-hidden="true"></i>'); }
 
     function append(role, inner, av) {
       const el = document.createElement('div');
