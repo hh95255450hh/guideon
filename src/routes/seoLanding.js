@@ -23,6 +23,31 @@ const {
 } = require('../services/seoLanding');
 
 const users = new SupabaseDB('users');
+
+// Asset versions, read from the real pages instead of written down here.
+//
+// These were hardcoded as common-widgets.js?v=14 and style.css?v=40 while the
+// site had moved to v=40 and v=42. Roughly a hundred landing pages — the ones
+// people actually arrive on from Google — were therefore serving a shared
+// script twenty-six versions old, and a stylesheet under a URL the rest of the
+// site never requests, so nothing was shared with the cache either.
+//
+// It drifted because the "bump ?v= everywhere" rule is applied by looking at
+// public/*.html, and this version lives in a template string inside a .js file
+// where nobody thinks to look. Reading index.html removes the chance to forget.
+const ASSET_V = (() => {
+  const fallback = { widgets: '40', style: '42' };
+  try {
+    const html = require('fs').readFileSync(
+      require('path').join(__dirname, '..', '..', 'public', 'index.html'), 'utf8');
+    return {
+      widgets: (html.match(/common-widgets\.js\?v=(\d+)/) || [])[1] || fallback.widgets,
+      style:   (html.match(/style\.css\?v=(\d+)/)        || [])[1] || fallback.style,
+    };
+  } catch (e) {
+    return fallback;   // never let a missing file stop the pages rendering
+  }
+})();
 const APP_URL = (process.env.APP_URL || 'https://guideon.om').replace(/\/$/, '');
 
 // Tiny 5-minute cache of verified providers so a crawler hitting many pages in
@@ -135,7 +160,7 @@ function shell({ lang, title, description, canonical, altUrl, h1, intro, bodyHtm
 <meta name="twitter:image" content="${esc(image || APP_URL + '/logo.png')}">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="/css/bootstrap.min.css">
-<link rel="stylesheet" href="/css/style.css?v=40">
+<link rel="stylesheet" href="/css/style.css?v=${ASSET_V.style}">
 <style>
   .seo-hero{background:linear-gradient(135deg,#0a5c50,#0f7b6c);color:#fff;padding:54px 20px 44px;text-align:center}
   .seo-hero h1{font-size:2rem;font-weight:800;margin-bottom:10px}
@@ -181,7 +206,7 @@ function shell({ lang, title, description, canonical, altUrl, h1, intro, bodyHtm
 <div class="seo-wrap">
 ${bodyHtml}
 </div>
-<script src="/js/common-widgets.js?v=14"></script>
+<script src="/js/common-widgets.js?v=${ASSET_V.widgets}"></script>
 </body>
 </html>`;
 }
@@ -436,6 +461,112 @@ async function renderCategory(req, res, next, lang) {
 // the sitemap rather than diluting the site's quality signal.
 const MIN_COMBO = 3;
 
+// A combo page used to be a breadcrumb, a one-line count and the guide cards:
+// under 900 characters of text, which is thin however real it is, and thin is
+// why Search Console files pages under "crawled - currently not indexed".
+//
+// Nothing here is padding. Every number below is read off the guides already
+// listed on the page - what they charge, what they speak, how many hold a
+// Ministry licence, what they are rated - which is both the information a
+// traveller is actually weighing and text that is different on every page.
+function comboFacts(matches, place, cat, lang) {
+  const ar = lang === "ar";
+  const pName = ar ? place.ar : place.en;
+  const cName = ar ? cat.ar : cat.en;
+  const n = matches.length;
+  if (!n) return "";
+
+  const prices = matches.map(g => Number(g.pricePerDay) || 0).filter(v => v > 0);
+  const lo = prices.length ? Math.min.apply(null, prices) : 0;
+  const hi = prices.length ? Math.max.apply(null, prices) : 0;
+
+  // Guides type their languages freely: "العربية ، إنجليزي" arrives as one
+  // string, so split on both comma forms before counting.
+  const langSet = new Set();
+  matches.forEach(g => (Array.isArray(g.languages) ? g.languages : []).forEach(v => {
+    String(v).split(/[,،]/).map(x => x.trim()).filter(Boolean).forEach(x => langSet.add(x));
+  }));
+  const langs = Array.from(langSet).slice(0, 8);
+
+  const licensed = matches.filter(g => g.isMinistryLicensed).length;
+  const rated = matches.filter(g => Number(g.rating) > 0);
+  const avg = rated.length
+    ? (rated.reduce((a, g) => a + Number(g.rating), 0) / rated.length).toFixed(1)
+    : 0;
+  const reviews = matches.reduce((a, g) => a + (Number(g.totalReviews) || 0), 0);
+
+  const specSet = new Set();
+  matches.forEach(g => (Array.isArray(g.specialisations) ? g.specialisations : [])
+    .forEach(x => specSet.add(String(x).trim())));
+  const specs = Array.from(specSet).filter(Boolean).slice(0, 8);
+
+  const rows = [];
+  if (prices.length) {
+    rows.push(ar
+      ? `<li>الأسعار المعلنة تبدأ من <strong>${lo} ر.ع.</strong> لليوم${hi > lo ? ` وتصل إلى <strong>${hi} ر.ع.</strong>` : ""}، ويُتَّفق على السعر النهائي مع المرشد قبل الحجز.</li>`
+      : `<li>Published rates start at <strong>OMR ${lo}</strong> per day${hi > lo ? ` and go up to <strong>OMR ${hi}</strong>` : ""}; the final price is agreed with the guide before you book.</li>`);
+  }
+  if (licensed) {
+    rows.push(ar
+      ? `<li><strong>${licensed}</strong> من ${n} مرخّصون من وزارة التراث والسياحة.</li>`
+      : `<li><strong>${licensed}</strong> of the ${n} hold a Ministry of Heritage and Tourism licence.</li>`);
+  }
+  if (langs.length) {
+    rows.push(ar
+      ? `<li>اللغات التي يتحدّثها مرشدو هذه الصفحة: ${esc(langs.join("، "))}.</li>`
+      : `<li>Languages spoken by the guides on this page: ${esc(langs.join(", "))}.</li>`);
+  }
+  if (avg) {
+    rows.push(ar
+      ? `<li>متوسّط التقييم <strong>${avg}</strong> من 5 بناءً على ${reviews} مراجعة من زوّار سابقين.</li>`
+      : `<li>Average rating <strong>${avg}</strong> out of 5 across ${reviews} review${reviews === 1 ? "" : "s"} from past visitors.</li>`);
+  }
+  if (specs.length) {
+    rows.push(ar
+      ? `<li>تخصّصات إضافية يقدّمها هؤلاء المرشدون: ${esc(specs.join("، "))}.</li>`
+      : `<li>Other specialisations these guides offer: ${esc(specs.join(", "))}.</li>`);
+  }
+  if (!rows.length) return "";
+
+  const heading = ar
+    ? `ما تحتاج معرفته عن رحلات ${esc(cName)} في ${esc(pName)}`
+    : `What to know about ${esc(cName.toLowerCase())} tours in ${esc(pName)}`;
+  return `<section class="mt-4"><h2 class="fw-700 mb-2" style="font-size:1.2rem">${heading}</h2>`
+    + `<ul style="line-height:1.9;color:#475569">${rows.join("")}</ul></section>`;
+}
+
+// Questions a traveller searching this exact phrase actually types. The
+// answers use the page's own numbers, so no two pages answer identically and
+// the FAQPage schema below is never boilerplate.
+function comboFAQ(matches, place, cat, lang) {
+  const ar = lang === "ar";
+  const pName = ar ? place.ar : place.en;
+  const cName = ar ? cat.ar : cat.en;
+  const n = matches.length;
+  const prices = matches.map(g => Number(g.pricePerDay) || 0).filter(v => v > 0);
+  const lo = prices.length ? Math.min.apply(null, prices) : 0;
+  const priceAnswer = prices.length
+    ? (ar ? `تبدأ الأسعار المعلنة من ${lo} ريال عُماني لليوم، وتختلف حسب مدّة الرحلة وعدد الأشخاص والنقل.`
+          : `Published rates start at OMR ${lo} a day and vary with trip length, group size and transport.`)
+    : (ar ? `يحدّد كل مرشد سعره حسب مدّة الرحلة وعدد الأشخاص والنقل؛ اطلب عرض سعر مخصّصاً وتصلك الأسعار من المرشدين المتاحين.`
+          : `Each guide prices by trip length, group size and transport; request a custom quote and the available guides send you offers.`);
+  if (ar) return [
+    { q: `كم تكلفة رحلة ${cName} في ${pName}؟`, a: priceAnswer },
+    { q: `كم عدد المرشدين المتاحين لرحلات ${cName} في ${pName}؟`,
+      a: `يعرض Guideon حاليًا ${n} مرشدًا موثّقًا يخدمون ${pName} ويقدّمون رحلات ${cName}. والقائمة تتحدّث تلقائيًا كلّما وُثّق مرشد جديد.` },
+    { q: `كيف أحجز رحلة ${cName} في ${pName}؟`,
+      a: `اختر مرشدًا من هذه الصفحة واطّلع على ملفّه ومراجعاته، ثم اتّفق معه على التفاصيل في المحادثة، وادفع عبر المنصّة — لا تُدفع أي مبالغ خارجها.` },
+  ];
+  return [
+    { q: `How much does a ${cName.toLowerCase()} tour in ${pName} cost?`, a: priceAnswer },
+    { q: `How many guides offer ${cName.toLowerCase()} tours in ${pName}?`,
+      a: `Guideon currently lists ${n} verified guide${n === 1 ? "" : "s"} who serve ${pName} and offer ${cName.toLowerCase()} tours. The list updates itself whenever another guide is verified.` },
+    { q: `How do I book a ${cName.toLowerCase()} tour in ${pName}?`,
+      a: `Pick a guide on this page, read their profile and reviews, agree the details with them in chat, and pay through the platform — never outside it.` },
+  ];
+}
+
+
 async function renderCombo(req, res, next, lang) {
   const place = PLACE_BY_SLUG[String(req.params.place).toLowerCase()];
   const cat   = CAT_BY_SLUG[String(req.params.category).toLowerCase()];
@@ -481,13 +612,16 @@ async function renderCombo(req, res, next, lang) {
       .slice(0, 10)
       .map(p => `<a href="${ar ? '/ar' : ''}/tour-guides/${p.slug}/${cat.slug}">${esc(ar ? `رحلات ${cat.ar} في ${p.ar}` : `${cat.en} in ${p.en}`)}</a>`).join('');
 
+    const comboFaqs = n ? comboFAQ(matches, place, cat, lang) : [];
     const bodyHtml = `
       <div class="crumbs"><a href="${ar ? '/?lang=ar' : '/'}">${t.home}</a> › <a href="${ar ? '/ar' : ''}/tour-guides/${place.slug}">${esc(pName)}</a> › ${esc(cName)}</div>
       <p class="text-muted">${ar ? `${n} مرشدًا موثّقًا يقدّمون رحلات ${esc(cat.ar)} في ${esc(place.ar)}.` : `${n} verified guide${n === 1 ? '' : 's'} offering ${esc(cat.en.toLowerCase())} tours in ${esc(place.en)}.`}</p>
       <div class="my-3"><a href="${ar ? '/ar' : ''}/tour-guides/${place.slug}" class="btn btn-teal">${esc(t.guidesIn(pName))}</a></div>
       ${cardsHtml}
       ${otherCats ? `<h2 class="fw-700 mt-5 mb-2" style="font-size:1.2rem">${esc(ar ? `رحلات أخرى في ${place.ar}` : `More in ${place.en}`)}</h2><div class="seo-links">${otherCats}</div>` : ''}
-      ${otherPlaces ? `<h2 class="fw-700 mt-4 mb-2" style="font-size:1.2rem">${esc(ar ? `رحلات ${cat.ar} في وجهات أخرى` : `${cat.en} tours elsewhere`)}</h2><div class="seo-links">${otherPlaces}</div>` : ''}`;
+      ${otherPlaces ? `<h2 class="fw-700 mt-4 mb-2" style="font-size:1.2rem">${esc(ar ? `رحلات ${cat.ar} في وجهات أخرى` : `${cat.en} tours elsewhere`)}</h2><div class="seo-links">${otherPlaces}</div>` : ''}
+      ${comboFacts(matches, place, cat, lang)}
+      ${comboFaqs.length ? `<h2 class="fw-700 mt-5 mb-2" style="font-size:1.2rem">${ar ? 'أسئلة شائعة' : 'Frequently asked'}</h2>${comboFaqs.map(f => `<details class="seo-faq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}` : ''}`;
 
     const jsonld = {
       '@context': 'https://schema.org',
@@ -503,6 +637,15 @@ async function renderCombo(req, res, next, lang) {
             url: `${APP_URL}/guide-profile.html?id=${g.id}`,
             name: g.fullName,
           })) },
+        // Only when there are guides to answer about: an FAQPage whose answers
+        // are generic boilerplate is worth nothing and risks a manual action.
+        ...(comboFaqs.length ? [{
+          '@type': 'FAQPage',
+          mainEntity: comboFaqs.map(f => ({
+            '@type': 'Question', name: f.q,
+            acceptedAnswer: { '@type': 'Answer', text: f.a },
+          })),
+        }] : []),
       ],
     };
 

@@ -311,7 +311,19 @@ async function regionMeta(id) {
     ['rName', esc(name)],
     ['rTag', esc(r.tagline_en || '')],
     ['rIntro', esc(r.intro_en || '')],
-    ['rHighlights', hls.map(h => `<span class="chip">${esc(h)}</span>`).join('')],
+    // Highlights, then the region's actual named sites. regions.json already
+    // lists them (21 for Muscat alone) and they were going only into the
+    // JSON-LD — so the crawler was told about them in a script block while the
+    // readable page had none of them. Naming them is what makes these eleven
+    // pages differ from one another in words rather than only in a heading;
+    // #rCardsSection, where the page's own script puts them, is display:none
+    // until that script runs, so it does not count for a crawler that doesn't.
+    ['rHighlights',
+      hls.map(h => `<span class="chip">${esc(h)}</span>`).join('')
+      + landmarks.slice(0, 24)
+        .map(l => l && (l.name_en || l.name_ar))
+        .filter(Boolean)
+        .map(nm => `<span class="chip">${esc(nm)}</span>`).join('')],
     ['hAbout', esc(`About ${name}`)],
     ['rSites', esc(`${landmarks.length || r.sites || 0} sites of interest`)],
     ['rTime', esc(r.best_time_en ? `Best time: ${r.best_time_en}` : '')],
