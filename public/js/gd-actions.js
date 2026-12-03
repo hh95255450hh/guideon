@@ -1,4 +1,58 @@
 /**
+ * In-flight coalescing for the handful of identical GETs every page fires.
+ *
+ * Measured live on the home page: /api/auth/me went out 3 times,
+ * /api/site-settings 3 times and /api/content/regions 3 times — nine
+ * round-trips for three answers, on every page view, for every visitor.
+ * The navbar, the notification bell, the PWA layer and the page's own script
+ * each ask independently and none of them knows about the others.
+ *
+ * common-widgets.js already had this patch, but it loads near the END of the
+ * page while the page's own script asks near the start — so the duplicates
+ * were already out the door before the fix installed itself. This file is the
+ * first script in <head> on every page, which is the only place it works.
+ *
+ * It coalesces only requests that are STILL IN FLIGHT, and only for GETs on a
+ * fixed list of idempotent endpoints. Nothing is cached across a completed
+ * request, so a re-check after sign-in or sign-out still hits the server and
+ * there is no staleness to reason about.
+ */
+(function () {
+  if (window.__gdCoalesce || !window.fetch) return;
+  window.__gdCoalesce = true;
+
+  // Matched as plain paths, not regexes: a query string is compared after it
+  // is stripped, so /api/site-settings?x=1 still shares with /api/site-settings
+  // only when the whole URL is identical (the key below is the full url).
+  var SHARED = ['/api/auth/me', '/api/site-settings', '/api/content/regions'];
+  var inFlight = Object.create(null);
+  var realFetch = window.fetch;
+
+  window.fetch = function (input, init) {
+    try {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      var path = String(url).split('?')[0];
+      var shared = method === 'GET' && SHARED.some(function (p) {
+        return path === p || path.slice(-p.length) === p;
+      });
+      if (!shared) return realFetch.apply(this, arguments);
+
+      if (!inFlight[url]) {
+        var pending = realFetch.call(this, input, init);
+        inFlight[url] = pending;
+        // Release as soon as it settles: the next call is a fresh request.
+        var release = function () { if (inFlight[url] === pending) delete inFlight[url]; };
+        pending.then(release, release);
+      }
+      // Each caller needs its own body to read.
+      return inFlight[url].then(function (r) { return r.clone(); });
+    } catch (e) {
+      return realFetch.apply(this, arguments);   // never break fetch
+    }
+  };
+})();
+/**
  * gd-actions — event delegation so no page needs an inline handler.
  *
  * Why this exists: an inline `onclick="…"` only runs because the site's CSP

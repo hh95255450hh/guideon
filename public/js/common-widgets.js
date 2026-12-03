@@ -1,28 +1,7 @@
-/* Shared /api/auth/me request — see comment inside. Must run before any page script asks. */
-(function () {
-  // The navbar, the widgets, the PWA layer and the page itself each asked
-  // /api/auth/me on load — 3-4 identical requests per page view. They now share
-  // one in-flight request (each caller gets its own clone of the response).
-  if (!window.__gdMeShared && window.fetch) {
-    window.__gdMeShared = true;
-    var realFetch = window.fetch;
-    let me = null;
-    window.fetch = function (input, init) {
-      var url = typeof input === 'string' ? input : (input && input.url) || '';
-      var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-      if (method === 'GET' && /\/api\/auth\/me(\?|$)/.test(url)) {
-        if (!me) {
-          me = realFetch.call(this, input, init);
-          me.catch(() => {}).finally(() => setTimeout(() => { me = null; }, 3000));
-        }
-        return me.then(r => r.clone());
-      }
-      return realFetch.apply(this, arguments);
-    };
-  }
-
-})();
-
+/* The /api/auth/me request coalescer that used to live here moved to
+   gd-actions.js. It patched window.fetch, but this file loads near the end of
+   the page while the page's own script asks near the start — the duplicates
+   were already sent. gd-actions.js is the first script in <head> everywhere. */
 /**
  * Site-wide widgets: WhatsApp floating button + Cookie consent banner.
  * Auto-injects into every page that includes this script.

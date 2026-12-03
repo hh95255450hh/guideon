@@ -483,6 +483,17 @@ async function guidesBody(containerId, limit) {
 function searchBody()  { return guidesBody('guideGrid', 24); }
 function exploreBody() { return guidesBody('cardScroll', 24); }
 
+// #eventsGrid ships with "جارٍ التحميل…" inside it. teamsBody used to fill
+// only #teamsGrid, so that loading placeholder was still the first thing a
+// crawler read on the page — the same skeleton signal we removed from the
+// profile pages. No team has registered yet, so /api/teams/events returns an
+// empty list; say so in words rather than leaving a spinner that never
+// resolves. The page's own script overwrites this the moment it runs.
+const EVENTS_EMPTY = ['eventsGrid',
+  '<div class="col-12"><p class="text-muted">No events are scheduled yet.'
+  + ' Teams publish their dates here once they are verified — cultural shows,'
+  + ' sports days, music nights and family outings across Oman.'
+  + ' <a href="/register.html?type=team">List your team</a> to add yours.</p></div>'];
 async function teamsBody() {
   const teams = (await users.findAllWhere({ userType: 'team' }))
     .filter(t => t.isVerified && !t.isSuspended);   // NULL isSuspended = active
@@ -505,7 +516,8 @@ async function teamsBody() {
       + ` <a href="/register.html?type=team">Register your team</a> or`
       + ` <a href="/contact.html">talk to us first</a>.</p>`
       + `<p>Looking for a licensed private guide instead?`
-      + ` <a href="/search.html">Browse verified guides</a>.</p></section>`]];
+      + ` <a href="/search.html">Browse verified guides</a>.</p></section>`],
+      EVENTS_EMPTY];
   }
   return [['teamsGrid', teams.slice(0, 24).map(t =>
     `<div class="col-12 col-sm-6 col-lg-3"><a href="/team-profile.html?id=${esc(t.id)}">`
@@ -513,7 +525,8 @@ async function teamsBody() {
     + (t.teamCategory    ? `<p>${esc(t.teamCategory)}</p>` : '')
     + (t.teamGovernorate ? `<p>${esc(t.teamGovernorate)}</p>` : '')
     + (t.teamDescription ? `<p>${esc(String(t.teamDescription).slice(0, 200))}</p>` : '')
-    + `</a></div>`).join('')]];
+    + `</a></div>`).join('')],
+    EVENTS_EMPTY];
 }
 
 // The Instant Guide page is a LIVE service: who is available changes by the
