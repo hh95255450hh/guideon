@@ -78,6 +78,25 @@
         'aria-label="' + esc(isAr ? 'إغلاق' : 'Dismiss') + '">&times;</button>';
 
     document.body.appendChild(bar);
+
+    // The site already keeps a "Plan My Trip" bar pinned to the bottom on
+    // phones. Sitting at bottom:12px puts this one exactly behind it — the
+    // position is right and the banner is simply invisible. Stack above it
+    // instead, measured rather than hard-coded, since that bar's height
+    // depends on the page and the language.
+    // That bar is injected by gd-navbar, which may load after this script, so
+    // one measurement at this instant can legitimately find nothing. Re-check
+    // a few times and stop as soon as it is found.
+    function clearOfBottomBar(attemptsLeft) {
+      var other = document.querySelector('.gd-nav-bottom-cta');
+      var h = other ? other.getBoundingClientRect().height : 0;
+      if (h > 0) {
+        bar.style.bottom = Math.round(h + 20) + 'px';
+        return;
+      }
+      if (attemptsLeft > 0) setTimeout(function () { clearOfBottomBar(attemptsLeft - 1); }, 600);
+    }
+    clearOfBottomBar(4);
     // Force a layout, then flip the class. The transition needs the element to
     // have been laid out in its start position first, but requestAnimationFrame
     // is the wrong way to get that: it does not run in a background tab, so a

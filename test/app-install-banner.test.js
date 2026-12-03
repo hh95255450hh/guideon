@@ -75,7 +75,7 @@ test('install banner: every page loads it, and the cache version was bumped', ()
   }
   assert.strictEqual(versions.size, 1,
     `pages disagree on the common-widgets version (${[...versions].join(', ')}) — they would cache two copies`);
-  assert.ok(Number([...versions][0]) >= 37, 'bump ?v= after changing common-widgets.js');
+  assert.ok(Number([...versions][0]) >= 38, 'bump ?v= after changing common-widgets.js');
 });
 
 test('install banner: the app sets the flag it relies on', () => {
@@ -102,4 +102,13 @@ test("install banner: waits for the cookie notice to be answered", () => {
   // looking at the rendered page, not by reading the code.
   assert.match(SRC, /guideon-cookie-consent-v1/,
     "must not stack on top of the cookie bar");
+});
+
+test("install banner: clears the sites own bottom bar", () => {
+  // The site pins a Plan My Trip bar to the bottom on phones. At bottom:12px
+  // this banner landed exactly behind it: correctly positioned and entirely
+  // invisible. Measured, not hard-coded, and retried because that bar is
+  // injected by another script that may load later.
+  assert.match(SRC, /gd-nav-bottom-cta/);
+  assert.match(SRC, /clearOfBottomBar/);
 });
