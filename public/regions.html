@@ -79,7 +79,7 @@
   .gov-pin:hover .dot{transform:translateY(-2px);border-color:var(--teal)}
 </style>
 <script src="/js/image-compress.js?v=3"></script>
-<script src="/js/gd-map.js?v=6" defer></script>
+<script src="/js/gd-map.js?v=7" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200&display=swap">
 <link rel="stylesheet" href="/css/gd-cine.css?v=4">
 <script src="/js/gd-cine.js?v=4" defer></script>
@@ -145,16 +145,16 @@
 
   // ── What each governorate offers, derived from its own landmarks ────
   const TASTE = {
-    fort:      { ar:'قلاع وحصون', en:'Forts',     glyph:'🏰' },
-    nature:    { ar:'طبيعة',       en:'Nature',    glyph:'🌿' },
-    beach:     { ar:'شواطئ',       en:'Beaches',   glyph:'🏖️' },
-    mountain:  { ar:'جبال',        en:'Mountains', glyph:'⛰️' },
-    desert:    { ar:'صحراء',       en:'Desert',    glyph:'🏜️' },
-    heritage:  { ar:'تراث',        en:'Heritage',  glyph:'🗿' },
-    museum:    { ar:'متاحف',       en:'Museums',   glyph:'🏛️' },
-    religious: { ar:'مساجد',       en:'Religious', glyph:'🕌' },
-    culture:   { ar:'ثقافة',       en:'Culture',   glyph:'🎭' },
-    city:      { ar:'مدن',         en:'Cities',    glyph:'🏙️' },
+    fort:      { ar:'قلاع وحصون', en:'Forts',     glyph:'<i class="bi bi-shield-shaded" aria-hidden="true"></i>' },
+    nature:    { ar:'طبيعة',       en:'Nature',    glyph:'<i class="bi bi-tree-fill" aria-hidden="true"></i>' },
+    beach:     { ar:'شواطئ',       en:'Beaches',   glyph:'<i class="bi bi-umbrella-fill" aria-hidden="true"></i>' },
+    mountain:  { ar:'جبال',        en:'Mountains', glyph:'<i class="bi bi-triangle-fill" aria-hidden="true"></i>' },
+    desert:    { ar:'صحراء',       en:'Desert',    glyph:'<i class="bi bi-sun-fill" aria-hidden="true"></i>' },
+    heritage:  { ar:'تراث',        en:'Heritage',  glyph:'<i class="bi bi-bank2" aria-hidden="true"></i>' },
+    museum:    { ar:'متاحف',       en:'Museums',   glyph:'<i class="bi bi-bank" aria-hidden="true"></i>' },
+    religious: { ar:'مساجد',       en:'Religious', glyph:'<i class="bi bi-moon-stars-fill" aria-hidden="true"></i>' },
+    culture:   { ar:'ثقافة',       en:'Culture',   glyph:'<i class="bi bi-mask" aria-hidden="true"></i>' },
+    city:      { ar:'مدن',         en:'Cities',    glyph:'<i class="bi bi-buildings-fill" aria-hidden="true"></i>' },
   };
 
   // "October to April", "Khareef season: late June – early September"…

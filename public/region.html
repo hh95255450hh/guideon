@@ -96,7 +96,7 @@
   .r-cta .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
 </style>
 <script src="/js/image-compress.js?v=3"></script>
-<script src="/js/gd-map.js?v=6" defer></script>
+<script src="/js/gd-map.js?v=7" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200&display=swap">
 <link rel="stylesheet" href="/css/gd-cine.css?v=4">
 <script src="/js/gd-cine.js?v=4" defer></script>
@@ -160,7 +160,7 @@
 </main>
 
 <div class="lb" id="lightbox" role="dialog" aria-modal="true">
-  <button class="x" id="lbClose" aria-label="Close">✕</button>
+  <button class="x" id="lbClose" aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
   <button class="nav prev" id="lbPrev" aria-label="Previous">‹</button>
   <img id="lbImg" alt="">
   <button class="nav next" id="lbNext" aria-label="Next">›</button>
@@ -194,18 +194,18 @@
   if ((!r.landmarks || !r.landmarks.length) && stcById[r.id]?.landmarks) r.landmarks = stcById[r.id].landmarks;
 
   const TYPE = {
-    fort:      { ar:'قلاع وحصون', en:'Forts',     one:{ar:'قلعة',en:'Fort'},     glyph:'🏰', c1:'#7c4a1e', c2:'#b4793a' },
-    heritage:  { ar:'تراث',       en:'Heritage',  one:{ar:'تراث',en:'Heritage'}, glyph:'🗿', c1:'#6b4f2a', c2:'#9b7b4a' },
-    culture:   { ar:'ثقافة',      en:'Culture',   one:{ar:'ثقافي',en:'Culture'}, glyph:'🎭', c1:'#5b3a63', c2:'#8a5f93' },
-    museum:    { ar:'متاحف',      en:'Museums',   one:{ar:'متحف',en:'Museum'},   glyph:'🏛️', c1:'#2f4858', c2:'#4e7183' },
-    religious: { ar:'مساجد',      en:'Religious', one:{ar:'ديني',en:'Religious'},glyph:'🕌', c1:'#1f5f55', c2:'#36897a' },
-    nature:    { ar:'طبيعة',      en:'Nature',    one:{ar:'طبيعة',en:'Nature'},  glyph:'🌿', c1:'#1d5e3a', c2:'#2f8c57' },
-    mountain:  { ar:'جبال',       en:'Mountains', one:{ar:'جبل',en:'Mountain'},  glyph:'⛰️', c1:'#4a4a52', c2:'#73737f' },
-    beach:     { ar:'شواطئ',      en:'Beaches',   one:{ar:'شاطئ',en:'Beach'},    glyph:'🏖️', c1:'#16607a', c2:'#2a93b0' },
-    desert:    { ar:'صحراء',      en:'Desert',    one:{ar:'صحراء',en:'Desert'},  glyph:'🏜️', c1:'#8a5a1c', c2:'#c08b3e' },
-    city:      { ar:'مدن',        en:'Cities',    one:{ar:'مدينة',en:'City'},    glyph:'🏙️', c1:'#27405e', c2:'#456288' },
+    fort:      { ar:'قلاع وحصون', en:'Forts',     one:{ar:'قلعة',en:'Fort'},     glyph:'<i class="bi bi-shield-shaded" aria-hidden="true"></i>', c1:'#7c4a1e', c2:'#b4793a' },
+    heritage:  { ar:'تراث',       en:'Heritage',  one:{ar:'تراث',en:'Heritage'}, glyph:'<i class="bi bi-bank2" aria-hidden="true"></i>', c1:'#6b4f2a', c2:'#9b7b4a' },
+    culture:   { ar:'ثقافة',      en:'Culture',   one:{ar:'ثقافي',en:'Culture'}, glyph:'<i class="bi bi-mask" aria-hidden="true"></i>', c1:'#5b3a63', c2:'#8a5f93' },
+    museum:    { ar:'متاحف',      en:'Museums',   one:{ar:'متحف',en:'Museum'},   glyph:'<i class="bi bi-bank" aria-hidden="true"></i>', c1:'#2f4858', c2:'#4e7183' },
+    religious: { ar:'مساجد',      en:'Religious', one:{ar:'ديني',en:'Religious'},glyph:'<i class="bi bi-moon-stars-fill" aria-hidden="true"></i>', c1:'#1f5f55', c2:'#36897a' },
+    nature:    { ar:'طبيعة',      en:'Nature',    one:{ar:'طبيعة',en:'Nature'},  glyph:'<i class="bi bi-tree-fill" aria-hidden="true"></i>', c1:'#1d5e3a', c2:'#2f8c57' },
+    mountain:  { ar:'جبال',       en:'Mountains', one:{ar:'جبل',en:'Mountain'},  glyph:'<i class="bi bi-triangle-fill" aria-hidden="true"></i>', c1:'#4a4a52', c2:'#73737f' },
+    beach:     { ar:'شواطئ',      en:'Beaches',   one:{ar:'شاطئ',en:'Beach'},    glyph:'<i class="bi bi-umbrella-fill" aria-hidden="true"></i>', c1:'#16607a', c2:'#2a93b0' },
+    desert:    { ar:'صحراء',      en:'Desert',    one:{ar:'صحراء',en:'Desert'},  glyph:'<i class="bi bi-sun-fill" aria-hidden="true"></i>', c1:'#8a5a1c', c2:'#c08b3e' },
+    city:      { ar:'مدن',        en:'Cities',    one:{ar:'مدينة',en:'City'},    glyph:'<i class="bi bi-buildings-fill" aria-hidden="true"></i>', c1:'#27405e', c2:'#456288' },
   };
-  const meta = t => TYPE[t] || { ar:'مواقع', en:'Places', one:{ar:'موقع',en:'Place'}, glyph:'📍', c1:'#0f1c3e', c2:'#2a3f6b' };
+  const meta = t => TYPE[t] || { ar:'مواقع', en:'Places', one:{ar:'موقع',en:'Place'}, glyph:'<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>', c1:'#0f1c3e', c2:'#2a3f6b' };
 
   document.title = (isAr?r.name_ar:r.name_en) + ' — Guideon';
 
@@ -216,7 +216,7 @@
     if (r.hero_credit) {
       const c = document.createElement('span');
       c.className = 'hero-credit';
-      c.textContent = '📷 ' + r.hero_credit;
+      c.innerHTML = '<i class="bi bi-camera-fill" aria-hidden="true"></i> ' + r.hero_credit;
       heroEl.appendChild(c);
     }
   }
@@ -245,7 +245,7 @@
     at = (i + album.length) % album.length;
     const item = album[at];
     lbImg.src = item.image; lbImg.alt = item.name;
-    lbCap.innerHTML = `<b>${gdEsc(item.name)}</b>${item.credit ? `<small>📷 ${gdEsc(item.credit)}${item.licence ? ' · ' + gdEsc(item.licence) : ''}</small>` : ''}`;
+    lbCap.innerHTML = `<b>${gdEsc(item.name)}</b>${item.credit ? `<small><i class="bi bi-camera-fill" aria-hidden="true"></i> ${gdEsc(item.credit)}${item.licence ? ' · ' + gdEsc(item.licence) : ''}</small>` : ''}`;
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';   // the page must not scroll behind the photo
   };

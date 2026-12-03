@@ -51,7 +51,7 @@
 .btn-teal:hover { background:#0c6457; color:#fff; }
 </style>
 <script src="/js/image-compress.js?v=3"></script>
-<script src="/js/gd-map.js?v=6" defer></script>
+<script src="/js/gd-map.js?v=7" defer></script>
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1">
 </head>
 <body>
@@ -1327,8 +1327,8 @@ async function coRequestPayout(bookingId, btn){
     });
     const d = await r.json();
     if (d.success){ alert(d.message || 'تمّ إرسال طلب الدفع.'); coLoadEarnings(); }
-    else { alert(d.message || 'تعذّر إرسال الطلب.'); if(btn){ btn.disabled=false; btn.textContent='<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; } }
-  } catch(e){ alert('تعذّر الاتصال بالخادم.'); if(btn){ btn.disabled=false; btn.textContent='<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; } }
+    else { alert(d.message || 'تعذّر إرسال الطلب.'); if(btn){ btn.disabled=false; btn.innerHTML='<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; } }
+  } catch(e){ alert('تعذّر الاتصال بالخادم.'); if(btn){ btn.disabled=false; btn.innerHTML='<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; } }
 }
 
 async function coLoadBookings(){
@@ -1495,7 +1495,7 @@ async function aiImproveDesc(){
   const txt = document.getElementById('eDescription').value.trim();
   if(txt.length < 10){ alert('اكتب وصفاً مبدئيّاً أوّلاً (بضع كلمات على الأقل).'); return; }
   const btn = document.getElementById('aiImproveBtn');
-  btn.disabled = true; btn.textContent = '<i class="bi bi-stars" aria-hidden="true"></i> جارٍ التحسين…';
+  btn.disabled = true; btn.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i> جارٍ التحسين…';
   try{
     const r = await fetch('/api/ai/improve',{method:'POST',credentials:'include',
       headers:{'Content-Type':'application/json'},
@@ -1505,7 +1505,7 @@ async function aiImproveDesc(){
     document.getElementById('aiImproveAr').textContent = d.ar || '';
     document.getElementById('aiImproveBox').style.display = 'block';
   }catch(e){ alert(e.message || 'تعذّر التحسين حالياً'); }
-  finally{ btn.disabled=false; btn.textContent='<i class="bi bi-stars" aria-hidden="true"></i> حسّن وصفي بالذكاء الاصطناعي'; }
+  finally{ btn.disabled=false; btn.innerHTML='<i class="bi bi-stars" aria-hidden="true"></i> حسّن وصفي بالذكاء الاصطناعي'; }
 }
 function aiApplyDesc(){
   const ar = document.getElementById('aiImproveAr').textContent;
@@ -1518,7 +1518,7 @@ async function aiImprovePkg(){
   const txt = document.getElementById('pkgDescription').value.trim();
   if(txt.length < 10){ alert('اكتب وصفاً مبدئيّاً للرحلة أوّلاً (بضع كلمات على الأقل).'); return; }
   const btn = document.getElementById('aiPkgBtn');
-  btn.disabled = true; btn.textContent = '<i class="bi bi-stars" aria-hidden="true"></i> جارٍ التحسين…';
+  btn.disabled = true; btn.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i> جارٍ التحسين…';
   try{
     const r = await fetch('/api/ai/improve',{method:'POST',credentials:'include',
       headers:{'Content-Type':'application/json'},
@@ -1528,7 +1528,7 @@ async function aiImprovePkg(){
     document.getElementById('aiPkgAr').textContent = d.ar || '';
     document.getElementById('aiPkgBox').style.display = 'block';
   }catch(e){ alert(e.message || 'تعذّر التحسين حالياً'); }
-  finally{ btn.disabled=false; btn.textContent='<i class="bi bi-stars" aria-hidden="true"></i> حسّن وصف الرحلة بالذكاء'; }
+  finally{ btn.disabled=false; btn.innerHTML='<i class="bi bi-stars" aria-hidden="true"></i> حسّن وصف الرحلة بالذكاء'; }
 }
 function aiApplyPkg(){
   const ar = document.getElementById('aiPkgAr').textContent;

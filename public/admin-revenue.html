@@ -488,7 +488,7 @@ function render() {
 
       <!-- Full-width expenses table — the focus of this panel -->
       <div class="filters no-print" style="margin-bottom:12px">
-        <input id="expSearch" placeholder="<i class="bi bi-search" aria-hidden="true"></i> بحث في المصروفات" data-act-input="renderExpenses" style="flex:1; min-width:220px">
+        <input id="expSearch" placeholder="بحث في المصروفات" data-act-input="renderExpenses" style="flex:1; min-width:220px">
         <select id="expFilterCat" data-act-change="renderExpenses">
           <option value="">كل التصنيفات</option>
           <option value="salary">راتب</option><option value="discount">خصم</option>
@@ -574,7 +574,7 @@ function render() {
         <div><h3><i class="bi bi-receipt" aria-hidden="true"></i> سجلّ العمليّات المالية</h3><div class="sub">آخر العمليّات المدفوعة والمعلّقة</div></div>
       </div>
       <div class="filters no-print">
-        <input id="fSearch" placeholder="<i class="bi bi-search" aria-hidden="true"></i> بحث (سائح، مزوّد، وجهة، مرجع)" data-act-input="renderTxns" style="min-width:240px">
+        <input id="fSearch" placeholder="بحث (سائح، مزوّد، وجهة، مرجع)" data-act-input="renderTxns" style="min-width:240px">
         <select id="fStatus" data-act-change="renderTxns">
           <option value="">كل الحالات</option>
           <option value="paid">ناجحة</option>
@@ -787,9 +787,9 @@ async function saveTrz() {
   const description = document.getElementById('trzDesc').value.trim();
   const payeeId = type === 'send' ? document.getElementById('trzPayee').value : null;
   const msg = document.getElementById('trzMsg');
-  if (!(amount > 0)) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل مبلغاً صحيحاً'; return; }
-  if (type === 'send' && !payeeId) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> اختر المستفيد'; return; }
-  const btn = document.getElementById('trzSaveBtn'); btn.disabled = true; btn.textContent = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
+  if (!(amount > 0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل مبلغاً صحيحاً'; return; }
+  if (type === 'send' && !payeeId) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> اختر المستفيد'; return; }
+  const btn = document.getElementById('trzSaveBtn'); btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
   try {
     const r = await fetch('/api/admin/treasury', {
       method: 'POST', credentials: 'include',
@@ -805,8 +805,8 @@ async function saveTrz() {
     document.getElementById('trzForm').style.display = 'none';
     ['trzAmount', 'trzDesc'].forEach(id => document.getElementById(id).value = '');
     await loadTreasury();
-  } catch (e) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; }
-  finally { btn.disabled = false; btn.textContent = '<i class="bi bi-floppy" aria-hidden="true"></i> تنفيذ'; }
+  } catch (e) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-floppy" aria-hidden="true"></i> تنفيذ'; }
 }
 async function delTrz(id) {
   if (!confirm('حذف هذه الحركة؟')) return;
@@ -860,9 +860,9 @@ async function genInvoice() {
     amount: parseFloat(r.querySelector('.inv-amt').value) || 0,
   })).filter(it => it.amount > 0);
   const msg = document.getElementById('invMsg');
-  if (!recipientId) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> اختر المستفيد'; return; }
-  if (!items.length) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أضف بنداً واحداً بمبلغ صحيح'; return; }
-  const btn = document.getElementById('invBtn'); btn.disabled = true; btn.textContent = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
+  if (!recipientId) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> اختر المستفيد'; return; }
+  if (!items.length) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أضف بنداً واحداً بمبلغ صحيح'; return; }
+  const btn = document.getElementById('invBtn'); btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
   try {
     const r = await fetch('/api/admin/invoices', {
       method: 'POST', credentials: 'include',
@@ -874,10 +874,10 @@ async function genInvoice() {
     window.open('/api/admin/invoices/' + d.invoice.id + '/pdf', '_blank');
     document.getElementById('invItems').innerHTML = ''; addInvItem();
     recalcInv();
-    msg.textContent = '<i class="bi bi-check-circle-fill" aria-hidden="true"></i> صدرت الفاتورة';
+    msg.innerHTML = '<i class="bi bi-check-circle-fill" aria-hidden="true"></i> صدرت الفاتورة';
     loadInvoices();
-  } catch (e) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; }
-  finally { btn.disabled = false; btn.textContent = '<i class="bi bi-receipt" aria-hidden="true"></i> إصدار الفاتورة (PDF)'; }
+  } catch (e) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-receipt" aria-hidden="true"></i> إصدار الفاتورة (PDF)'; }
 }
 async function loadInvoices() {
   try {
@@ -1162,7 +1162,7 @@ function toggleExpForm() {
     document.getElementById('expNote').value = '';
     document.getElementById('expRecurring').checked = false;
     document.getElementById('expDate').value = new Date().toISOString().slice(0, 10);
-    document.getElementById('expSaveBtn').textContent = '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ';
+    document.getElementById('expSaveBtn').innerHTML = '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ';
     document.getElementById('expFormMsg').textContent = '';
   }
 }
@@ -1180,7 +1180,7 @@ function editExpense(id) {
   document.getElementById('expPayee').value = e.payee || '';
   document.getElementById('expNote').value = e.note || '';
   document.getElementById('expRecurring').checked = !!e.recurring;
-  document.getElementById('expSaveBtn').textContent = '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث';
+  document.getElementById('expSaveBtn').innerHTML = '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث';
   document.getElementById('expForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
@@ -1196,11 +1196,11 @@ async function saveExpense() {
     note:      document.getElementById('expNote').value.trim(),
     recurring: document.getElementById('expRecurring').checked,
   };
-  if (!payload.title) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> العنوان مطلوب'; msg.style.color = 'var(--red)'; return; }
-  if (!(payload.amount > 0)) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> المبلغ غير صالح'; msg.style.color = 'var(--red)'; return; }
+  if (!payload.title) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> العنوان مطلوب'; msg.style.color = 'var(--red)'; return; }
+  if (!(payload.amount > 0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> المبلغ غير صالح'; msg.style.color = 'var(--red)'; return; }
 
   const btn = document.getElementById('expSaveBtn');
-  btn.disabled = true; btn.textContent = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
+  btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
   try {
     const url = id ? `/api/admin/expenses/${id}` : '/api/admin/expenses';
     const method = id ? 'PATCH' : 'POST';
@@ -1214,7 +1214,7 @@ async function saveExpense() {
     cancelExpForm();
     await loadAll(true);  // reload everything → net profit recomputed
   } catch (e) {
-    msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; msg.style.color = 'var(--red)';
+    msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; msg.style.color = 'var(--red)';
   } finally {
     btn.disabled = false; btn.textContent = id ? '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث' : '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ';
   }
@@ -1294,9 +1294,9 @@ async function saveRates() {
   const team = parseFloat(document.getElementById('rateTeam').value);
   const vat = parseFloat(document.getElementById('rateVat').value) || 0;
   const vatNumber = document.getElementById('rateVatNum').value.trim();
-  if (!(guide >= 0) || !(company >= 0) || !(team >= 0)) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> قيم غير صالحة'; msg.style.color = 'var(--red)'; return; }
-  if (vat > 0 && !vatNumber) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل الرقم الضريبي لتفعيل الضريبة'; msg.style.color = 'var(--red)'; return; }
-  const btn = document.getElementById('rateSaveBtn'); btn.disabled = true; btn.textContent = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
+  if (!(guide >= 0) || !(company >= 0) || !(team >= 0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> قيم غير صالحة'; msg.style.color = 'var(--red)'; return; }
+  if (vat > 0 && !vatNumber) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل الرقم الضريبي لتفعيل الضريبة'; msg.style.color = 'var(--red)'; return; }
+  const btn = document.getElementById('rateSaveBtn'); btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
   try {
     const r = await fetch('/api/site-settings/commission', {
       method: 'PUT', credentials: 'include',
@@ -1307,8 +1307,8 @@ async function saveRates() {
     if (!r.ok || !d.success) throw new Error(d.message || 'فشل الحفظ');
     msg.textContent = '✓ حُفظت'; msg.style.color = 'var(--green)';
     loadAll(true); // recompute revenue with new rates
-  } catch (e) { msg.textContent = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; msg.style.color = 'var(--red)'; }
-  finally { btn.disabled = false; btn.textContent = '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ النسب'; }
+  } catch (e) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; msg.style.color = 'var(--red)'; }
+  finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ النسب'; }
 }
 
 /* ════════════════════════ Provider payouts ════════════════════════ */

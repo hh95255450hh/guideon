@@ -406,7 +406,7 @@ function render(packages) {
           </div>
         </div>`;
     } catch (e) {
-      btn.disabled = false; btn.textContent = 'إرسال <i class="bi bi-upload" aria-hidden="true"></i>';
+      btn.disabled = false; btn.innerHTML = 'إرسال <i class="bi bi-upload" aria-hidden="true"></i>';
       err.textContent = e.message || 'فشل الإرسال — حاول مرّة أخرى.';
       err.style.display = '';
     }

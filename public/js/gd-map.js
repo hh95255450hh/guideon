@@ -13,7 +13,7 @@
  *      }
  *
  *  EDITOR controls:
- *    • Tab "📍 نقطة اللقاء" → next click places / moves the meeting pin.
+ *    • Tab "<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> نقطة اللقاء" → next click places / moves the meeting pin.
  *    • Tab "🛣️ المسار"     → next clicks add ordered waypoints (drawn as
  *                            a polyline). Click an existing waypoint to
  *                            remove it.
@@ -75,7 +75,7 @@
       </div>`;
     return L.divIcon({ html, className: '', iconSize: [34, 44], iconAnchor: [17, 44], popupAnchor: [0, -38] });
   }
-  function meetIcon(L)    { return makeIcon(L, '#0f7b6c', '📍'); }
+  function meetIcon(L)    { return makeIcon(L, '#0f7b6c', '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>'); }
   function waypointIcon(L){ return makeIcon(L, '#1a2c5b', ''); }
 
   function fitToContent(L, map, layers) {
@@ -135,7 +135,7 @@
         أو <strong>انقر على الخريطة</strong> مباشرة. أوّل نقرة = موقع اللقاء <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>، النقرات التالية = نقاط المسار 🛣️.
       </div>
       <div class="gd-map-search" style="position:relative;margin-bottom:8px">
-        <input type="text" class="form-control" placeholder="<i class="bi bi-search" aria-hidden="true"></i> ابحث عن مكان… (قلعة نزوى، وادي شاب، جبل شمس...)" autocomplete="off">
+        <input type="text" class="form-control" placeholder="ابحث عن مكان… (قلعة نزوى، وادي شاب، جبل شمس...)" autocomplete="off">
         <div class="gd-map-results" style="position:absolute;top:100%;inset-inline:0;background:#fff;border:1px solid #dee2e6;border-top:0;border-radius:0 0 10px 10px;box-shadow:0 8px 20px rgba(0,0,0,.08);max-height:240px;overflow-y:auto;z-index:1000;display:none"></div>
       </div>
       <div class="gd-map-toolbar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
@@ -182,7 +182,7 @@
         b.classList.toggle('btn-outline-primary', b.dataset.tool === 'route' && !isMe);
       });
       host.querySelector('.gd-map-hint').textContent = state.tool === 'meet'
-        ? '📍 الوضع الحالي: نقطة اللقاء — أوّل نقرة على الخريطة ستحدّد نقطة اللقاء. بعد ذلك التبديل تلقائي لـ"نقاط المسار".'
+        ? '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> الوضع الحالي: نقطة اللقاء — أوّل نقرة على الخريطة ستحدّد نقطة اللقاء. بعد ذلك التبديل تلقائي لـ"نقاط المسار".'
         : '🛣️ الوضع الحالي: نقاط المسار — كل نقرة تُضيف نقطة جديدة بالترتيب. انقر على رقم لحذفها.';
     }
     function refreshStats() {
@@ -199,7 +199,7 @@
       if (state.meet) {
         meetMarker = L.marker([state.meet.lat, state.meet.lng], { icon: meetIcon(L), draggable: true })
           .addTo(map)
-          .bindPopup('📍 نقطة اللقاء<br><small>اسحبني لتعديل الموقع</small>');
+          .bindPopup('<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> نقطة اللقاء<br><small>اسحبني لتعديل الموقع</small>');
         meetMarker.on('dragend', e => {
           snapshot();
           const ll = e.target.getLatLng();
@@ -356,7 +356,7 @@
     if (data && data.meetingPoint && Number.isFinite(data.meetingPoint.lat)) {
       meetMarker = L.marker([data.meetingPoint.lat, data.meetingPoint.lng], { icon: meetIcon(L) })
         .addTo(map)
-        .bindPopup('📍 نقطة اللقاء')
+        .bindPopup('<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> نقطة اللقاء')
         .openPopup();
     }
     if (data && Array.isArray(data.route) && data.route.length) {
@@ -390,9 +390,9 @@
     heritage:'#a16207', city:'#1f2937', default:'#0f7b6c',
   };
   const TYPE_GLYPH = {
-    religious:'🕌', culture:'🎭', fort:'🏰', museum:'🏛️',
-    nature:'🌿',    beach:'🏖️',   mountain:'⛰️', desert:'🏜️',
-    heritage:'🗿', city:'🏙️', default:'📍',
+    religious:'<i class="bi bi-moon-stars-fill" aria-hidden="true"></i>', culture:'<i class="bi bi-mask" aria-hidden="true"></i>', fort:'<i class="bi bi-shield-shaded" aria-hidden="true"></i>', museum:'<i class="bi bi-bank" aria-hidden="true"></i>',
+    nature:'<i class="bi bi-tree-fill" aria-hidden="true"></i>',    beach:'<i class="bi bi-umbrella-fill" aria-hidden="true"></i>',   mountain:'<i class="bi bi-triangle-fill" aria-hidden="true"></i>', desert:'<i class="bi bi-sun-fill" aria-hidden="true"></i>',
+    heritage:'<i class="bi bi-bank2" aria-hidden="true"></i>', city:'<i class="bi bi-buildings-fill" aria-hidden="true"></i>', default:'<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>',
   };
 
   async function landmarks(elOrId, items, opts) {

@@ -33,7 +33,7 @@
 </script>
 <link rel="stylesheet" href="/css/style.css?v=42">
 <script src="/js/image-compress.js?v=3"></script>
-<script src="/js/gd-map.js?v=6" defer></script>
+<script src="/js/gd-map.js?v=7" defer></script>
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1">
 </head>
 <body>
@@ -1007,7 +1007,7 @@ function openTourModal(tour) {
   document.getElementById('tourCoverUrl').value = cover;
   const prev = document.getElementById('tourImgPreview');
   if (cover) { prev.style.backgroundImage = `url('${cover}')`; prev.textContent = ''; }
-  else { prev.style.backgroundImage = ''; prev.textContent = '<i class="bi bi-map" aria-hidden="true"></i>'; }
+  else { prev.style.backgroundImage = ''; prev.innerHTML = '<i class="bi bi-map" aria-hidden="true"></i>'; }
   const f = document.getElementById('tourImgFile'); if (f) f.value = '';
   // Gallery: load existing images (excluding the cover), reset pending uploads.
   const allImgs = Array.isArray(tour?.images) ? tour.images : [];
@@ -1474,11 +1474,11 @@ async function requestPayout(bookingId, btn) {
       loadEarnings();
     } else {
       alert(d.message || 'تعذّر إرسال الطلب.');
-      if (btn) { btn.disabled = false; btn.textContent = '<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; }
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; }
     }
   } catch (e) {
     alert('تعذّر الاتصال بالخادم. حاول مجدّداً.');
-    if (btn) { btn.disabled = false; btn.textContent = '<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-cash-stack" aria-hidden="true"></i> طلب الدفع'; }
   }
 }
 // ── AI: improve a tour-package description (guide) ──
@@ -1488,7 +1488,7 @@ async function aiImprovePkg() {
   if (txt.length < 10) { alert('اكتب وصفاً مبدئيّاً للرحلة أوّلاً (بضع كلمات على الأقل).'); return; }
   const btn = document.getElementById('aiPkgBtn');
   const orig = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = '<i class="bi bi-stars" aria-hidden="true"></i> جارٍ التحسين…'; }
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i> جارٍ التحسين…'; }
   try {
     const r = await fetch('/api/ai/improve', {
       method: 'POST', credentials: 'include',
@@ -1980,7 +1980,7 @@ function editAsset(id) {
   });
 
   const submitBtn = document.getElementById('assetSubmitBtn');
-  submitBtn.textContent = '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث';
+  submitBtn.innerHTML = '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث';
   submitBtn.onclick = updateAsset;
   document.getElementById('assetCancelBtn').classList.remove('d-none');
 
