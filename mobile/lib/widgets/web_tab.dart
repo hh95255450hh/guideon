@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -46,6 +47,7 @@ class _WebTabState extends State<WebTab> with AutomaticKeepAliveClientMixin {
       ..setBackgroundColor(Colors.white) // no black flash before first paint
       ..enableZoom(false) // app-like: no pinch-zoom on the page
       ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: _routeNavigation,
         onProgress: (p) => setState(() => _progress = p / 100),
         onPageStarted: (_) => setState(() {
           _loading = true;
@@ -134,6 +136,38 @@ class _WebTabState extends State<WebTab> with AutomaticKeepAliveClientMixin {
         ),
       ],
     );
+  }
+
+  /// Decides whether a tap stays in the WebView or leaves for another app.
+  ///
+  /// Android WebView can only load http/https. Every other scheme — tel:,
+  /// mailto:, whatsapp:, sms:, geo:, intent: — ends at a raw
+  /// ERR_UNKNOWN_URL_SCHEME page. The site's footer carries a phone, an email
+  /// and a WhatsApp link on *every* page (they come from common-widgets.js),
+  /// so without this every contact button in the whole app was a dead end.
+  ///
+  /// https stays inside deliberately: the Paymob checkout redirects on to the
+  /// bank's 3-D Secure page, whose host cannot be known in advance, and handing
+  /// that to an external browser would drop the session mid-payment. The one
+  /// exception is WhatsApp's own https links, which belong in the app the user
+  /// already has installed rather than in its web client.
+  Future<NavigationDecision> _routeNavigation(NavigationRequest req) async {
+    final uri = Uri.tryParse(req.url);
+    if (uri == null) return NavigationDecision.navigate;
+
+    final isWeb = uri.scheme == 'http' || uri.scheme == 'https';
+    final isWhatsAppWeb =
+        isWeb && (uri.host == 'wa.me' || uri.host.endsWith('whatsapp.com'));
+
+    if (isWeb && !isWhatsAppWeb) return NavigationDecision.navigate;
+
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // No dialler, no mail client, WhatsApp not installed: do nothing rather
+      // than show the browser's error page.
+    }
+    return NavigationDecision.prevent;
   }
 
   // Opens the system file picker for a web <input type=file> and returns the
