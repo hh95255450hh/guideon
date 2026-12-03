@@ -439,7 +439,13 @@ exports.reviewsSummary = async (req, res) => {
     summaryCache.set(key, summary);
     res.json({ success: true, summary, count: visible.length });
   } catch (e) {
+    // This summary is decoration on top of reviews that are already on the
+    // page. When the model is unreachable — today: the Anthropic balance ran
+    // out — nothing about the request failed, there is simply no summary. It
+    // used to answer 500, so every single guide-profile view logged a server
+    // error and tripped uptime alerting over a feature nobody missed.
+    // The client already treats a null summary as "hide the block".
     console.error('[ai:reviewsSummary]', e.message);
-    aiFailure(res, e, 'Could not summarise reviews right now. — تعذّر تلخيص المراجعات حالياً.');
+    res.json({ success: true, summary: null, unavailable: true });
   }
 };
