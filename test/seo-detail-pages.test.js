@@ -80,3 +80,16 @@ test('seo bodies: every injected value is escaped', () => {
 test('a missing entity still returns a real 404, not a soft one', () => {
   assert.match(SEO, /res\.status\(404\)/);
 });
+
+test('company profiles: the summary is not hidden behind d-none either', () => {
+  const COMPANY_HTML = fs.readFileSync(path.join(ROOT, 'public', 'company-profile.html'), 'utf8');
+  // cName/cDescription live inside #pageContent, which is hidden until the
+  // script runs — filling only those left the crawler reading "جارٍ تحميل".
+  assert.match(COMPANY_HTML, /id="pageContent" class="d-none"/);
+  const fn = bodyOf('companyMeta');
+  assert.match(fn, /\['loadingState', summary\]/);
+  const summary = fn.slice(fn.indexOf('const summary'), fn.indexOf('const body'));
+  for (const m of summary.matchAll(/\$\{([^}]+)\}/g)) {
+    assert.match(m[1], /esc\(/, `unescaped interpolation: ${m[1]}`);
+  }
+});

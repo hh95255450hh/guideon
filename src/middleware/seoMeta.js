@@ -232,7 +232,22 @@ async function companyMeta(id) {
   // here is provider-supplied text, so every value goes through esc() — it is
   // rendered into the page's HTML, not into a JSON blob.
   const svcs = Array.isArray(c.companyServices) ? c.companyServices.filter(Boolean) : [];
+  // …but all four of those containers live inside #pageContent, which carries
+  // d-none until the page's script runs. A crawler that does not execute JS
+  // sees them as hidden, and what it reads instead is "جارٍ تحميل ملف
+  // الشركة… تعذّر العثور على هذه الشركة" — the same shape that got every guide
+  // profile filed as a Soft 404. #loadingState is visible from the first byte,
+  // so the summary goes there too.
+  const desc = String(c.companyDescription || description || '');
+  const summary =
+    '<div class="container py-4" style="max-width:720px">' +
+      `<h1 style="font-size:1.6rem;font-weight:800">${esc(name)}</h1>` +
+      `<p style="line-height:1.8">${esc(desc.slice(0, 600))}</p>` +
+      (dests.length ? `<p>${esc(dests.slice(0, 6).join('، '))}</p>` : '') +
+      '<p><a href="/search.html?type=company">All tourism companies in Oman</a></p>' +
+    '</div>';
   const body = [
+    ['loadingState', summary],
     ['cName', esc(name)],
     ['cDescription', esc(c.companyDescription || description)],
     ['cServices', svcs.map(s => `<span class="co-tag">${esc(s)}</span>`).join('')],
