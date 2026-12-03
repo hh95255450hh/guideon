@@ -1216,7 +1216,7 @@ async function saveExpense() {
   } catch (e) {
     msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; msg.style.color = 'var(--red)';
   } finally {
-    btn.disabled = false; btn.textContent = id ? '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث' : '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ';
+    btn.disabled = false; btn.innerHTML = id ? '<i class="bi bi-floppy" aria-hidden="true"></i> تحديث' : '<i class="bi bi-floppy" aria-hidden="true"></i> حفظ';
   }
 }
 

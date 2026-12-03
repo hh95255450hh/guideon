@@ -217,7 +217,7 @@
       el.innerHTML = CONVOS.map((c) => {
         const last       = c.lastMessage || {};
         const rawPreview = last.content
-          || (last.attachmentType ? '📷 ' + t('image', 'image') : '');
+          || (last.attachmentType ? '<i class="bi bi-camera-fill" aria-hidden="true"></i> ' + t('image', 'image') : '');
         const preview    = rawPreview.length > 50 ? rawPreview.slice(0, 50) + '…' : rawPreview;
         const time       = fmtTime(last.createdAt);
         const unread     = c.unread > 0 ? `<span class="badge bg-danger ms-1">${c.unread}</span>` : '';

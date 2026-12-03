@@ -33,7 +33,7 @@
 </script>
 <link rel="stylesheet" href="/css/style.css?v=42">
 <script src="/js/image-compress.js?v=3"></script>
-<script src="/js/gd-map.js?v=7" defer></script>
+<script src="/js/gd-map.js?v=8" defer></script>
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css?v=1">
 </head>
 <body>
@@ -1502,7 +1502,7 @@ async function aiImprovePkg() {
   } catch (e) {
     alert(e.message || 'تعذّر التحسين حالياً');
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = orig || '<i class="bi bi-stars" aria-hidden="true"></i> حسّن وصف الرحلة بالذكاء · Improve with AI'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = orig || '<i class="bi bi-stars" aria-hidden="true"></i> حسّن وصف الرحلة بالذكاء · Improve with AI'; }
   }
 }
 function aiApplyPkg() {
@@ -2112,7 +2112,7 @@ checkAuth();
 
 /* ── GUIDE MESSAGES (real-time) ──
    The full SSE / thread / send / typing implementation now lives in
-   /js/gd-messages.js?v=4, shared with tourist & company dashboards.
+   /js/gd-messages.js?v=5, shared with tourist & company dashboards.
    This block only carries the guide-specific config and thin globals
    so existing onclick="guideXxx(...)" handlers keep working. */
 let GUIDE_MSG = null;
@@ -2147,11 +2147,11 @@ function guideConnectSSE()     { return GUIDE_MSG && GUIDE_MSG.connectSSE(); }
 #tours, #bookings, #reviews, #availability, #gallery { scroll-margin-top: 84px; }
 @media (max-width: 576px){ .acc-dest { max-width: 120px; } }
 </style>
-<script src="/js/gd-messages.js?v=4"></script>
+<script src="/js/gd-messages.js?v=5"></script>
 <script src="/vendor/apexcharts.min.js" defer></script>
-<script src="/js/pwa.js?v=16" defer></script>
-<script src="/js/gd-gallery.js?v=1"></script>
-<script src="/js/gd-video-upload.js?v=1"></script>
+<script src="/js/pwa.js?v=17" defer></script>
+<script src="/js/gd-gallery.js?v=2"></script>
+<script src="/js/gd-video-upload.js?v=2"></script>
 <script src="/js/common-widgets.js?v=41"></script>
 </body>
 </html>

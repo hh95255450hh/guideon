@@ -54,12 +54,21 @@ test('no icon tag inside an HTML attribute', () => {
 });
 
 test('no icon tag assigned through textContent', () => {
+  // Scan to the end of the STATEMENT, not to the end of the first string
+  // literal: the map editor's hint was a two-branch ternary spread over two
+  // lines, so a literal-only scan walked straight past the branch that
+  // printed `<i class="bi bi-geo-alt-fill" …></i> الوضع الحالي` at the user.
   const bad = [];
-  const re = /\.(textContent|innerText)\s*=\s*(['"`])((?:(?!\2)[\s\S])*?)\2/g;
+  const re = /\.(textContent|innerText)\s*=/g;
   for (const f of FILES) {
     const s = fs.readFileSync(f, 'utf8');
     for (const m of s.matchAll(re)) {
-      if (!/<i class="bi bi-/.test(m[3])) continue;
+      // The assignment's own line, plus any continuation lines — a line that
+      // ends on an operator has not finished the expression yet.
+      const rest = s.slice(m.index).split('\n');
+      let stmt = rest[0];
+      for (let k = 1; k < 4 && /[?:=+|&(]\s*$/.test(stmt); k++) stmt += '\n' + rest[k];
+      if (!/<i class="bi bi-/.test(stmt)) continue;
       bad.push(`${path.relative(ROOT, f)}:${s.slice(0, m.index).split('\n').length}`);
     }
   }

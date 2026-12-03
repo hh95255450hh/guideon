@@ -54,9 +54,9 @@
 
     container.classList.add('gd-vu');
     container.innerHTML =
-      '<button type="button" class="gd-vu-btn">🎬 ' + t('ارفع فيديو من جهازك', 'Upload a video') + '</button>' +
+      '<button type="button" class="gd-vu-btn"><i class="bi bi-camera-reels-fill" aria-hidden="true"></i> ' + t('ارفع فيديو من جهازك', 'Upload a video') + '</button>' +
       '<input type="file" accept="video/*,.mp4,.webm,.mov,.m4v" style="display:none">' +
-      '<div class="gd-vu-req">📋 <b>' + t('الشروط', 'Requirements') + ':</b> ' +
+      '<div class="gd-vu-req"><i class="bi bi-list-check" aria-hidden="true"></i> <b>' + t('الشروط', 'Requirements') + ':</b> ' +
         t('صيغة MP4 أو WebM أو MOV · الحجم الأقصى <b>' + MAX_MB + ' ميغابايت</b> · يُفضّل فيديو أفقي قصير (حتى دقيقة) بدقّة 720p.',
           'MP4, WebM or MOV · max <b>' + MAX_MB + ' MB</b> · a short landscape clip (≤1 min, 720p) is recommended.') +
       '</div>' +
@@ -64,7 +64,7 @@
       '<div class="gd-vu-bar"><i></i></div>' +
       '<div class="gd-vu-err"></div>' +
       '<div class="gd-vu-prev"><video controls preload="metadata"></video>' +
-        '<button type="button" class="gd-vu-remove">🗑 ' + t('إزالة الفيديو', 'Remove video') + '</button></div>';
+        '<button type="button" class="gd-vu-remove"><i class="bi bi-trash-fill" aria-hidden="true"></i> ' + t('إزالة الفيديو', 'Remove video') + '</button></div>';
 
     var input  = container.querySelector('input');
     var btn    = container.querySelector('.gd-vu-btn');
@@ -96,7 +96,7 @@
       var okType = EXTS.indexOf(ext) !== -1 || (f.type || '').indexOf('video/') === 0;
       if (!okType) { errEl.textContent = t('صيغة غير مدعومة. استخدم MP4 أو WebM أو MOV.', 'Unsupported format — use MP4, WebM or MOV.'); input.value=''; return; }
       // live size readout
-      fileEl.innerHTML = '🎞️ ' + (window.gdEsc ? gdEsc(f.name) : f.name) + ' — <b>' + fmtSize(f.size) + '</b>';
+      fileEl.innerHTML = '<i class="bi bi-film" aria-hidden="true"></i> ' + (window.gdEsc ? gdEsc(f.name) : f.name) + ' — <b>' + fmtSize(f.size) + '</b>';
       if (f.size > MAX_MB * 1048576) {
         errEl.textContent = t('حجم الفيديو ' + fmtSize(f.size) + ' أكبر من الحدّ (' + MAX_MB + ' ميغابايت).',
                               'Video is ' + fmtSize(f.size) + ' — over the ' + MAX_MB + ' MB limit.');

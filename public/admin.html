@@ -1741,8 +1741,15 @@ function openEditUser(id, type) {
     }
     return `<div class="mb-3"><label class="form-label small fw-600" for="${id2}">${f.ar}</label>${input}</div>`;
   }).join('');
-  document.getElementById('editUserTitle').textContent =
-    (type === 'company' ? '<i class="bi bi-building" aria-hidden="true"></i> ' : '<i class="bi bi-compass" aria-hidden="true"></i> ') + (u.companyName || u.fullName || '');
+  // The icon is built as a separate element, not concatenated into a string:
+  // the name after it is user-supplied, so this line must stay textContent.
+  // (It was concatenating an <i> tag INTO textContent, which printed the tag.)
+  const _eut = document.getElementById('editUserTitle');
+  _eut.textContent = '';
+  const _eutIcon = document.createElement('i');
+  _eutIcon.className = 'bi bi-' + (type === 'company' ? 'building' : 'compass');
+  _eutIcon.setAttribute('aria-hidden', 'true');
+  _eut.append(_eutIcon, ' ' + (u.companyName || u.fullName || ''));
   document.getElementById('editUserBody').innerHTML =
     `<div class="row"><div class="col-md-12">${rows}</div></div>` +
     `<hr class="my-3">` +
@@ -2422,7 +2429,7 @@ async function openChatModThread(aId, bId, aName, bName) {
   }
 }
 </script>
-<script src="/js/pwa.js?v=16" defer></script>
+<script src="/js/pwa.js?v=17" defer></script>
 <script src="/js/common-widgets.js?v=41"></script>
 </body>
 </html>

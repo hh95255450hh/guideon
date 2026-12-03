@@ -14,10 +14,10 @@
  *
  *  EDITOR controls:
  *    • Tab "<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> نقطة اللقاء" → next click places / moves the meeting pin.
- *    • Tab "🛣️ المسار"     → next clicks add ordered waypoints (drawn as
+ *    • Tab "المسار"          → next clicks add ordered waypoints (drawn as
  *                            a polyline). Click an existing waypoint to
  *                            remove it.
- *    • "🗑️ مسح المسار"      → clears the route.
+ *    • "مسح المسار"          → clears the route.
  *    • Auto-fits view to whatever is on the map.
  *
  *  Leaflet is loaded lazily from a CDN the first time gdMap is used,
@@ -132,7 +132,7 @@
     host.innerHTML = `
       <div class="gd-map-help" style="background:#eef7f5;border:1px solid #b6e0d6;color:#0a5c50;padding:10px 14px;border-radius:10px;font-size:.85rem;margin-bottom:10px;line-height:1.6">
         <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong>طريقة سهلة:</strong> ابحث عن المكان بالاسم في المربّع أدناه (مثل "قلعة نزوى") واضغطه — ستُسقط النقطة تلقائياً.
-        أو <strong>انقر على الخريطة</strong> مباشرة. أوّل نقرة = موقع اللقاء <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>، النقرات التالية = نقاط المسار 🛣️.
+        أو <strong>انقر على الخريطة</strong> مباشرة. أوّل نقرة = موقع اللقاء <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>، النقرات التالية = نقاط المسار.
       </div>
       <div class="gd-map-search" style="position:relative;margin-bottom:8px">
         <input type="text" class="form-control" placeholder="ابحث عن مكان… (قلعة نزوى، وادي شاب، جبل شمس...)" autocomplete="off">
@@ -141,7 +141,7 @@
       <div class="gd-map-toolbar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
         <div class="btn-group btn-group-sm" role="group">
           <button type="button" data-tool="meet"  class="btn btn-success"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> نقطة اللقاء</button>
-          <button type="button" data-tool="route" class="btn btn-outline-primary">🛣️ نقاط المسار</button>
+          <button type="button" data-tool="route" class="btn btn-outline-primary"><i class="bi bi-signpost-split-fill" aria-hidden="true"></i> نقاط المسار</button>
         </div>
         <button type="button" data-act="locate"   class="btn btn-sm btn-outline-secondary" title="استخدم موقعي الحالي"><i class="bi bi-broadcast" aria-hidden="true"></i> موقعي</button>
         <button type="button" data-act="undo"     class="btn btn-sm btn-outline-secondary" title="تراجع عن آخر نقطة">↶ تراجع</button>
@@ -181,9 +181,9 @@
         b.classList.toggle('btn-primary',         b.dataset.tool === 'route' &&  isMe);
         b.classList.toggle('btn-outline-primary', b.dataset.tool === 'route' && !isMe);
       });
-      host.querySelector('.gd-map-hint').textContent = state.tool === 'meet'
+      host.querySelector('.gd-map-hint').innerHTML = state.tool === 'meet'
         ? '<i class="bi bi-geo-alt-fill" aria-hidden="true"></i> الوضع الحالي: نقطة اللقاء — أوّل نقرة على الخريطة ستحدّد نقطة اللقاء. بعد ذلك التبديل تلقائي لـ"نقاط المسار".'
-        : '🛣️ الوضع الحالي: نقاط المسار — كل نقرة تُضيف نقطة جديدة بالترتيب. انقر على رقم لحذفها.';
+        : '<i class="bi bi-signpost-split-fill" aria-hidden="true"></i> الوضع الحالي: نقاط المسار — كل نقرة تُضيف نقطة جديدة بالترتيب. انقر على رقم لحذفها.';
     }
     function refreshStats() {
       const n = state.route.length;

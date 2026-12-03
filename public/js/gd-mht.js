@@ -24,7 +24,7 @@
       cite: '— وزارة التراث والسياحة، يوليو 2026',
       close: 'هذا الدعم يحمّلنا مسؤولية أكبر: أن نقدّم للسائح تجربة موثوقة، وللمرشد العُماني منصة تليق بخبرته.',
       note: '* خطاب دعم وتشجيع، ولا يُعد اعتماداً أو ترخيصاً للمنصة أو خدماتها.',
-      full: '📄 عرض الخطاب كاملاً',
+      full: '<i class="bi bi-file-earmark-text" aria-hidden="true"></i> عرض الخطاب كاملاً',
       alt: 'خطاب دعم وتشجيع من وزارة التراث والسياحة إلى Guideon',
       x: 'إغلاق',
     },
@@ -38,7 +38,7 @@
       cite: '— Ministry of Heritage and Tourism, July 2026',
       close: "This support raises our responsibility: a trusted experience for every traveller, and a platform worthy of Oman's guides.",
       note: '* A letter of support and encouragement; it does not constitute accreditation or licensing of the platform or its services.',
-      full: '📄 View the full letter',
+      full: '<i class="bi bi-file-earmark-text" aria-hidden="true"></i> View the full letter',
       alt: 'Letter of support and encouragement from the Ministry of Heritage and Tourism to Guideon',
       x: 'Close',
     },
@@ -83,7 +83,7 @@
       dlg.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       document.body.appendChild(dlg);
     }
-    dlg.innerHTML = '<button type="button" class="mht-x" aria-label="' + esc(t.x) + '">✕</button><img src="' + IMG + '" alt="' + esc(t.alt) + '">';
+    dlg.innerHTML = '<button type="button" class="mht-x" aria-label="' + esc(t.x) + '"><i class="bi bi-x-lg" aria-hidden="true"></i></button><img src="' + IMG + '" alt="' + esc(t.alt) + '">';
     if (dlg.showModal) dlg.showModal(); else window.open(IMG, '_blank');
   }
 
@@ -93,12 +93,12 @@
       el.dir = dir;
       if (el.dataset.mht === 'strip') {
         el.className = 'mht-strip';
-        el.innerHTML = '<a href="#" data-mht-open><span class="mht-ico">🏛️</span><span><b>' + esc(t.stripTitle) + '</b><small>' + esc(t.stripSub) + '</small></span><span class="mht-go">' + esc(t.view) + '</span></a>';
+        el.innerHTML = '<a href="#" data-mht-open><span class="mht-ico"><i class="bi bi-bank" aria-hidden="true"></i></span><span><b>' + esc(t.stripTitle) + '</b><small>' + esc(t.stripSub) + '</small></span><span class="mht-go">' + esc(t.view) + '</span></a>';
       } else {
         el.className = 'mht-sec';
         el.innerHTML =
           '<button type="button" class="mht-thumb" data-mht-open aria-label="' + esc(t.full) + '"><img src="' + THUMB + '" alt="' + esc(t.alt) + '" loading="lazy" width="360" height="557"></button>' +
-          '<div><h2>🏛️ ' + esc(t.title) + '</h2><p>' + esc(t.body) + '</p>' +
+          '<div><h2><i class="bi bi-bank" aria-hidden="true"></i> ' + esc(t.title) + '</h2><p>' + esc(t.body) + '</p>' +
           '<blockquote>' + esc(t.quote) + '<cite>' + esc(t.cite) + '</cite></blockquote>' +
           '<p>' + esc(t.close) + '</p>' +
           '<button type="button" class="mht-btn" data-mht-open>' + esc(t.full) + '</button>' +

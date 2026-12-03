@@ -1,5 +1,5 @@
 /**
- * Notification bell — auto-injects a 🔔 button + dropdown into the navbar
+ * Notification bell — auto-injects a bell button + dropdown into the navbar
  * for any page that loads this script AFTER the user is signed in.
  *
  * Polls /api/notifications every 30 seconds for unread count.
@@ -309,10 +309,10 @@
     list.innerHTML = emptyState('⏳', 'loading');
     try {
       const r = await fetch('/api/notifications', { credentials: 'include' });
-      if (!r.ok) { list.innerHTML = emptyState('🔒', 'signin'); return; }
+      if (!r.ok) { list.innerHTML = emptyState('<i class="bi bi-lock-fill" aria-hidden="true"></i>', 'signin'); return; }
       const d = await r.json();
       const items = d.notifications || [];
-      if (items.length === 0) { list.innerHTML = emptyState('📭', 'empty'); return; }
+      if (items.length === 0) { list.innerHTML = emptyState('<i class="bi bi-inbox" aria-hidden="true"></i>', 'empty'); return; }
       const isAr = (window.I18N && I18N.lang) ? I18N.lang === 'ar' : (localStorage.getItem('gd_lang') === 'ar');
       list.innerHTML = items.map(n => {
         const title = pickLang(n.title, isAr);
@@ -358,7 +358,7 @@
 
       updateBadge(d.unread || 0);
     } catch (e) {
-      list.innerHTML = emptyState('⚠️', 'failed');
+      list.innerHTML = emptyState('<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>', 'failed');
     }
   }
 

@@ -263,7 +263,7 @@
   function loadNotifications() {
     if (document.querySelector('script[data-gd-notif]')) return;
     const s = document.createElement('script');
-    s.src = '/js/notifications.js?v=6';
+    s.src = '/js/notifications.js?v=7';
     s.async = true;
     s.dataset.gdNotif = '1';
     document.body.appendChild(s);

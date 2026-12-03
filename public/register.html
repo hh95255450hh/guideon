@@ -381,7 +381,7 @@ function togglePwd(id, btn) {
   const input = document.getElementById(id);
   const isPwd = input.type === 'password';
   input.type = isPwd ? 'text' : 'password';
-  btn.textContent = isPwd ? '🙈' : '<i class="bi bi-eye" aria-hidden="true"></i>';
+  btn.innerHTML = isPwd ? '<i class="bi bi-eye-slash-fill" aria-hidden="true"></i>' : '<i class="bi bi-eye-fill" aria-hidden="true"></i>';
 }
 
 function checkPasswordStrength(pwd) {
@@ -520,7 +520,7 @@ async function doRegister(e) {
   }
 }
 </script>
-<script src="/js/pwa.js?v=16" defer></script>
+<script src="/js/pwa.js?v=17" defer></script>
 <script src="/js/common-widgets.js?v=41"></script>
 </body>
 </html>

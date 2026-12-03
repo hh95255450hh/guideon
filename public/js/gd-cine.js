@@ -177,7 +177,7 @@
       var line = T((s.title_ar || '').trim(), (s.title_en || '').trim());
       caption.style.opacity = 0;
       setTimeout(function () {
-        caption.innerHTML = place || line ? '<span class="pin">📍</span> ' + esc(place) + (place && line ? ' · ' : '') + esc(line) : '';
+        caption.innerHTML = place || line ? '<span class="pin"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span> ' + esc(place) + (place && line ? ' · ' : '') + esc(line) : '';
         caption.style.opacity = 1;
       }, 250);
       Array.prototype.forEach.call(progress.children, function (b, k) {

@@ -70,7 +70,7 @@
     LB = document.createElement('div');
     LB.className = 'gdg-lb';
     LB.innerHTML =
-      '<button class="gdg-close" aria-label="إغلاق Close">✕</button>' +
+      '<button class="gdg-close" aria-label="إغلاق Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
       '<span class="gdg-count"></span>' +
       '<div class="gdg-stage">' +
         '<button class="gdg-btn gdg-prev" aria-label="السابق Previous">‹</button>' +

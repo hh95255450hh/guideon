@@ -98,7 +98,7 @@
       if (existing) return;
       const bar = document.createElement('div');
       bar.id = 'pwa-offline-bar';
-      bar.textContent = '⚠️ You are offline — some features may not be available.';
+      bar.innerHTML = '<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> You are offline — some features may not be available.';
       Object.assign(bar.style, {
         position: 'fixed', top: '0', left: '0', right: '0',
         background: '#ef4444', color: '#fff', textAlign: 'center',
