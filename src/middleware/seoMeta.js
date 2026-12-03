@@ -498,7 +498,13 @@ function injectBody(html, pairs) {
   const list = Array.isArray(pairs[0]) ? pairs : [pairs];
   for (const [id, inner] of list) {
     if (!inner) continue;
-    const re = new RegExp(`(<([a-z]+)[^>]*\\bid="${id}"[^>]*>)([\\s\\S]*?)(</\\2>)`, 'i');
+    // [a-z0-9]: the tag name must allow a DIGIT. With `[a-z]+` the capture of
+    // `<h1 id="pName">` stopped at "h", so the back-reference looked for
+    // `</h>`, never matched, and every heading container was silently skipped
+    // with a console.warn nobody was reading. Guide profiles therefore shipped
+    // an <h1> reading "—" next to the server-rendered name, and h2 containers
+    // like #hAbout were never filled either.
+    const re = new RegExp(`(<([a-z][a-z0-9]*)[^>]*\\bid="${id}"[^>]*>)([\\s\\S]*?)(</\\2>)`, 'i');
     if (!re.test(html)) {
       console.warn(`[seoMeta] container #${id} not found — server-rendered body skipped`);
       continue;

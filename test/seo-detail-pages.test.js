@@ -118,3 +118,33 @@ test('the landing pages keep their real hreflang pair', () => {
   assert.match(landing, /hreflang="ar" href="\$\{esc\(arUrl\)\}"/);
   assert.match(landing, /hreflang="en" href="\$\{esc\(enUrl\)\}"/);
 });
+
+/**
+ * The tag-name capture in injectBody used [a-z]+, which cannot match a tag
+ * with a digit in it. `<h1 id="pName">` captured "h", the back-reference
+ * looked for `</h>`, the regex never matched, and the pair was skipped with a
+ * console.warn nobody read. Three containers were affected, all of them
+ * headings: the <h1> on every guide profile (which therefore shipped reading
+ * "—"), the <h1> on every tour package, and #hAbout on the region pages.
+ */
+test('injectBody can fill a heading container', () => {
+  const SEOSRC = fs.readFileSync(path.join(__dirname, '..', 'src', 'middleware', 'seoMeta.js'), 'utf8');
+  assert.match(SEOSRC, /<\(\[a-z\]\[a-z0-9\]\*\)/,
+    'the tag-name capture must allow a digit, or h1-h6 never match');
+  assert.ok(!/<\(\[a-z\]\+\)\[\^>\]\*\\bid=/.test(SEOSRC),
+    'the old digitless pattern must be gone');
+});
+
+test('every heading container named by a body actually matches', () => {
+  const B = String.fromCharCode(92); // backslash
+  const pairs = [
+    ['guide-profile.html', 'pName'],
+    ['tour-package.html', 'pkgTitle'],
+    ['region.html', 'hAbout'],
+  ];
+  for (const [file, id] of pairs) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'public', file), 'utf8');
+    const re = new RegExp('(<([a-z][a-z0-9]*)[^>]*' + B + 'bid="' + id + '"[^>]*>)([' + B + 's' + B + 'S]*?)(</' + B + '2>)', 'i');
+    assert.ok(re.test(html), `#${id} in ${file} must be matchable or the h1 ships empty`);
+  }
+});
