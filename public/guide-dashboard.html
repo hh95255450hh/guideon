@@ -125,7 +125,7 @@
         </div>
         <div id="guideMsgConvoView">
           <div class="p-2 border-bottom">
-            <button class="btn btn-sm btn-teal w-100" data-act-click="guideContactSupport" data-i18n="contact_support">🛟 Contact Guideon Support</button>
+            <button class="btn btn-sm btn-teal w-100" data-act-click="guideContactSupport" data-i18n="contact_support">Contact Guideon Support</button>
           </div>
           <div id="guideMsgConvoList" class="list-group list-group-flush">
             <div class="text-center py-3 text-muted small" data-i18n="msg_loading">Loading messages...</div>
@@ -291,7 +291,7 @@
                       <label class="cat-chip"><input type="checkbox" value="Adventure"  hidden><span><i class="bi bi-lightning-charge" aria-hidden="true"></i> <span data-i18n="cat_adventure">Adventure</span></span></label>
                       <label class="cat-chip"><input type="checkbox" value="Aerial"     hidden><span><i class="bi bi-balloon" aria-hidden="true"></i> <span data-i18n="cat_aerial">Aerial Tours</span></span></label>
                       <label class="cat-chip"><input type="checkbox" value="Food"       hidden><span><i class="bi bi-egg-fried" aria-hidden="true"></i> <span data-i18n="cat_food">Food</span></span></label>
-                      <label class="cat-chip"><input type="checkbox" value="Wadi"       hidden><span>💦 <span data-i18n="cat_wadi">Wadi</span></span></label>
+                      <label class="cat-chip"><input type="checkbox" value="Wadi"       hidden><span> <span data-i18n="cat_wadi">Wadi</span></span></label>
                       <label class="cat-chip"><input type="checkbox" value="Beach"      hidden><span><i class="bi bi-umbrella" aria-hidden="true"></i> <span data-i18n="cat_beach">Beach</span></span></label>
                     </div>
                     <div class="form-text small" data-i18n="tour_categories_hint">A tour can belong to several categories — e.g. Desert + Adventure + Wildlife.</div>
@@ -348,7 +348,7 @@
                     <div class="form-text small" data-i18n="tour_base_price_hint">This price covers 2 people. No extra charge for the second person.</div>
                   </div>
                   <div class="col-md-4 gt-simple">
-                    <label class="form-label small fw-600" data-i18n="tour_extra_person">💠 Price per Extra Person (OMR) *</label>
+                    <label class="form-label small fw-600" data-i18n="tour_extra_person">Price per Extra Person (OMR) *</label>
                     <input type="number" class="form-control" id="tourPriceChild" min="0" step="0.5" placeholder="30">
                     <div class="form-text small" data-i18n="tour_extra_person_hint">Added for each person beyond 2.</div>
                   </div>
@@ -402,7 +402,7 @@
                 <!-- VARIANTS (hotel-room style) -->
                 <div id="tt-variants" class="tour-tab" style="display:none">
                   <div class="alert alert-info small" data-i18n="variants_info">
-                    <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong>Like hotel rooms</strong>: offer the same tour at multiple price levels. Tourists pick what fits their budget. <strong>Examples:</strong> Standard, Premium (with lunch & transport), VIP (private + photographer)
+                    <i class="bi bi-lightbulb" aria-hidden="true"></i> <strong>Like hotel rooms</strong>: offer the same tour at multiple price levels. Tourists pick what fits their budget. <strong>Examples:</strong>Standard, Premium (with lunch & transport), VIP (private + photographer)
                   </div>
                   <div id="variantsList"></div>
                   <button type="button" class="btn btn-sm btn-outline-teal mt-2" data-act-click="addVariant"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_variant_btn">Add Package Variant</span></button>
@@ -411,7 +411,7 @@
                 <!-- ADD-ONS -->
                 <div id="tt-addons" class="tour-tab" style="display:none">
                   <div class="alert alert-info small" data-i18n="addons_info">
-                    <i class="bi bi-gift" aria-hidden="true"></i> <strong>Optional extras</strong> tourists can add to their booking. <strong>Examples:</strong> Hotel pickup (+5 OMR), Professional photos (+15 OMR), Lunch upgrade (+10 OMR)
+                    <i class="bi bi-gift" aria-hidden="true"></i> <strong>Optional extras</strong>tourists can add to their booking. <strong>Examples:</strong>Hotel pickup (+5 OMR), Professional photos (+15 OMR), Lunch upgrade (+10 OMR)
                   </div>
                   <div id="addonsList"></div>
                   <button type="button" class="btn btn-sm btn-outline-teal mt-2" data-act-click="addAddon"><i class="bi bi-plus-lg" aria-hidden="true"></i> <span data-i18n="add_addon_btn">Add Add-on</span></button>
@@ -420,7 +420,7 @@
                 <!-- DATES + ITINERARY -->
                 <div id="tt-dates" class="tour-tab" style="display:none">
                   <h6 class="fw-700 mb-2"><i class="bi bi-calendar-event" aria-hidden="true"></i> <span data-i18n="available_dates_title">Available Departure Dates</span></h6>
-                  <p class="small text-muted mb-2" style="line-height:1.6">هذه <b>تواريخ بدء الرحلة</b> فقط — النظام يحسب مدتها تلقائيًا من حقل «المدة». <span dir="ltr">These are trip <b>start</b> dates; the duration is added automatically.</span></p>
+                  <p class="small text-muted mb-2" style="line-height:1.6">هذه <b>تواريخ بدء الرحلة</b>فقط — النظام يحسب مدتها تلقائيًا من حقل «المدة». <span dir="ltr">These are trip <b>start</b>dates; the duration is added automatically.</span></p>
                   <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="dailyAvailableCheck" data-act-change="toggleDailyAvailable">
                     <label class="form-check-label fw-600" for="dailyAvailableCheck"><i class="bi bi-calendar3" aria-hidden="true"></i> متاح كل يوم — Available every day</label>
@@ -507,9 +507,9 @@
         <!-- Guides kept trying to schedule multi-day trips here (slot duration
              maxes at a full day), so point them to Tour Packages instead. -->
         <div class="small" style="background:#fbf4e6;border:1px solid #ecdcb4;color:#7a5a12;border-radius:10px;padding:9px 12px;margin-bottom:14px;line-height:1.6">
-          <i class="bi bi-stopwatch" aria-hidden="true"></i> <b>للمواعيد القصيرة داخل اليوم فقط</b> (ساعة، نصف يوم، يوم كامل).<br>
+          <i class="bi bi-stopwatch" aria-hidden="true"></i> <b>للمواعيد القصيرة داخل اليوم فقط</b>(ساعة، نصف يوم، يوم كامل).<br>
           للرحلات متعددة الأيام (مثل ٣ أيام وليلتان) أنشئها من قسم
-          <b>«الرحلات»</b> وحدّد المدة بالأيام هناك.
+          <b>«الرحلات»</b>وحدّد المدة بالأيام هناك.
         </div>
 
         <!-- Add slot form -->
@@ -568,12 +568,12 @@
         <div class="col-md-3">
           <label class="form-label small fw-600 mb-1">النوع</label>
           <select id="assetType" class="form-select form-select-sm">
-            <option value="car">🚗 سيارة</option>
-            <option value="boat">⛵ قارب</option>
-            <option value="yacht">🛥️ يخت</option>
-            <option value="camp">⛺ مخيم</option>
-            <option value="bike">🏍️ دراجة</option>
-            <option value="other">✨ أخرى</option>
+            <option value="car">سيارة</option>
+            <option value="boat">قارب</option>
+            <option value="yacht">يخت</option>
+            <option value="camp">مخيم</option>
+            <option value="bike">دراجة</option>
+            <option value="other">أخرى</option>
           </select>
         </div>
         <div class="col-md-5">
@@ -687,11 +687,11 @@ function toast(msg, type = '') {
   el.className = 'toast-msg' + (type ? ' ' + type : '');
   el.textContent = msg;
   document.getElementById('toast-container').appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  setTimeout(() =>el.remove(), 3500);
 }
 
 function initials(n) {
-  return (n || '?').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  return (n || '?').split(' ').map(w =>w[0]).join('').toUpperCase().slice(0, 2);
 }
 
 function formatDate(d) {
@@ -718,7 +718,7 @@ async function checkAuth() {
     }
     GUIDE = d.user;
     AVAILABILITY = [...(GUIDE.availability || [])];
-    SLOTS  = Array.isArray(GUIDE.availabilitySlots) ? GUIDE.availabilitySlots.filter(s => s.date >= new Date().toISOString().slice(0,10)) : [];
+    SLOTS  = Array.isArray(GUIDE.availabilitySlots) ? GUIDE.availabilitySlots.filter(s =>s.date >= new Date().toISOString().slice(0,10)) : [];
     ASSETS = Array.isArray(GUIDE.guideAssets) ? GUIDE.guideAssets : [];
     renderAssets();
     renderGuideHeader();
@@ -729,8 +729,8 @@ async function checkAuth() {
     loadEarnings();
     if (typeof loadMyTours === 'function') loadMyTours();
     // Wire up category chips (multi-select)
-    document.querySelectorAll('#tourCategoryChips .cat-chip').forEach(chip => {
-      chip.addEventListener('click', (e) => {
+    document.querySelectorAll('#tourCategoryChips .cat-chip').forEach(chip =>{
+      chip.addEventListener('click', (e) =>{
         e.preventDefault();
         const cb = chip.querySelector('input');
         cb.checked = !cb.checked;
@@ -743,7 +743,7 @@ async function checkAuth() {
     if (GUIDE.videoUrl) document.getElementById('videoUrlInput').value = GUIDE.videoUrl;
     GdVideoUpload.mount(document.getElementById('guideVideoUpload'), {
       initialUrl: GUIDE.videoFileUrl || '',
-      onChange: async (u) => {
+      onChange: async (u) =>{
         GUIDE.videoFileUrl = u;
         try {
           const r = await fetch('/api/upload/video', { method:'POST', credentials:'include',
@@ -798,7 +798,7 @@ function renderGallery() {
     grid.innerHTML = `<div class="text-muted small">${I18N.t('gallery_empty')}</div>`;
     return;
   }
-  grid.innerHTML = photos.map((url, i) => `
+  grid.innerHTML = photos.map((url, i) =>`
     <div style="position:relative">
       <img alt="" loading="lazy" decoding="async" src="${url}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in" data-act-click="openGuidePhoto" data-i="${i}">
       <button data-act-click="removeGallery__a0" data-a0="${url}" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.65rem;cursor:pointer;line-height:1">✕</button>
@@ -859,9 +859,9 @@ function fmtDuration(t) {
   const dLbl = (window.I18N && I18N.t('day_short'))    || 'd';
   const hLbl = (window.I18N && I18N.t('hour_short'))   || 'h';
   const mLbl = (window.I18N && I18N.t('minute_short')) || 'm';
-  if (d > 0) parts.push(d + dLbl);
-  if (h > 0) parts.push(h + hLbl);
-  if (m > 0) parts.push(m + mLbl);
+  if (d >0) parts.push(d + dLbl);
+  if (h >0) parts.push(h + hLbl);
+  if (m >0) parts.push(m + mLbl);
   return parts.length ? parts.join(' ') : ((window.I18N && I18N.t('not_set')) || '—');
 }
 
@@ -876,8 +876,8 @@ async function loadMyTours() {
       el.innerHTML = `<div class="text-center py-4 text-muted"><div style="font-size:2.5rem"><i class="bi bi-map" aria-hidden="true"></i></div><p class="mb-0">${I18N.t('no_tours_yet') || 'No tours yet. Click "Add New Tour" to create your first.'}</p></div>`;
       return;
     }
-    el.innerHTML = MY_TOURS.map(t => {
-      const hasOffer = (t.discountPercent || 0) > 0;
+    el.innerHTML = MY_TOURS.map(t =>{
+      const hasOffer = (t.discountPercent || 0) >0;
       const finalPrice = hasOffer ? (t.price_adult * (1 - t.discountPercent/100)).toFixed(2) : null;
       return `
       <div class="border rounded p-3 mb-2" style="background:#fafbfc">
@@ -886,13 +886,13 @@ async function loadMyTours() {
             <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
               <strong>${t.title}</strong>
               ${t.isPublished ? '<span class="badge bg-success" style="font-size:.65rem">PUBLISHED</span>' : '<span class="badge bg-secondary" style="font-size:.65rem">DRAFT</span>'}
-              ${hasOffer ? `<span class="badge bg-warning text-dark" style="font-size:.65rem">🎁 ${t.discountPercent}% OFF ${t.offerLabel ? '— '+t.offerLabel : ''}</span>` : ''}
+              ${hasOffer ? `<span class="badge bg-warning text-dark" style="font-size:.65rem"><i class="bi bi-gift-fill" aria-hidden="true"></i> ${t.discountPercent}% OFF ${t.offerLabel ? '— '+t.offerLabel : ''}</span>` : ''}
             </div>
             <div class="small text-muted"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${t.destination || '—'} · <i class="bi bi-stopwatch" aria-hidden="true"></i> ${fmtDuration(t)} · <i class="bi bi-people" aria-hidden="true"></i> max ${t.max_group_size}</div>
             <div class="small mt-1">
               ${hasOffer
-                ? `<span style="text-decoration:line-through;color:#999">${t.price_adult} OMR</span> <strong class="text-teal">${finalPrice} OMR</strong> ${I18N.t('per_2_people') || 'for 2 people'}`
-                : `<strong class="text-teal">${t.price_adult} OMR</strong> ${I18N.t('per_2_people') || 'for 2 people'}`}
+                ? `<span style="text-decoration:line-through;color:#999">${t.price_adult} OMR</span> <strong class="text-teal">${finalPrice} OMR</strong>${I18N.t('per_2_people') || 'for 2 people'}`
+                : `<strong class="text-teal">${t.price_adult} OMR</strong>${I18N.t('per_2_people') || 'for 2 people'}`}
               ${t.price_child ? ` · +${t.price_child} OMR/${I18N.t('extra_person') || 'extra person'}` : ''}
             </div>
           </div>
@@ -915,16 +915,16 @@ let TOUR_DATES    = [];
 let TOUR_ITINERARY= [];
 
 function showTourTab(name, btn) {
-  document.querySelectorAll('.tour-tab').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.tour-tab').forEach(t =>t.style.display = 'none');
   document.getElementById('tt-' + name).style.display = '';
-  document.querySelectorAll('#tourModal .nav-tabs .nav-link').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#tourModal .nav-tabs .nav-link').forEach(b =>b.classList.remove('active'));
   btn.classList.add('active');
 }
 
 function renderVariants() {
   const el = document.getElementById('variantsList');
-  const T = (k, en) => (window.I18N && I18N.t(k)) || en;
-  el.innerHTML = TOUR_VARIANTS.length ? TOUR_VARIANTS.map((v, i) => `
+  const T = (k, en) =>(window.I18N && I18N.t(k)) || en;
+  el.innerHTML = TOUR_VARIANTS.length ? TOUR_VARIANTS.map((v, i) =>`
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="row g-2">
         <div class="col-md-3"><input class="form-control form-control-sm" placeholder="${T('var_name_ph','Name (Standard/Premium/VIP)')}" value="${v.name||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="name"></div>
@@ -940,8 +940,8 @@ function removeVariant(i) { TOUR_VARIANTS.splice(i,1); renderVariants(); }
 
 function renderAddons() {
   const el = document.getElementById('addonsList');
-  const T = (k, en) => (window.I18N && I18N.t(k)) || en;
-  el.innerHTML = TOUR_ADDONS.length ? TOUR_ADDONS.map((a, i) => `
+  const T = (k, en) =>(window.I18N && I18N.t(k)) || en;
+  el.innerHTML = TOUR_ADDONS.length ? TOUR_ADDONS.map((a, i) =>`
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="row g-2">
         <div class="col-md-4"><input class="form-control form-control-sm" placeholder="${T('addon_name_ph','Name (Hotel pickup)')}" value="${a.name||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="name"></div>
@@ -956,7 +956,7 @@ function removeAddon(i) { TOUR_ADDONS.splice(i,1); renderAddons(); }
 
 function renderAvailableDates() {
   const el = document.getElementById('availableDatesList');
-  const T = (k, en) => (window.I18N && I18N.t(k)) || en;
+  const T = (k, en) =>(window.I18N && I18N.t(k)) || en;
   el.innerHTML = TOUR_DATES.length ? TOUR_DATES.sort().map((d, i) =>
     `<span class="badge" style="background:#e8f5f0;color:#0f5c50;border:1px solid #b2d8ce;font-size:.85rem;padding:8px 12px">${d} <button type="button" data-act-click="removeDate__a0" data-a0="${i}" style="background:transparent;border:none;color:#0f5c50;margin-left:6px;cursor:pointer">✕</button></span>`
   ).join('') : `<span class="text-muted small">${T('no_dates','No dates yet — tour will be unbookable.')}</span>`;
@@ -973,14 +973,14 @@ function toggleDailyAvailable() {
   const on = document.getElementById('dailyAvailableCheck').checked;
   document.getElementById('specificDatesWrap').style.display = on ? 'none' : '';
   document.getElementById('dailyAvailableNote').style.display = on ? '' : 'none';
-  TOUR_DATES = on ? ['daily'] : TOUR_DATES.filter(d => d !== 'daily');
+  TOUR_DATES = on ? ['daily'] : TOUR_DATES.filter(d =>d !== 'daily');
   if (!on) renderAvailableDates();
 }
 
 function renderItinerary() {
   const el = document.getElementById('itineraryList');
-  const T = (k, en) => (window.I18N && I18N.t(k)) || en;
-  el.innerHTML = TOUR_ITINERARY.length ? TOUR_ITINERARY.map((d, i) => `
+  const T = (k, en) =>(window.I18N && I18N.t(k)) || en;
+  el.innerHTML = TOUR_ITINERARY.length ? TOUR_ITINERARY.map((d, i) =>`
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="d-flex gap-2 align-items-start">
         <div class="badge" style="background:var(--teal);color:#fff;padding:8px 12px">${T('day_lbl','Day')} ${i+1}</div>
@@ -1007,11 +1007,11 @@ function openTourModal(tour) {
   document.getElementById('tourCoverUrl').value = cover;
   const prev = document.getElementById('tourImgPreview');
   if (cover) { prev.style.backgroundImage = `url('${cover}')`; prev.textContent = ''; }
-  else { prev.style.backgroundImage = ''; prev.innerHTML = '<i class="bi bi-map" aria-hidden="true"></i>'; }
+  else { prev.style.backgroundImage = ''; prev.innerHTML = '<i class="bi bi-map" aria-hidden="true"></i> '; }
   const f = document.getElementById('tourImgFile'); if (f) f.value = '';
   // Gallery: load existing images (excluding the cover), reset pending uploads.
   const allImgs = Array.isArray(tour?.images) ? tour.images : [];
-  TOUR_GALLERY_KEPT    = allImgs.filter(u => u && u !== cover);
+  TOUR_GALLERY_KEPT    = allImgs.filter(u =>u && u !== cover);
   TOUR_GALLERY_PENDING = [];
   const gi = document.getElementById('tourGalleryInput'); if (gi) gi.value = '';
   renderTourGalleryStrip();
@@ -1019,13 +1019,13 @@ function openTourModal(tour) {
   window._tourVideoUrl = tour?.videoFileUrl || '';
   GdVideoUpload.mount(document.getElementById('tourVideoUpload'), {
     initialUrl: window._tourVideoUrl,
-    onChange: (u) => { window._tourVideoUrl = u; }
+    onChange: (u) =>{ window._tourVideoUrl = u; }
   });
   // Categories: support both legacy single string and new array
   const tourCats = Array.isArray(tour?.categories) && tour.categories.length
     ? tour.categories
     : (tour?.category ? [tour.category] : []);
-  document.querySelectorAll('#tourCategoryChips .cat-chip').forEach(chip => {
+  document.querySelectorAll('#tourCategoryChips .cat-chip').forEach(chip =>{
     const cb = chip.querySelector('input');
     cb.checked = tourCats.includes(cb.value);
     chip.classList.toggle('active', cb.checked);
@@ -1042,7 +1042,7 @@ function openTourModal(tour) {
   document.getElementById('gtTiered').checked = gtIsTiered;
   document.getElementById('gtSimple').checked = !gtIsTiered;
   document.getElementById('gtTiersList').innerHTML = '';
-  (Array.isArray(tour?.pricing_tiers) ? tour.pricing_tiers : []).forEach(t => addGtTier(t));
+  (Array.isArray(tour?.pricing_tiers) ? tour.pricing_tiers : []).forEach(t =>addGtTier(t));
   document.getElementById('gtChildPrice').value = tour?.child_price || 0;
   document.getElementById('gtChildMin').value   = tour?.child_age_min || 6;
   document.getElementById('gtChildMax').value   = tour?.child_age_max || 12;
@@ -1067,8 +1067,8 @@ function openTourModal(tour) {
   document.getElementById('specificDatesWrap').style.display = daily ? 'none' : '';
   document.getElementById('dailyAvailableNote').style.display = daily ? '' : 'none';
   renderVariants(); renderAddons(); renderAvailableDates(); renderItinerary();
-  document.querySelectorAll('#tourModal .nav-tabs .nav-link').forEach((b,i) => b.classList.toggle('active', i===0));
-  document.querySelectorAll('.tour-tab').forEach((t,i) => t.style.display = i===0 ? '' : 'none');
+  document.querySelectorAll('#tourModal .nav-tabs .nav-link').forEach((b,i) =>b.classList.toggle('active', i===0));
+  document.querySelectorAll('.tour-tab').forEach((t,i) =>t.style.display = i===0 ? '' : 'none');
   document.getElementById('tourModalTitle').textContent = tour ? (I18N.t('tour_modal_edit') || 'Edit Tour') : (I18N.t('tour_modal_add') || 'Add New Tour');
   new bootstrap.Modal(document.getElementById('tourModal')).show();
   // Mount the map editor. gd-map.js is `defer`-loaded so it may not be
@@ -1076,23 +1076,23 @@ function openTourModal(tour) {
   // sometimes never mounted and the guide's drawn route was silently
   // lost at save time.
   const initialMap = { meetingPoint: tour?.meetingPoint || null, route: tour?.route || [] };
-  const tryMountTourMap = (tries = 0) => {
+  const tryMountTourMap = (tries = 0) =>{
     if (window.gdMap && typeof window.gdMap.editor === 'function') {
       if (window._tourMapEditor) { try { window._tourMapEditor.destroy(); } catch {} }
       window.gdMap.editor('tourMap', initialMap)
-        .then(ed => { window._tourMapEditor = ed; })
-        .catch(e => console.warn('tour map editor', e));
+        .then(ed =>{ window._tourMapEditor = ed; })
+        .catch(e =>console.warn('tour map editor', e));
     } else if (tries < 80) {
-      setTimeout(() => tryMountTourMap(tries + 1), 100);
+      setTimeout(() =>tryMountTourMap(tries + 1), 100);
     } else {
       console.warn('gd-map.js never loaded — map editor unavailable');
     }
   };
-  setTimeout(() => tryMountTourMap(), 300);
+  setTimeout(() =>tryMountTourMap(), 300);
 }
 
 function editTour(id) {
-  const t = MY_TOURS.find(x => x.id === id);
+  const t = MY_TOURS.find(x =>x.id === id);
   if (t) openTourModal(t);
 }
 
@@ -1109,7 +1109,7 @@ async function deleteTour(id, name) {
 async function uploadTourImage(input) {
   const file = input.files && input.files[0];
   if (!file) return;
-  if (file.size > 10 * 1024 * 1024) { toast('Max 10 MB', 'error'); input.value=''; return; }
+  if (file.size >10 * 1024 * 1024) { toast('Max 10 MB', 'error'); input.value=''; return; }
   toast(I18N.t('uploading') || 'Uploading…');
   try {
     const fd = new FormData(); fd.append('photo', file);
@@ -1127,12 +1127,12 @@ async function uploadTourImage(input) {
 function renderTourGalleryStrip() {
   const wrap = document.getElementById('tourGalleryPreview');
   if (!wrap) return;
-  const kept = TOUR_GALLERY_KEPT.map((url, i) => `
+  const kept = TOUR_GALLERY_KEPT.map((url, i) =>`
     <div style="position:relative">
       <img alt="" src="${url}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid #d0ede8">
       <button type="button" data-act-click="removeKeptTourPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
     </div>`).join('');
-  const pending = TOUR_GALLERY_PENDING.map((f, i) => `
+  const pending = TOUR_GALLERY_PENDING.map((f, i) =>`
     <div style="position:relative">
       <img alt="" src="${URL.createObjectURL(f)}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid #0f7b6c">
       <button type="button" data-act-click="removePendingTourPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
@@ -1168,8 +1168,8 @@ async function uploadPendingTourPhotos() {
 function gtTiered() { return document.getElementById('gtTiered').checked; }
 function toggleGtPricing() {
   const tiered = gtTiered();
-  document.querySelectorAll('.gt-simple').forEach(e => e.style.display = tiered ? 'none' : '');
-  document.querySelectorAll('.gt-tiered').forEach(e => e.style.display = tiered ? '' : 'none');
+  document.querySelectorAll('.gt-simple').forEach(e =>e.style.display = tiered ? 'none' : '');
+  document.querySelectorAll('.gt-tiered').forEach(e =>e.style.display = tiered ? '' : 'none');
   if (tiered && !document.querySelectorAll('#gtTiersList .tier-row').length) addGtTier();
 }
 function gtTierRowHtml(t) {
@@ -1189,7 +1189,7 @@ function gtTierRowHtml(t) {
 }
 function addGtTier(t) { document.getElementById('gtTiersList').insertAdjacentHTML('beforeend', gtTierRowHtml(t)); }
 function readGtTiers() {
-  return [...document.querySelectorAll('#gtTiersList .tier-row')].map(r => {
+  return [...document.querySelectorAll('#gtTiersList .tier-row')].map(r =>{
     const toRaw = r.querySelector('.tier-to').value.trim();
     return {
       from: Math.max(1, parseInt(r.querySelector('.tier-from').value) || 1),
@@ -1213,13 +1213,13 @@ async function saveTour() {
   TOUR_GALLERY_PENDING = [];
   renderTourGalleryStrip();
   const cover  = document.getElementById('tourCoverUrl').value || TOUR_GALLERY_KEPT[0] || '';
-  const images = [cover, ...TOUR_GALLERY_KEPT.filter(u => u && u !== cover)].filter(Boolean);
+  const images = [cover, ...TOUR_GALLERY_KEPT.filter(u =>u && u !== cover)].filter(Boolean);
   const body = {
     title:          document.getElementById('tourTitle').value.trim(),
     cover_image:    cover,
     images,
     videoFileUrl:   window._tourVideoUrl || '',
-    categories:     Array.from(document.querySelectorAll('#tourCategoryChips input:checked')).map(i => i.value),
+    categories:     Array.from(document.querySelectorAll('#tourCategoryChips input:checked')).map(i =>i.value),
     category:       (document.querySelector('#tourCategoryChips input:checked') || {}).value || 'Cultural', // legacy single field for back-compat
     destination:    document.getElementById('tourDestination').value.trim(),
     duration_days:    parseInt(document.getElementById('tourDuration').value) || 0,
@@ -1230,7 +1230,7 @@ async function saveTour() {
     price_child:    parseFloat(document.getElementById('tourPriceChild').value) || 0,
     max_group_size: parseInt(document.getElementById('tourMaxGroup').value),
     pricing_mode:   gtTiered() ? 'tiered' : 'simple',
-    pricing_tiers:  gtTiered() ? readGtTiers().filter(t => t.price > 0) : [],
+    pricing_tiers:  gtTiered() ? readGtTiers().filter(t =>t.price >0) : [],
     child_price:    Math.max(0, parseFloat(document.getElementById('gtChildPrice').value) || 0),
     child_age_min:  Math.max(0, parseInt(document.getElementById('gtChildMin').value) || 6),
     child_age_max:  Math.max(0, parseInt(document.getElementById('gtChildMax').value) || 12),
@@ -1239,18 +1239,18 @@ async function saveTour() {
     meeting_point:  document.getElementById('tourMeeting').value.trim(),
     // Interactive map data (meeting pin + route waypoints from gd-map.js)
     ...(window._tourMapEditor ? window._tourMapEditor.getData() : {}),
-    includes:       document.getElementById('tourIncludes').value.split(',').map(s => s.trim()).filter(Boolean),
-    highlights:     document.getElementById('tourHighlights').value.split('\n').map(s => s.trim()).filter(Boolean),
-    variants:       TOUR_VARIANTS.filter(v => v.name && v.priceAdult > 0),
-    addons:         TOUR_ADDONS.filter(a => a.name && a.price >= 0),
+    includes:       document.getElementById('tourIncludes').value.split(',').map(s =>s.trim()).filter(Boolean),
+    highlights:     document.getElementById('tourHighlights').value.split('\n').map(s =>s.trim()).filter(Boolean),
+    variants:       TOUR_VARIANTS.filter(v =>v.name && v.priceAdult >0),
+    addons:         TOUR_ADDONS.filter(a =>a.name && a.price >= 0),
     availableDates: TOUR_DATES,
-    itinerary:      TOUR_ITINERARY.filter(d => d.title || d.description),
+    itinerary:      TOUR_ITINERARY.filter(d =>d.title || d.description),
     discountPercent:parseInt(document.getElementById('tourDiscount').value) || 0,
     offerLabel:     document.getElementById('tourOfferLabel').value.trim(),
     offerUntil:     document.getElementById('tourOfferUntil').value || null,
     isPublished:    document.getElementById('tourPublished').checked,
   };
-  if (gtTiered() && !readGtTiers().filter(t => t.price > 0).length) {
+  if (gtTiered() && !readGtTiers().filter(t =>t.price >0).length) {
     toast('أضف شريحة سعر واحدة على الأقل', 'error'); return;
   }
   if (!body.title || !body.destination || (!gtTiered() && !body.price_adult) || !body.description) {
@@ -1300,14 +1300,14 @@ async function loadAnalytics() {
     if (document.getElementById('anPending')) document.getElementById('anPending').textContent = d.pendingEarnings.toFixed(0);
     if (document.getElementById('anPaid'))    document.getElementById('anPaid').textContent    = d.totalEarned.toFixed(0);
     const tEl = document.getElementById('perTourTable');
-    const _esc = window.gdEsc || (s => String(s == null ? '' : s));
-    const _clip = (s, n = 48) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return _esc(s.length > n ? s.slice(0, n).trim() + '…' : s); };
-    if (tEl) tEl.innerHTML = d.perTour.length ? d.perTour.map(t => `
+    const _esc = window.gdEsc || (s =>String(s == null ? '' : s));
+    const _clip = (s, n = 48) =>{ s = String(s || '').replace(/\s+/g, ' ').trim(); return _esc(s.length >n ? s.slice(0, n).trim() + '…' : s); };
+    if (tEl) tEl.innerHTML = d.perTour.length ? d.perTour.map(t =>`
       <tr>
         <td><strong>${_clip(t.title, 60)}</strong><br><small class="text-muted">${_clip(t.destination || '—')} ${t.isPublished ? '' : '<span class="badge bg-secondary" style="font-size:.6rem">DRAFT</span>'}</small></td>
         <td class="text-end">${t.views}</td>
         <td class="text-end fw-700">${t.bookings}</td>
-        <td class="text-end"><span class="badge ${t.conversion > 5 ? 'bg-success' : t.conversion > 0 ? 'bg-warning text-dark' : 'bg-light text-dark'}">${t.conversion}%</span></td>
+        <td class="text-end"><span class="badge ${t.conversion >5 ? 'bg-success' : t.conversion >0 ? 'bg-warning text-dark' : 'bg-light text-dark'}">${t.conversion}%</span></td>
       </tr>`).join('') : '<tr><td colspan="4" class="text-center text-muted py-3">No tours yet.</td></tr>';
   } catch (e) { /* ignore */ }
 }
@@ -1315,12 +1315,12 @@ async function loadAnalytics() {
 // ── Visual analytics (charts) — uses the richer per-guide endpoint ──
 let _anCharts = {};
 function _waitForApex(ms = 4000) {
-  return new Promise(resolve => {
+  return new Promise(resolve =>{
     if (typeof ApexCharts !== 'undefined') return resolve(true);
     const start = Date.now();
-    const t = setInterval(() => {
+    const t = setInterval(() =>{
       if (typeof ApexCharts !== 'undefined') { clearInterval(t); resolve(true); }
-      else if (Date.now() - start > ms) { clearInterval(t); resolve(false); }
+      else if (Date.now() - start >ms) { clearInterval(t); resolve(false); }
     }, 100);
   });
 }
@@ -1331,16 +1331,16 @@ async function loadAnalyticsCharts() {
     if (!j.success) return;
     const d = j.data;
     if (!(await _waitForApex())) return; // CDN blocked/slow — skip silently
-    Object.values(_anCharts).forEach(c => { try { c.destroy(); } catch {} });
+    Object.values(_anCharts).forEach(c =>{ try { c.destroy(); } catch {} });
     _anCharts = {};
 
     // Monthly bookings (bars) + earnings (line)
-    const months = d.monthly.map(m => m.month.slice(2)); // YY-MM
+    const months = d.monthly.map(m =>m.month.slice(2)); // YY-MM
     _anCharts.trend = new ApexCharts(document.querySelector('#anTrendChart'), {
       chart: { height: 250, type: 'line', toolbar: { show: false }, fontFamily: 'inherit' },
       series: [
-        { name: 'Bookings', type: 'column', data: d.monthly.map(m => m.bookings) },
-        { name: 'Earnings (OMR)', type: 'line', data: d.monthly.map(m => m.earnings) },
+        { name: 'Bookings', type: 'column', data: d.monthly.map(m =>m.bookings) },
+        { name: 'Earnings (OMR)', type: 'line', data: d.monthly.map(m =>m.earnings) },
       ],
       stroke: { width: [0, 3], curve: 'smooth' },
       colors: ['#0f7b6c', '#f5b942'],
@@ -1355,8 +1355,8 @@ async function loadAnalyticsCharts() {
     // Rating distribution
     _anCharts.rating = new ApexCharts(document.querySelector('#anRatingChart'), {
       chart: { height: 250, type: 'bar', toolbar: { show: false }, fontFamily: 'inherit' },
-      series: [{ name: 'Reviews', data: d.ratingDist.map(x => x.count) }],
-      xaxis: { categories: d.ratingDist.map(x => x.star + '★') },
+      series: [{ name: 'Reviews', data: d.ratingDist.map(x =>x.count) }],
+      xaxis: { categories: d.ratingDist.map(x =>x.star + '★') },
       colors: ['#f5b942'],
       plotOptions: { bar: { distributed: false, borderRadius: 4, horizontal: false } },
       dataLabels: { enabled: true },
@@ -1372,9 +1372,9 @@ async function loadAnalyticsCharts() {
     const dest = d.topDestinations;
     const destEl = document.querySelector('#anDestChart');
     if (dest.length) {
-      const esc = window.gdEsc || (s => String(s == null ? '' : s));
-      const max = Math.max(...dest.map(x => x.count), 1);
-      destEl.innerHTML = dest.map(x => {
+      const esc = window.gdEsc || (s =>String(s == null ? '' : s));
+      const max = Math.max(...dest.map(x =>x.count), 1);
+      destEl.innerHTML = dest.map(x =>{
         const name = String(x.destination || '—').replace(/\s+/g, ' ').trim();
         const pct  = Math.round((x.count / max) * 100);
         return `<div style="margin-bottom:12px">
@@ -1401,20 +1401,20 @@ async function loadEarnings() {
     const d = await r.json();
     if (!d.success) return;
     const w = d.wallet;
-    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = _f3(v); };
+    const set = (id, v) =>{ const el = document.getElementById(id); if (el) el.textContent = _f3(v); };
     set('walAvailable', w.available); set('walPending', w.pending);
     set('walPaidOut', w.paidOut); set('walLifetime', w.lifetimeNet);
 
     const feeNote = document.getElementById('accFeeNote');
     if (feeNote) feeNote.textContent =
       (I18N.t('acc_fee_note') || 'Platform fee') + `: ${(w.commissionRate * 100).toFixed(0)}%`
-      + (w.vatRate > 0 ? ` · VAT ${(w.vatRate * 100).toFixed(0)}%` : '');
+      + (w.vatRate >0 ? ` · VAT ${(w.vatRate * 100).toFixed(0)}%` : '');
 
     // Month dropdown for statements
     const sel = document.getElementById('accMonth');
     if (sel) {
       sel.innerHTML = (d.months.length ? d.months : [new Date().toISOString().slice(0, 7)])
-        .map(m => `<option value="${m}">${m}</option>`).join('');
+        .map(m =>`<option value="${m}">${m}</option>`).join('');
     }
 
     // Ledger
@@ -1423,7 +1423,7 @@ async function loadEarnings() {
       body.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-3">${I18N.t('acc_empty') || 'No paid bookings yet.'}</td></tr>`;
       return;
     }
-    body.innerHTML = d.ledger.map(row => `
+    body.innerHTML = d.ledger.map(row =>`
       <tr>
         <td class="small" style="font-family:monospace">${row.invoiceNo}</td>
         <td class="small">${new Date(row.date).toLocaleDateString('en-GB')}</td>
@@ -1523,14 +1523,14 @@ async function loadBookings() {
     ALL_BOOKINGS = d.bookings || [];
 
     const today = new Date().toISOString().slice(0, 10);
-    const pending    = ALL_BOOKINGS.filter(b => b.status === 'pending' || b.status === 'quoted');
-    const inProgress = ALL_BOOKINGS.filter(b => b.status === 'in_progress');
-    const confirmed  = ALL_BOOKINGS.filter(b => b.status === 'confirmed' && b.tourDate >= today);
-    const past       = ALL_BOOKINGS.filter(b => b.status === 'completed' || (b.status === 'confirmed' && b.tourDate < today) || b.status === 'cancelled');
+    const pending    = ALL_BOOKINGS.filter(b =>b.status === 'pending' || b.status === 'quoted');
+    const inProgress = ALL_BOOKINGS.filter(b =>b.status === 'in_progress');
+    const confirmed  = ALL_BOOKINGS.filter(b =>b.status === 'confirmed' && b.tourDate >= today);
+    const past       = ALL_BOOKINGS.filter(b =>b.status === 'completed' || (b.status === 'confirmed' && b.tourDate < today) || b.status === 'cancelled');
 
     document.getElementById('statTotal').textContent = ALL_BOOKINGS.length;
     document.getElementById('statPending').textContent = pending.length;
-    const revenue = ALL_BOOKINGS.filter(b => b.status !== 'cancelled').reduce((s, b) => s + b.totalAmount, 0);
+    const revenue = ALL_BOOKINGS.filter(b =>b.status !== 'cancelled').reduce((s, b) =>s + b.totalAmount, 0);
     document.getElementById('statRevenue').textContent = revenue.toFixed(0);
     document.getElementById('statRating').textContent = GUIDE.rating ? GUIDE.rating + ' ★' : I18N.t('na_lbl');
 
@@ -1543,7 +1543,7 @@ async function loadBookings() {
 
 function bookingCard(b, actions = '', displayAmount) {
   const durationLabel = b.duration === 'half' ? I18N.t('half_day_lbl') : I18N.t('full_day_lbl');
-  const pLabel = b.participants > 1 ? I18N.t('persons_lbl') : I18N.t('person_lbl');
+  const pLabel = b.participants >1 ? I18N.t('persons_lbl') : I18N.t('person_lbl');
   const statusLabel = I18N.t('status_' + b.status) || b.status;
   const amount = displayAmount != null ? displayAmount : b.totalAmount;
   return `
@@ -1570,7 +1570,7 @@ function renderPending(list) {
     el.innerHTML = `<div class="empty-state" style="padding:20px"><div class="icon"><i class="bi bi-inbox" aria-hidden="true"></i></div><p class="text-muted small">${I18N.t('no_pending')}</p></div>`;
     return;
   }
-  el.innerHTML = list.map(b => {
+  el.innerHTML = list.map(b =>{
     if (b.status === 'quoted') {
       // Already priced — waiting for the tourist to accept. Guide may re-price.
       return bookingCard(b, `
@@ -1597,7 +1597,7 @@ function renderPending(list) {
           </div>
           <span class="status-badge status-${b.status}">${I18N.t('status_' + b.status) || b.status}</span>
         </div>
-        <div class="small text-muted mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> ${formatDate(b.tourDate)} &nbsp;·&nbsp; <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${b.destination} &nbsp;·&nbsp; ${b.participants} ${b.participants > 1 ? I18N.t('persons_lbl') : I18N.t('person_lbl')}</div>
+        <div class="small text-muted mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> ${formatDate(b.tourDate)} &nbsp;·&nbsp; <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${b.destination} &nbsp;·&nbsp; ${b.participants} ${b.participants >1 ? I18N.t('persons_lbl') : I18N.t('person_lbl')}</div>
         ${b.specialRequests ? `<div class="small text-muted mb-2"><i class="bi bi-chat-dots" aria-hidden="true"></i> "${b.specialRequests}"</div>` : ''}
         <div class="border-top pt-2 mt-2">
           <label class="form-label small fw-600 mb-1">${I18N.t('set_price_lbl') || '<i class="bi bi-cash-coin" aria-hidden="true"></i> حدّد سعر الرحلة (OMR)'}</label>
@@ -1637,18 +1637,18 @@ function quotePrompt(id, current) {
     method: 'PATCH', credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ amount }),
-  }).then(r => r.json()).then(d => {
+  }).then(r =>r.json()).then(d =>{
     if (!d.success) throw new Error(d.message);
     toast(I18N.t('offer_sent') || '✓ تم إرسال العرض للسائح', 'success');
     loadBookings();
-  }).catch(e => toast(e.message, 'error'));
+  }).catch(e =>toast(e.message, 'error'));
 }
 
 function renderInProgress(list) {
   const el = document.getElementById('inProgressList');
   if (!el) return;
   if (!list.length) { el.innerHTML = ''; return; }
-  el.innerHTML = list.map(b => bookingCard(b, `
+  el.innerHTML = list.map(b =>bookingCard(b, `
     <button class="btn btn-sm btn-verify" data-act-click="updateStatus__a0_a1_this" data-a0="${b.id}" data-a1="completed">${I18N.t('end_trip_btn') || '<i class="bi bi-flag" aria-hidden="true"></i> End Trip'}</button>
   `)).join('');
 }
@@ -1661,7 +1661,7 @@ function renderConfirmed(list) {
   }
   // Can guide START this trip? (must be within 1 day of tourDate)
   const now = Date.now();
-  el.innerHTML = list.map(b => {
+  el.innerHTML = list.map(b =>{
     const tripDate = new Date(b.tourDate).getTime();
     const dayBefore = tripDate - 24*60*60*1000;
     const canStart = now >= dayBefore;
@@ -1677,7 +1677,7 @@ function renderPast(list) {
     el.innerHTML = `<div class="text-muted small text-center py-2">${I18N.t('no_past')}</div>`;
     return;
   }
-  el.innerHTML = list.slice(0, 5).map(b => bookingCard(b)).join('');
+  el.innerHTML = list.slice(0, 5).map(b =>bookingCard(b)).join('');
 }
 
 let _statusBusy = false;
@@ -1696,9 +1696,9 @@ async function updateStatus(id, status, btn) {
   _statusBusy = true;
   const row = btn ? btn.closest('.booking-card, .card, [data-bk]') : null;
   const siblings = row ? row.querySelectorAll('button') : (btn ? [btn] : []);
-  siblings.forEach(b => { b.disabled = true; });
+  siblings.forEach(b =>{ b.disabled = true; });
   const orig = btn ? btn.innerHTML : '';
-  if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> …';
+  if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>…';
 
   try {
     const r = await fetch(`/api/bookings/${id}/status`, {
@@ -1706,13 +1706,13 @@ async function updateStatus(id, status, btn) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
     });
-    const d = await r.json().catch(() => ({}));
+    const d = await r.json().catch(() =>({}));
     if (!r.ok) throw new Error(d.message || 'تعذّر تحديث الحالة');
     toast(I18N.t('status_' + status) + ' ✓', 'success');
     await loadBookings();                  // re-render replaces the buttons
   } catch (e) {
     toast(e.message, 'error');
-    siblings.forEach(b => { b.disabled = false; });
+    siblings.forEach(b =>{ b.disabled = false; });
     if (btn) btn.innerHTML = orig;
   } finally {
     _statusBusy = false;
@@ -1747,17 +1747,17 @@ function addSlot() {
   const end = timeAdd(start, dur);
   // Prevent overlap with existing slots on same date
   const conflict = SLOTS.find(s =>
-    s.date === date && start < s.endTime && end > s.startTime
+    s.date === date && start < s.endTime && end >s.startTime
   );
   if (conflict) return toast(`يتعارض مع موعد ${conflict.startTime}–${conflict.endTime}`, 'error');
 
   SLOTS.push({ id: Date.now().toString(36), date, startTime: start, endTime: end, durationMin: dur, price });
-  SLOTS.sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
+  SLOTS.sort((a, b) =>a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime));
   renderSlots();
 }
 
 function removeSlot(id) {
-  SLOTS = SLOTS.filter(s => s.id !== id);
+  SLOTS = SLOTS.filter(s =>s.id !== id);
   renderSlots();
 }
 
@@ -1771,11 +1771,11 @@ function renderSlots() {
 
   // Group by date
   const byDate = {};
-  SLOTS.forEach(s => { (byDate[s.date] = byDate[s.date] || []).push(s); });
+  SLOTS.forEach(s =>{ (byDate[s.date] = byDate[s.date] || []).push(s); });
 
-  list.innerHTML = Object.entries(byDate).map(([date, slots]) => {
+  list.innerHTML = Object.entries(byDate).map(([date, slots]) =>{
     const dateLabel = new Date(date + 'T00:00:00').toLocaleDateString('ar-OM', { weekday:'short', day:'numeric', month:'short' });
-    const rows = slots.map(s => `
+    const rows = slots.map(s =>`
       <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0">
         <span class="small fw-600">${s.startTime} – ${s.endTime} <span class="text-muted">(${fmtDuration(s.durationMin)})</span></span>
         <span style="display:flex;align-items:center;gap:8px">
@@ -1819,7 +1819,7 @@ async function loadTripRequests() {
       return;
     }
     const locale = I18N.lang === 'ar' ? 'ar-OM' : 'en-GB';
-    el.innerHTML = list.slice(0, 5).map(t => `
+    el.innerHTML = list.slice(0, 5).map(t =>`
       <div class="trip-request-card">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
@@ -1876,7 +1876,7 @@ function renderGuideReviews() {
     return;
   }
   const locale = I18N.lang === 'ar' ? 'ar-OM' : 'en-GB';
-  el.innerHTML = GUIDE_REVIEWS.map(r => `
+  el.innerHTML = GUIDE_REVIEWS.map(r =>`
     <div style="border:1px solid #eef0f4;border-radius:12px;padding:14px;margin-bottom:10px">
       <div class="d-flex justify-content-between align-items-center mb-1">
         <span class="fw-700">${gdEsc(r.touristName || 'سائح')}</span>
@@ -1921,15 +1921,15 @@ let ASSET_PENDING_PHOTOS = []; // { file, previewUrl } before upload
 let ASSET_EDITING_ID = null;   // ID of asset being edited (null = add mode)
 let ASSET_KEPT_PHOTOS = [];    // existing photo URLs kept during edit
 
-const ASSET_ICONS  = { car:'<i class="bi bi-car-front" aria-hidden="true"></i>', boat:'<i class="bi bi-water" aria-hidden="true"></i>', yacht:'🛥️', camp:'<i class="bi bi-house" aria-hidden="true"></i>', bike:'🏍️', other:'<i class="bi bi-stars" aria-hidden="true"></i>' };
+const ASSET_ICONS  = { car:'<i class="bi bi-car-front" aria-hidden="true"></i> ', boat:'<i class="bi bi-water" aria-hidden="true"></i> ', yacht:'<i class="bi bi-tsunami" aria-hidden="true"></i> ', camp:'<i class="bi bi-house" aria-hidden="true"></i> ', bike:'<i class="bi bi-bicycle" aria-hidden="true"></i> ', other:'<i class="bi bi-stars" aria-hidden="true"></i> ' };
 const ASSET_LABELS = { car:'سيارة', boat:'قارب', yacht:'يخت', camp:'مخيم', bike:'دراجة', other:'أخرى' };
 
 document.getElementById('assetPhotosInput').addEventListener('change', function() {
   ASSET_PENDING_PHOTOS = [];
   const prev = document.getElementById('assetPhotosPreviews');
   // Keep existing-photo previews, only replace new-upload rows
-  prev.querySelectorAll('.new-upload-preview').forEach(el => el.remove());
-  Array.from(this.files).slice(0, 5).forEach(file => {
+  prev.querySelectorAll('.new-upload-preview').forEach(el =>el.remove());
+  Array.from(this.files).slice(0, 5).forEach(file =>{
     const url = URL.createObjectURL(file);
     ASSET_PENDING_PHOTOS.push({ file, previewUrl: url });
     const img = document.createElement('img');
@@ -1956,7 +1956,7 @@ function _resetAssetForm() {
 }
 
 function editAsset(id) {
-  const a = ASSETS.find(x => x.id === id);
+  const a = ASSETS.find(x =>x.id === id);
   if (!a) return;
   ASSET_EDITING_ID  = id;
   ASSET_KEPT_PHOTOS = [...(a.photos || [])];
@@ -1970,7 +1970,7 @@ function editAsset(id) {
   // Show kept photos with remove buttons
   const prev = document.getElementById('assetPhotosPreviews');
   prev.innerHTML = '';
-  ASSET_KEPT_PHOTOS.forEach((url, i) => {
+  ASSET_KEPT_PHOTOS.forEach((url, i) =>{
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;display:inline-block';
     wrap.innerHTML = `
@@ -1994,7 +1994,7 @@ function removeKeptPhoto(index) {
   const prev = document.getElementById('assetPhotosPreviews');
   const newUploads = Array.from(prev.querySelectorAll('.new-upload-preview'));
   prev.innerHTML = '';
-  ASSET_KEPT_PHOTOS.forEach((url, i) => {
+  ASSET_KEPT_PHOTOS.forEach((url, i) =>{
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:relative;display:inline-block';
     wrap.innerHTML = `
@@ -2002,7 +2002,7 @@ function removeKeptPhoto(index) {
       <button data-act-click="removeKeptPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;line-height:1">✕</button>`;
     prev.appendChild(wrap);
   });
-  newUploads.forEach(el => prev.appendChild(el));
+  newUploads.forEach(el =>prev.appendChild(el));
 }
 
 function cancelEditAsset() { _resetAssetForm(); }
@@ -2043,7 +2043,7 @@ async function updateAsset() {
   if (!title) return toast('أدخل اسم الميزة', 'error');
   const newPhotos = await _uploadPendingPhotos();
   const photos = [...ASSET_KEPT_PHOTOS, ...newPhotos];
-  ASSETS = ASSETS.map(a => a.id === ASSET_EDITING_ID
+  ASSETS = ASSETS.map(a =>a.id === ASSET_EDITING_ID
     ? { ...a, type, title, description: desc, photos }
     : a);
   renderAssets();
@@ -2052,7 +2052,7 @@ async function updateAsset() {
 }
 
 async function removeAsset(id) {
-  ASSETS = ASSETS.filter(a => a.id !== id);
+  ASSETS = ASSETS.filter(a =>a.id !== id);
   if (ASSET_EDITING_ID === id) _resetAssetForm();
   renderAssets();
   await saveAssets({ silent: false, msg: '✓ تم الحذف' });
@@ -2064,9 +2064,9 @@ function renderAssets() {
     list.innerHTML = '<div class="text-muted small text-center py-3">لم تُضف أي ميزة بعد</div>';
     return;
   }
-  list.innerHTML = ASSETS.map(a => `
+  list.innerHTML = ASSETS.map(a =>`
     <div style="background:#fff;border:1px solid ${ASSET_EDITING_ID===a.id?'#0f7b6c':'#d0ede8'};border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start">
-      <div style="font-size:2.2rem;line-height:1">${ASSET_ICONS[a.type]||'<i class="bi bi-stars" aria-hidden="true"></i>'}</div>
+      <div style="font-size:2.2rem;line-height:1">${ASSET_ICONS[a.type]||'<i class="bi bi-stars" aria-hidden="true"></i> '}</div>
       <div style="flex:1">
         <div class="fw-700 mb-1">${ASSET_LABELS[a.type]||a.type} — ${a.title}</div>
         ${a.description ? `<div class="small text-muted mb-2">${a.description}</div>` : ''}
@@ -2096,7 +2096,7 @@ async function saveAssets(opts = {}) {
   } catch (e) { toast(e.message || 'فشل الحفظ', 'error'); }
 }
 
-window.onLangChange = () => {
+window.onLangChange = () =>{
   if (GUIDE) {
     renderGuideHeader();
     buildCalendar();
@@ -2123,7 +2123,7 @@ function guideInitMessages() {
     tickClass:   'g-tick',
     badgeId:     'guideMsgBadge',
     bubbleMaxPx: 180,
-    toast:       (m, l) => toast(m, l),
+    toast:       (m, l) =>toast(m, l),
   });
 }
 function guideLoadConvos()     { return GUIDE_MSG && GUIDE_MSG.loadConvos(); }

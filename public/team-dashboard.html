@@ -62,10 +62,10 @@
         <div class="row g-2">
           <div class="col-6"><label class="form-label small fw-600">التصنيف</label>
             <select class="form-select" id="fCategory">
-              <option value="cultural">🎭 ثقافيّة</option><option value="sports">⚽ رياضيّة</option>
-              <option value="music">🎵 موسيقيّة</option><option value="adventure">🏔️ مغامرات</option>
-              <option value="kids">🧒 أطفال</option><option value="food">🍽️ طعام</option>
-              <option value="arts">🎨 فنون</option><option value="other">📦 أخرى</option>
+              <option value="cultural">ثقافيّة</option><option value="sports">رياضيّة</option>
+              <option value="music">موسيقيّة</option><option value="adventure">مغامرات</option>
+              <option value="kids">أطفال</option><option value="food">طعام</option>
+              <option value="arts">فنون</option><option value="other">أخرى</option>
             </select>
           </div>
           <div class="col-6"><label class="form-label small fw-600">المحافظة</label><input class="form-control" id="fGov"></div>
@@ -76,10 +76,10 @@
         <div class="mt-2"><label class="form-label small fw-600">الهاتف / واتساب</label><input class="form-control" id="fPhone"></div>
         <h6 class="fw-700 mt-3 mb-2">روابط التواصل</h6>
         <div class="row g-2">
-          <div class="col-6"><input class="form-control form-control-sm" id="sInstagram" placeholder="📷 Instagram"></div>
-          <div class="col-6"><input class="form-control form-control-sm" id="sYoutube" placeholder="▶️ YouTube"></div>
-          <div class="col-6"><input class="form-control form-control-sm" id="sTiktok" placeholder="🎵 TikTok"></div>
-          <div class="col-6"><input class="form-control form-control-sm" id="sWebsite" placeholder="🌐 Website"></div>
+          <div class="col-6"><input class="form-control form-control-sm" id="sInstagram" placeholder=" Instagram"></div>
+          <div class="col-6"><input class="form-control form-control-sm" id="sYoutube" placeholder="▶ YouTube"></div>
+          <div class="col-6"><input class="form-control form-control-sm" id="sTiktok" placeholder=" TikTok"></div>
+          <div class="col-6"><input class="form-control form-control-sm" id="sWebsite" placeholder=" Website"></div>
         </div>
         <button class="btn btn-teal w-100 mt-3" data-act-click="saveProfile" id="saveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ الملف</button>
         <div class="small text-muted mt-2" id="profMsg"></div>
@@ -118,10 +118,10 @@
           <div class="col-md-8"><label class="form-label small fw-600">عنوان الفعاليّة *</label><input class="form-control" id="evTitle"></div>
           <div class="col-md-4"><label class="form-label small fw-600">التصنيف</label>
             <select class="form-select" id="evCategory">
-              <option value="cultural">🎭 ثقافيّة</option><option value="sports">⚽ رياضيّة</option>
-              <option value="music">🎵 موسيقيّة</option><option value="adventure">🏔️ مغامرات</option>
-              <option value="kids">🧒 أطفال</option><option value="food">🍽️ طعام</option>
-              <option value="arts">🎨 فنون</option><option value="other">📦 أخرى</option>
+              <option value="cultural">ثقافيّة</option><option value="sports">رياضيّة</option>
+              <option value="music">موسيقيّة</option><option value="adventure">مغامرات</option>
+              <option value="kids">أطفال</option><option value="food">طعام</option>
+              <option value="arts">فنون</option><option value="other">أخرى</option>
             </select>
           </div>
           <div class="col-md-4"><label class="form-label small fw-600">التاريخ</label><input class="form-control" id="evDate" type="date"></div>
@@ -165,7 +165,7 @@ gdAction("openEvent__a0", function (e, d) { openEvent(d.a0); });
 gdAction("delEvent__a0", function (e, d) { delEvent(d.a0); });
 
 let TEAM = null, EVENTS = [];
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s =>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function doLogout(){ fetch('/api/auth/logout',{method:'POST',credentials:'include'}).finally(()=>location.href='/login.html'); }
 
 async function init(){
@@ -216,7 +216,7 @@ async function saveProfile(){
     const d=await r.json();
     const m=document.getElementById('profMsg');
     if(r.ok&&d.success){ m.textContent='✓ حُفظ'; m.style.color='#16a34a'; TEAM={...TEAM,...body}; }
-    else { m.textContent='⚠️ '+(d.message||'خطأ'); m.style.color='#dc2626'; }
+    else { m.textContent=' '+(d.message||'خطأ'); m.style.color='#dc2626'; }
   }catch(e){}finally{ btn.disabled=false; }
 }
 
@@ -229,7 +229,7 @@ async function uploadPhoto(inp){
   if(d.success){ TEAM.photo=d.photo; document.getElementById('teamPhoto').style.backgroundImage=`url('${d.photo}')`; document.getElementById('teamPhoto').textContent=''; }
 }
 
-const CAT_LABEL={cultural:'🎭 ثقافيّة',sports:'⚽ رياضيّة',music:'🎵 موسيقيّة',adventure:'🏔️ مغامرات',kids:'🧒 أطفال',food:'🍽️ طعام',arts:'🎨 فنون',other:'📦 أخرى'};
+const CAT_LABEL={cultural:'<i class="bi bi-mask" aria-hidden="true"></i> ثقافيّة',sports:'<i class="bi bi-trophy" aria-hidden="true"></i> رياضيّة',music:'<i class="bi bi-music-note-beamed" aria-hidden="true"></i> موسيقيّة',adventure:'<i class="bi bi-signpost-2-fill" aria-hidden="true"></i> مغامرات',kids:'<i class="bi bi-person-arms-up" aria-hidden="true"></i> أطفال',food:'<i class="bi bi-cup-hot-fill" aria-hidden="true"></i> طعام',arts:'<i class="bi bi-palette-fill" aria-hidden="true"></i> فنون',other:'<i class="bi bi-box-seam" aria-hidden="true"></i> أخرى'};
 async function loadEvents(){
   try{
     const r=await fetch('/api/teams/me/events',{credentials:'include'});
@@ -240,7 +240,7 @@ async function loadEvents(){
     el.innerHTML='<div class="row g-3">'+EVENTS.map(e=>`
       <div class="col-md-6">
         <div class="ev-card">
-          <div class="cover" ${e.coverImage?`style="background-image:url('${esc(e.coverImage)}')"`:''}>${e.coverImage?'':'<i class="bi bi-ticket-perforated" aria-hidden="true"></i>'}</div>
+          <div class="cover" ${e.coverImage?`style="background-image:url('${esc(e.coverImage)}')"`:''}>${e.coverImage?'':'<i class="bi bi-ticket-perforated" aria-hidden="true"></i> '}</div>
           <div class="p-3">
             <div class="d-flex justify-content-between align-items-start">
               <strong>${esc(e.title)}</strong>
@@ -276,7 +276,7 @@ function openEvent(id){
   document.getElementById('evPublished').checked=e?!!e.isPublished:false;
   EV_COVER = e?(e.coverImage||''):'';
   const cv=document.getElementById('evCover');
-  if(EV_COVER){ cv.style.backgroundImage=`url('${EV_COVER}')`; cv.textContent=''; } else { cv.style.backgroundImage=''; cv.textContent='🖼️'; }
+  if(EV_COVER){ cv.style.backgroundImage=`url('${EV_COVER}')`; cv.textContent=''; } else { cv.style.backgroundImage=''; cv.textContent=''; }
   new bootstrap.Modal(document.getElementById('evModal')).show();
 }
 async function uploadCover(inp){

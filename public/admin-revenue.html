@@ -12,7 +12,7 @@
   /* ─────────────────────────────────────────────────────────────
      Revenue dashboard — self-contained design system (no Bootstrap).
      Dark by default (finance dashboards read better dark); the
-     ☀️/🌙 toggle flips to a light theme and persists the choice.
+     <i class="bi bi-sun-fill" aria-hidden="true"></i> /<i class="bi bi-moon-stars-fill" aria-hidden="true"></i> toggle flips to a light theme and persists the choice.
      ───────────────────────────────────────────────────────────── */
   :root {
     --bg:        #0e1525;
@@ -180,7 +180,7 @@
 
   <!-- ── Top bar ── -->
   <div class="topbar no-print">
-    <div class="brand"><img src="/logo.png" alt="Guideon"> لوحة الإيرادات</div>
+    <div class="brand"><img src="/logo.png" alt="Guideon">لوحة الإيرادات</div>
     <div class="spacer"></div>
     <div class="seg" id="periodSeg">
       <button data-period="today">اليوم</button>
@@ -252,9 +252,9 @@ let DATA = null;
 let FIN = { expTotal: 0, exp30: 0, recurringMonthly: 0, netProfit: 0, netGross: 0, margin: 0, byCategory: [], count: 0 };
 let EXPENSES = [];
 let CAT_LABELS = {
-  salary: '💼 راتب', discount: '🏷️ خصم', marketing: '📢 تسويق', operational: '⚙️ تشغيلي',
-  rent: '🏢 إيجار', software: '💻 برمجيّات', refund: '↩️ استرداد',
-  commission_payout: '🤝 دفعة مزوّد', tax: '🧾 ضرائب', other: '📦 أخرى',
+  salary: '<i class="bi bi-briefcase-fill" aria-hidden="true"></i> راتب', discount: '<i class="bi bi-tag-fill" aria-hidden="true"></i> خصم', marketing: '<i class="bi bi-megaphone-fill" aria-hidden="true"></i> تسويق', operational: '<i class="bi bi-gear-fill" aria-hidden="true"></i> تشغيلي',
+  rent: '<i class="bi bi-building" aria-hidden="true"></i> إيجار', software: '<i class="bi bi-laptop" aria-hidden="true"></i> برمجيّات', refund: '↩ استرداد',
+  commission_payout: '<i class="bi bi-people-fill" aria-hidden="true"></i> دفعة مزوّد', tax: '<i class="bi bi-receipt" aria-hidden="true"></i> ضرائب', other: '<i class="bi bi-box-seam" aria-hidden="true"></i> أخرى',
 };
 let CHARTS = {};
 let CURRENT_PERIOD = '7';
@@ -262,10 +262,10 @@ let CURRENT_TAB = 'overview';
 let TREASURY = null;
 let TXN_SORT = { key: 'date', dir: 'desc' };
 
-const fmt   = (n) => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-const fmt0  = (n) => (Number(n) || 0).toLocaleString('en-US');
-const esc   = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const omr   = (n) => `<span class="money">${fmt(n)}</span> <small style="color:var(--muted);font-weight:700">ر.ع</small>`;
+const fmt   = (n) =>(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+const fmt0  = (n) =>(Number(n) || 0).toLocaleString('en-US');
+const esc   = (s) =>String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const omr   = (n) =>`<span class="money">${fmt(n)}</span> <small style="color:var(--muted);font-weight:700">ر.ع</small>`;
 
 /* ════════════════════════ Theme ════════════════════════ */
 function toggleTheme() {
@@ -274,7 +274,7 @@ function toggleTheme() {
   if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
   else document.documentElement.removeAttribute('data-theme');
   localStorage.setItem('rev_theme', next);
-  document.getElementById('themeBtn').textContent = next === 'light' ? '🌙' : '☀️';
+  document.getElementById('themeBtn').textContent = next === 'light' ? '' : '';
   // Re-render charts with new palette
   if (DATA) renderCharts();
 }
@@ -304,7 +304,7 @@ async function loadAll(force) {
     document.getElementById('app').innerHTML =
       `<div class="empty"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ${esc(e.message)}<br><br><button class="btn" data-act-click="loadAll__bool0" data-a0="true">إعادة المحاولة</button></div>`;
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث'; }
+    if (btn) { btn.disabled = false; btn.textContent = ' تحديث'; }
   }
 }
 
@@ -312,7 +312,7 @@ async function loadAll(force) {
 function render() {
   const o = DATA.overview;
   const themeBtn = document.getElementById('themeBtn');
-  themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '🌙' : '☀️';
+  themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '' : '';
 
   const periodRev = { today: o.revToday, '7': o.rev7, '30': o.rev30, '365': o.rev365 }[CURRENT_PERIOD];
   const periodGrowth = CURRENT_PERIOD === '30' ? o.growth30 : (CURRENT_PERIOD === '7' ? o.growth7 : null);
@@ -333,25 +333,25 @@ function render() {
       ${kpiCard('<i class="bi bi-cash-coin" aria-hidden="true"></i> إجمالي الإيرادات', omr(o.revTotal), null, 'كلّ العمليّات المدفوعة')}
       ${kpiCard('<i class="bi bi-calendar-event" aria-hidden="true"></i> إيراد الفترة', omr(periodRev), periodGrowth, periodLabel())}
       ${kpiCard('<i class="bi bi-receipt" aria-hidden="true"></i> عدد العمليّات', fmt0(o.txnCount), null, `معلّقة: ${fmt0(o.pendingPay)} · ملغاة: ${fmt0(o.cancelled)}`)}
-      ${kpiCard('📊 متوسّط قيمة الطلب', omr(o.aov), null, 'Average Order Value')}
-      ${kpiCard('🏦 أرباح المنصّة', omr(o.platformEarnings), null, `عمولة ${(DATA.commissionRate*100).toFixed(0)}%`)}
+      ${kpiCard('<i class="bi bi-bar-chart-fill" aria-hidden="true"></i> متوسّط قيمة الطلب', omr(o.aov), null, 'Average Order Value')}
+      ${kpiCard('<i class="bi bi-bank" aria-hidden="true"></i> أرباح المنصّة', omr(o.platformEarnings), null, `عمولة ${(DATA.commissionRate*100).toFixed(0)}%`)}
       ${kpiCard('<i class="bi bi-people-fill" aria-hidden="true"></i> مستحقّات المزوّدين', omr(o.providerPayouts), null, 'بعد خصم العمولة')}
     </div>
 
     <!-- Financial bottom line -->
     <div class="kpis">
       ${kpiCard('<i class="bi bi-cash-stack" aria-hidden="true"></i> إجمالي المصروفات', omr(FIN.expTotal), null, `${fmt0(FIN.count)} بند · آخر 30 يوم: ${fmt(FIN.exp30)}`)}
-      ${kpiCard('🔁 مصروفات شهريّة متكرّرة', omr(FIN.recurringMonthly), null, 'رواتب · إيجار · اشتراكات')}
-      ${netCard('📈 صافي الربح', FIN.netProfit, `أرباح المنصّة − المصروفات · هامش ${FIN.margin}%`)}
+      ${kpiCard('<i class="bi bi-arrow-repeat" aria-hidden="true"></i> مصروفات شهريّة متكرّرة', omr(FIN.recurringMonthly), null, 'رواتب · إيجار · اشتراكات')}
+      ${netCard('<i class="bi bi-graph-up" aria-hidden="true"></i> صافي الربح', FIN.netProfit, `أرباح المنصّة − المصروفات · هامش ${FIN.margin}%`)}
       ${netCard('<i class="bi bi-calculator" aria-hidden="true"></i> الصافي الإجمالي', FIN.netGross, 'إجمالي الإيراد − المصروفات')}
     </div>
 
     <!-- Alerts -->
     <div class="panel">
       <div class="panel-head"><h3><i class="bi bi-bell" aria-hidden="true"></i> التنبيهات الذكيّة</h3></div>
-      ${DATA.alerts.map(a => `
+      ${DATA.alerts.map(a =>`
         <div class="alert ${a.level}">
-          <span class="ico">${{danger:'🚨',warning:'⚠️',success:'🎉',info:'✅'}[a.level]||'ℹ️'}</span>
+          <span class="ico">${{danger:'<i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> ',warning:'<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> ',success:'<i class="bi bi-stars" aria-hidden="true"></i> ',info:'<i class="bi bi-check-circle-fill" aria-hidden="true"></i> '}[a.level]||'ℹ'}</span>
           <span>${esc(a.message)}</span>
         </div>`).join('')}
     </div>
@@ -369,7 +369,7 @@ function render() {
         <div id="chartRevenue"></div>
       </div>
       <div class="panel">
-        <h3>🥧 الإيرادات حسب المصدر</h3>
+        <h3><i class="bi bi-pie-chart-fill" aria-hidden="true"></i> الإيرادات حسب المصدر</h3>
         <div class="sub">أفراد مقابل شركات</div>
         <div id="chartSource"></div>
       </div>
@@ -380,12 +380,12 @@ function render() {
       <div class="panel">
         <h3><i class="bi bi-trophy" aria-hidden="true"></i> أعلى المزوّدين دخلاً</h3>
         <div class="sub">أفضل 10 حسب الإيراد المدفوع</div>
-        <div id="topEarners">${barList(DATA.topEarners.map(e => ({ name: e.name, value: e.revenue, meta: `${e.txns} عمليّة · ${e.type === 'company' ? 'شركة' : 'مرشد'}` })))}</div>
+        <div id="topEarners">${barList(DATA.topEarners.map(e =>({ name: e.name, value: e.revenue, meta: `${e.txns} عمليّة · ${e.type === 'company' ? 'شركة' : 'مرشد'}` })))}</div>
       </div>
       <div class="panel">
         <h3><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> الإيرادات حسب الوجهة</h3>
         <div class="sub">أفضل 10 وجهات</div>
-        <div id="byDest">${barList(DATA.byDestination.map(e => ({ name: e.destination, value: e.revenue })))}</div>
+        <div id="byDest">${barList(DATA.byDestination.map(e =>({ name: e.destination, value: e.revenue })))}</div>
       </div>
     </div>
 
@@ -396,7 +396,7 @@ function render() {
         <div class="sub">التوزيع حسب البوّابة</div>
         <div id="chartMethods"></div>
         <div style="margin-top:14px">
-          ${DATA.methods.map(m => `
+          ${DATA.methods.map(m =>`
             <div class="bar-row">
               <span class="nm">${esc(m.method)}</span>
               <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
@@ -407,7 +407,7 @@ function render() {
         </div>
       </div>
       <div class="panel">
-        <h3>♻️ الاشتراكات المتكرّرة (MRR)</h3>
+        <h3><i class="bi bi-recycle" aria-hidden="true"></i> الاشتراكات المتكرّرة (MRR)</h3>
         <div class="sub">${esc(DATA.subscriptions.note)}</div>
         <div class="empty" style="padding:40px 20px">
           <div style="font-size:2.4rem;margin-bottom:8px"><i class="bi bi-receipt" aria-hidden="true"></i></div>
@@ -435,16 +435,16 @@ function render() {
           <div>
             <label class="explbl">التصنيف</label>
             <select id="expCategory" class="expinput">
-              <option value="salary"><i class="bi bi-briefcase" aria-hidden="true"></i> راتب</option>
-              <option value="discount"><i class="bi bi-tag" aria-hidden="true"></i> خصم / كوبون</option>
-              <option value="marketing"><i class="bi bi-megaphone" aria-hidden="true"></i> تسويق وإعلانات</option>
-              <option value="operational"><i class="bi bi-gear" aria-hidden="true"></i> تشغيلي</option>
-              <option value="rent"><i class="bi bi-building" aria-hidden="true"></i> إيجار</option>
-              <option value="software"><i class="bi bi-laptop" aria-hidden="true"></i> برمجيّات / اشتراكات</option>
-              <option value="refund"><i class="bi bi-arrow-return-left" aria-hidden="true"></i> استرداد</option>
-              <option value="commission_payout"><i class="bi bi-people-fill" aria-hidden="true"></i> دفعة لمزوّد</option>
-              <option value="tax"><i class="bi bi-receipt" aria-hidden="true"></i> ضرائب ورسوم</option>
-              <option value="other"><i class="bi bi-box-seam" aria-hidden="true"></i> أخرى</option>
+              <option value="salary">راتب</option>
+              <option value="discount">خصم / كوبون</option>
+              <option value="marketing">تسويق وإعلانات</option>
+              <option value="operational">تشغيلي</option>
+              <option value="rent">إيجار</option>
+              <option value="software">برمجيّات / اشتراكات</option>
+              <option value="refund">استرداد</option>
+              <option value="commission_payout">دفعة لمزوّد</option>
+              <option value="tax">ضرائب ورسوم</option>
+              <option value="other">أخرى</option>
             </select>
           </div>
           <div>
@@ -465,7 +465,7 @@ function render() {
           </div>
           <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:6px">
             <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-size:.85rem; font-weight:700">
-              <input type="checkbox" id="expRecurring" style="width:18px; height:18px"> شهري متكرّر <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+              <input type="checkbox" id="expRecurring" style="width:18px; height:18px">شهري متكرّر <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
             </label>
           </div>
         </div>
@@ -541,13 +541,13 @@ function render() {
             <input id="rateVatNum" class="expinput" placeholder="OMxxxxxxxxxxxxxxx">
           </div>
         </div>
-        <div class="sub" style="margin-top:8px"><i class="bi bi-receipt" aria-hidden="true"></i> اتركها <strong>0</strong> حتّى تُسجّل في الضريبة. عند الإدخال، تتحوّل الفواتير إلى <strong>فواتير ضريبيّة</strong> رسميّة تلقائياً (تحتاج الرقم الضريبي لتظهر كـTax Invoice).</div>
+        <div class="sub" style="margin-top:8px"><i class="bi bi-receipt" aria-hidden="true"></i> اتركها <strong>0</strong>حتّى تُسجّل في الضريبة. عند الإدخال، تتحوّل الفواتير إلى <strong>فواتير ضريبيّة</strong>رسميّة تلقائياً (تحتاج الرقم الضريبي لتظهر كـTax Invoice).</div>
 
         <div style="margin-top:14px; display:flex; gap:10px; align-items:center">
           <button class="btn btn-primary" data-act-click="saveRates" id="rateSaveBtn"><i class="bi bi-floppy" aria-hidden="true"></i> حفظ النسب</button>
           <span class="sub" id="rateMsg"></span>
         </div>
-        <div class="sub" style="margin-top:12px"><i class="bi bi-lightbulb" aria-hidden="true"></i> لتخصيص نسبة لمزوّد بعينه (نسبة متفاوض عليها)، يُضبط حقل <code>commissionRate</code> على سجلّه — يتجاوز هذه النسبة.</div>
+        <div class="sub" style="margin-top:12px"><i class="bi bi-lightbulb" aria-hidden="true"></i> لتخصيص نسبة لمزوّد بعينه (نسبة متفاوض عليها)، يُضبط حقل <code>commissionRate</code>على سجلّه — يتجاوز هذه النسبة.</div>
       </div>
 
       <!-- Provider payouts -->
@@ -633,12 +633,12 @@ function render() {
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
             <div><label class="explbl">النوع</label>
               <select id="trzType" class="expinput" data-act-change="trzTypeChanged">
-                <option value="deposit"><i class="bi bi-plus-lg" aria-hidden="true"></i> إيداع</option><option value="withdrawal"><i class="bi bi-dash-lg" aria-hidden="true"></i> سحب</option><option value="send"><i class="bi bi-upload" aria-hidden="true"></i> إرسال لمزوّد</option>
+                <option value="deposit">إيداع</option><option value="withdrawal">سحب</option><option value="send">إرسال لمزوّد</option>
               </select></div>
             <div><label class="explbl">المبلغ (ر.ع) *</label><input id="trzAmount" class="expinput" type="number" step="0.001" min="0" placeholder="0.000"></div>
             <div id="trzPayeeTypeWrap" style="display:none"><label class="explbl">نوع المستفيد</label>
               <select id="trzPayeeType" class="expinput" data-act-change="fillTrzPayees__bool0" data-a0="true">
-                <option value="guide"><i class="bi bi-compass" aria-hidden="true"></i> مرشد</option><option value="company"><i class="bi bi-building" aria-hidden="true"></i> شركة</option><option value="team"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> فريق</option>
+                <option value="guide">مرشد</option><option value="company">شركة</option><option value="team">فريق</option>
               </select></div>
             <div id="trzPayeeWrap" style="display:none"><label class="explbl">المستفيد</label><select id="trzPayee" class="expinput"></select></div>
             <div><label class="explbl">الوصف</label><input id="trzDesc" class="expinput" placeholder="مثال: إيداع رأس مال"></div>
@@ -665,7 +665,7 @@ function render() {
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
           <div><label class="explbl">نوع المستفيد</label>
             <select id="invType" class="expinput" data-act-change="fillInvProviders__bool0" data-a0="true">
-              <option value="guide"><i class="bi bi-compass" aria-hidden="true"></i> مرشد</option><option value="company"><i class="bi bi-building" aria-hidden="true"></i> شركة</option><option value="team"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> فريق</option>
+              <option value="guide">مرشد</option><option value="company">شركة</option><option value="team">فريق</option>
             </select></div>
           <div><label class="explbl">المستفيد *</label><select id="invRecipient" class="expinput"></select></div>
         </div>
@@ -675,7 +675,7 @@ function render() {
           <button class="btn" type="button" data-act-click="addInvItem" style="margin-top:8px"><i class="bi bi-plus-lg" aria-hidden="true"></i> إضافة بند</button>
         </div>
         <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <span class="sub">الإجمالي: <strong id="invTotal" class="money" style="font-size:1.2rem">0.000</strong> ر.ع</span>
+          <span class="sub">الإجمالي: <strong id="invTotal" class="money" style="font-size:1.2rem">0.000</strong>ر.ع</span>
           <button class="btn btn-primary" data-act-click="genInvoice" id="invBtn" style="margin-inline-start:auto"><i class="bi bi-receipt" aria-hidden="true"></i> إصدار الفاتورة (PDF)</button>
           <span class="sub" id="invMsg"></span>
         </div>
@@ -736,14 +736,14 @@ async function loadTreasury() {
 function renderTreasury() {
   if (!TREASURY) return;
   const t = TREASURY;
-  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const set = (id, html) =>{ const el = document.getElementById(id); if (el) el.innerHTML = html; };
   set('trzBalance', `${fmt(t.balance)} <small style="font-size:1.1rem;opacity:.85">ر.ع</small>`);
   set('trzIncome', omr(t.income)); set('trzExp', omr(t.expenses));
   set('trzIn', omr(t.manualIn)); set('trzOut', omr(t.manualOut));
   const TLBL = { deposit: '<i class="bi bi-plus-lg" aria-hidden="true"></i> إيداع', withdrawal: '<i class="bi bi-dash-lg" aria-hidden="true"></i> سحب', send: '<i class="bi bi-upload" aria-hidden="true"></i> إرسال' };
   const body = document.getElementById('trzBody');
   if (!t.transactions.length) { body.innerHTML = '<tr><td colspan="6" class="empty">لا حركات يدويّة بعد</td></tr>'; return; }
-  body.innerHTML = t.transactions.map(x => `
+  body.innerHTML = t.transactions.map(x =>`
     <tr>
       <td>${TLBL[x.type] || x.type}</td>
       <td>${esc(x.description) || '—'}</td>
@@ -776,7 +776,7 @@ async function fillTrzPayees(force) {
     const d = await r.json();
     const rows = d.providers || [];
     sel.innerHTML = rows.length
-      ? rows.map(p => `<option value="${p.id}">${esc(p.name)}${p.email ? ' — ' + esc(p.email) : ''}</option>`).join('')
+      ? rows.map(p =>`<option value="${p.id}">${esc(p.name)}${p.email ? ' — ' + esc(p.email) : ''}</option>`).join('')
       : '<option value="">لا يوجد ' + ({ guide: 'مرشدون', company: 'شركات', team: 'فرق' }[type] || '') + '</option>';
     sel.dataset.type = type;
   } catch (_) { sel.innerHTML = '<option value="">تعذّر التحميل</option>'; }
@@ -787,7 +787,7 @@ async function saveTrz() {
   const description = document.getElementById('trzDesc').value.trim();
   const payeeId = type === 'send' ? document.getElementById('trzPayee').value : null;
   const msg = document.getElementById('trzMsg');
-  if (!(amount > 0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل مبلغاً صحيحاً'; return; }
+  if (!(amount >0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل مبلغاً صحيحاً'; return; }
   if (type === 'send' && !payeeId) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> اختر المستفيد'; return; }
   const btn = document.getElementById('trzSaveBtn'); btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
   try {
@@ -803,7 +803,7 @@ async function saveTrz() {
       window.open('/api/admin/treasury/' + d.transaction.id + '/voucher', '_blank');
     }
     document.getElementById('trzForm').style.display = 'none';
-    ['trzAmount', 'trzDesc'].forEach(id => document.getElementById(id).value = '');
+    ['trzAmount', 'trzDesc'].forEach(id =>document.getElementById(id).value = '');
     await loadTreasury();
   } catch (e) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> ' + e.message; }
   finally { btn.disabled = false; btn.innerHTML = '<i class="bi bi-floppy" aria-hidden="true"></i> تنفيذ'; }
@@ -835,7 +835,7 @@ function addInvItem() {
 }
 function recalcInv() {
   let t = 0;
-  document.querySelectorAll('#invItems .inv-amt').forEach(i => t += parseFloat(i.value) || 0);
+  document.querySelectorAll('#invItems .inv-amt').forEach(i =>t += parseFloat(i.value) || 0);
   document.getElementById('invTotal').textContent = (Math.round(t * 1000) / 1000).toFixed(3);
 }
 async function fillInvProviders(force) {
@@ -848,17 +848,17 @@ async function fillInvProviders(force) {
     const d = await r.json();
     const rows = d.providers || [];
     sel.innerHTML = rows.length
-      ? rows.map(p => `<option value="${p.id}">${esc(p.name)}${p.email ? ' — ' + esc(p.email) : ''}</option>`).join('')
+      ? rows.map(p =>`<option value="${p.id}">${esc(p.name)}${p.email ? ' — ' + esc(p.email) : ''}</option>`).join('')
       : '<option value="">لا يوجد</option>';
     sel.dataset.type = type;
   } catch (_) { sel.innerHTML = '<option value="">تعذّر التحميل</option>'; }
 }
 async function genInvoice() {
   const recipientId = document.getElementById('invRecipient').value;
-  const items = [...document.querySelectorAll('#invItems .inv-item')].map(r => ({
+  const items = [...document.querySelectorAll('#invItems .inv-item')].map(r =>({
     desc: r.querySelector('.inv-desc').value.trim(),
     amount: parseFloat(r.querySelector('.inv-amt').value) || 0,
-  })).filter(it => it.amount > 0);
+  })).filter(it =>it.amount >0);
   const msg = document.getElementById('invMsg');
   if (!recipientId) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> اختر المستفيد'; return; }
   if (!items.length) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أضف بنداً واحداً بمبلغ صحيح'; return; }
@@ -886,7 +886,7 @@ async function loadInvoices() {
     const body = document.getElementById('invBody');
     const rows = d.invoices || [];
     const TL = { guide: 'مرشد', company: 'شركة', team: 'فريق' };
-    body.innerHTML = rows.length ? rows.map(i => {
+    body.innerHTML = rows.length ? rows.map(i =>{
       const transfer = i.paidOutAt
         ? `<span style="color:#16a34a;font-weight:700"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> تمّ التحويل</span><br>
            <span style="font-size:.74rem;color:#64748b">${esc(i.paidOutByName) || '—'} · ${new Date(i.paidOutAt).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</span>`
@@ -917,7 +917,7 @@ async function settleInvoice(id, name, amount) {
     const r = await fetch('/api/admin/invoices/' + id + '/settle', { method: 'POST', credentials: 'include' });
     const d = await r.json();
     if (d.success) {
-      if (window.showToast) showToast('تمّ تحويل المبلغ للمزوّد وخصمه من الخزانة <i class="bi bi-check-circle-fill" aria-hidden="true"></i>', 'success');
+      if (window.showToast) showToast('تمّ تحويل المبلغ للمزوّد وخصمه من الخزانة <i class="bi bi-check-circle-fill" aria-hidden="true"></i> ', 'success');
       loadInvoices();
       if (typeof loadTreasury === 'function') loadTreasury();  // refresh treasury balance
     } else if (window.showToast) showToast(d.message || 'تعذّر التحويل', 'danger');
@@ -927,8 +927,8 @@ async function settleInvoice(id, name, amount) {
 function kpiCard(label, valueHtml, growth, sub) {
   let delta = '';
   if (growth != null) {
-    const cls = growth > 0 ? 'up' : (growth < 0 ? 'down' : 'flat');
-    const arrow = growth > 0 ? '▲' : (growth < 0 ? '▼' : '—');
+    const cls = growth >0 ? 'up' : (growth < 0 ? 'down' : 'flat');
+    const arrow = growth >0 ? '▲' : (growth < 0 ? '▼' : '—');
     delta = `<div class="delta ${cls}">${arrow} ${Math.abs(growth)}%</div>`;
   }
   return `<div class="kpi">
@@ -939,7 +939,7 @@ function kpiCard(label, valueHtml, growth, sub) {
 }
 
 function netCard(label, value, sub) {
-  const cls = value > 0 ? 'net-pos' : (value < 0 ? 'net-neg' : '');
+  const cls = value >0 ? 'net-pos' : (value < 0 ? 'net-neg' : '');
   const sign = value < 0 ? '−' : '';
   return `<div class="kpi ${cls}">
     <div class="label">${label}</div>
@@ -954,8 +954,8 @@ function periodLabel() {
 
 function barList(items) {
   if (!items.length) return '<div class="empty">لا توجد بيانات بعد</div>';
-  const max = Math.max(...items.map(i => i.value), 1);
-  return items.map(i => `
+  const max = Math.max(...items.map(i =>i.value), 1);
+  return items.map(i =>`
     <div class="bar-row">
       <span class="nm" title="${esc(i.name)}">${esc(i.name)}</span>
       <div class="bar-track"><div class="bar-fill" style="width:${(i.value / max * 100).toFixed(1)}%"></div></div>
@@ -973,7 +973,7 @@ function chartTheme() {
 }
 
 function renderCharts() {
-  Object.values(CHARTS).forEach(c => { try { c.destroy(); } catch {} });
+  Object.values(CHARTS).forEach(c =>{ try { c.destroy(); } catch {} });
   CHARTS = {};
   const { text } = chartTheme();
   const scaleEl = document.querySelector('#chartScale button.active');
@@ -985,66 +985,66 @@ function renderCharts() {
 
 function renderRevenueChart(scale, text) {
   const series = scale === 'monthly' ? DATA.monthly : DATA.daily;
-  const cats = series.map(s => scale === 'monthly' ? s.month : s.date.slice(5));
-  const vals = series.map(s => s.revenue);
+  const cats = series.map(s =>scale === 'monthly' ? s.month : s.date.slice(5));
+  const vals = series.map(s =>s.revenue);
   CHARTS.rev = new ApexCharts(document.querySelector('#chartRevenue'), {
     chart: { type: 'area', height: 300, toolbar: { show: false }, fontFamily: 'inherit', animations: { speed: 400 } },
     series: [{ name: 'الإيراد', data: vals }],
     xaxis: { categories: cats, labels: { style: { colors: text, fontSize: '11px' } }, axisBorder: { show: false }, axisTicks: { show: false } },
-    yaxis: { labels: { style: { colors: text }, formatter: v => fmt0(Math.round(v)) } },
+    yaxis: { labels: { style: { colors: text }, formatter: v =>fmt0(Math.round(v)) } },
     colors: ['#14b8a6'],
     fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: .45, opacityTo: .05, stops: [0, 95] } },
     stroke: { curve: 'smooth', width: 3 },
     dataLabels: { enabled: false },
     grid: { borderColor: 'rgba(138,151,180,.15)', strokeDashArray: 4 },
-    tooltip: { theme: 'dark', y: { formatter: v => fmt(v) + ' ر.ع' } },
+    tooltip: { theme: 'dark', y: { formatter: v =>fmt(v) + ' ر.ع' } },
   });
   CHARTS.rev.render();
 }
 
 function renderSourceChart(text) {
-  const labels = DATA.bySource.map(s => s.label);
-  const vals = DATA.bySource.map(s => s.revenue);
-  if (vals.every(v => v === 0)) { document.querySelector('#chartSource').innerHTML = '<div class="empty">لا إيرادات بعد</div>'; return; }
+  const labels = DATA.bySource.map(s =>s.label);
+  const vals = DATA.bySource.map(s =>s.revenue);
+  if (vals.every(v =>v === 0)) { document.querySelector('#chartSource').innerHTML = '<div class="empty">لا إيرادات بعد</div>'; return; }
   CHARTS.src = new ApexCharts(document.querySelector('#chartSource'), {
     chart: { type: 'donut', height: 300, fontFamily: 'inherit' },
     series: vals, labels,
     colors: ['#14b8a6', '#f5b942'],
     legend: { position: 'bottom', labels: { colors: text } },
-    dataLabels: { enabled: true, formatter: (v) => v.toFixed(1) + '%' },
-    plotOptions: { pie: { donut: { size: '62%', labels: { show: true, total: { show: true, label: 'الإجمالي', color: text, formatter: () => fmt0(Math.round(vals.reduce((a,b)=>a+b,0))) + ' ر.ع' } } } } },
-    tooltip: { theme: 'dark', y: { formatter: v => fmt(v) + ' ر.ع' } },
+    dataLabels: { enabled: true, formatter: (v) =>v.toFixed(1) + '%' },
+    plotOptions: { pie: { donut: { size: '62%', labels: { show: true, total: { show: true, label: 'الإجمالي', color: text, formatter: () =>fmt0(Math.round(vals.reduce((a,b)=>a+b,0))) + ' ر.ع' } } } } },
+    tooltip: { theme: 'dark', y: { formatter: v =>fmt(v) + ' ر.ع' } },
     stroke: { width: 0 },
   });
   CHARTS.src.render();
 }
 
 function renderMethodsChart(text) {
-  const labels = DATA.methods.map(m => m.method);
-  const vals = DATA.methods.map(m => m.revenue);
-  if (vals.every(v => v === 0)) { document.querySelector('#chartMethods').innerHTML = '<div class="empty">لا عمليّات بعد</div>'; return; }
+  const labels = DATA.methods.map(m =>m.method);
+  const vals = DATA.methods.map(m =>m.revenue);
+  if (vals.every(v =>v === 0)) { document.querySelector('#chartMethods').innerHTML = '<div class="empty">لا عمليّات بعد</div>'; return; }
   CHARTS.mth = new ApexCharts(document.querySelector('#chartMethods'), {
     chart: { type: 'donut', height: 220, fontFamily: 'inherit' },
     series: vals, labels,
     colors: ['#3b82f6', '#a855f7', '#22c55e', '#f5b942'],
     legend: { position: 'bottom', labels: { colors: text } },
-    dataLabels: { enabled: true, formatter: (v) => v.toFixed(0) + '%' },
+    dataLabels: { enabled: true, formatter: (v) =>v.toFixed(0) + '%' },
     plotOptions: { pie: { donut: { size: '60%' } } },
-    tooltip: { theme: 'dark', y: { formatter: v => fmt(v) + ' ر.ع' } },
+    tooltip: { theme: 'dark', y: { formatter: v =>fmt(v) + ' ر.ع' } },
     stroke: { width: 0 },
   });
   CHARTS.mth.render();
 }
 
 function wireToggles() {
-  document.querySelectorAll('#periodSeg button').forEach(b => {
+  document.querySelectorAll('#periodSeg button').forEach(b =>{
     b.classList.toggle('active', b.dataset.period === CURRENT_PERIOD);
-    b.onclick = () => { CURRENT_PERIOD = b.dataset.period; render(); };
+    b.onclick = () =>{ CURRENT_PERIOD = b.dataset.period; render(); };
   });
   const scaleSeg = document.getElementById('chartScale');
-  if (scaleSeg) scaleSeg.querySelectorAll('button').forEach(b => {
-    b.onclick = () => {
-      scaleSeg.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+  if (scaleSeg) scaleSeg.querySelectorAll('button').forEach(b =>{
+    b.onclick = () =>{
+      scaleSeg.querySelectorAll('button').forEach(x =>x.classList.remove('active'));
       b.classList.add('active');
       const { text } = chartTheme();
       try { CHARTS.rev.destroy(); } catch {}
@@ -1063,15 +1063,15 @@ function getFilteredTxns() {
   const to   = document.getElementById('fTo')?.value;
 
   let rows = DATA.transactions.slice();
-  if (q)  rows = rows.filter(t => [t.tourist, t.provider, t.destination, t.ref, t.id].join(' ').toLowerCase().includes(q));
-  if (st) rows = rows.filter(t => t.status === st);
-  if (!isNaN(min)) rows = rows.filter(t => t.amount >= min);
-  if (!isNaN(max)) rows = rows.filter(t => t.amount <= max);
-  if (from) rows = rows.filter(t => new Date(t.date) >= new Date(from));
-  if (to)   rows = rows.filter(t => new Date(t.date) <= new Date(to + 'T23:59:59'));
+  if (q)  rows = rows.filter(t =>[t.tourist, t.provider, t.destination, t.ref, t.id].join(' ').toLowerCase().includes(q));
+  if (st) rows = rows.filter(t =>t.status === st);
+  if (!isNaN(min)) rows = rows.filter(t =>t.amount >= min);
+  if (!isNaN(max)) rows = rows.filter(t =>t.amount <= max);
+  if (from) rows = rows.filter(t =>new Date(t.date) >= new Date(from));
+  if (to)   rows = rows.filter(t =>new Date(t.date) <= new Date(to + 'T23:59:59'));
 
   const dir = TXN_SORT.dir === 'asc' ? 1 : -1;
-  rows.sort((a, b) => {
+  rows.sort((a, b) =>{
     let va = a[TXN_SORT.key], vb = b[TXN_SORT.key];
     if (TXN_SORT.key === 'date') { va = new Date(va); vb = new Date(vb); }
     if (typeof va === 'string') return va.localeCompare(vb) * dir;
@@ -1087,7 +1087,7 @@ function renderTxns() {
   if (cnt) cnt.textContent = `${fmt0(rows.length)} عمليّة`;
   if (!rows.length) { body.innerHTML = '<tr><td colspan="9" class="empty">لا توجد عمليّات مطابقة</td></tr>'; return; }
   const statusLbl = { paid: 'ناجحة', pending: 'معلّقة', cancelled: 'ملغاة' };
-  body.innerHTML = rows.map(t => `
+  body.innerHTML = rows.map(t =>`
     <tr>
       <td style="font-family:monospace;font-size:.74rem">${esc(String(t.ref).slice(0, 14))}</td>
       <td>${esc(t.tourist)}</td>
@@ -1115,7 +1115,7 @@ function exportCSV() {
   const lines = [headers.join(',')];
   for (const t of rows) {
     const cells = [t.ref, t.tourist, t.provider, t.destination, t.amount, t.commission, t.status, t.method, t.date]
-      .map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`);
+      .map(v =>`"${String(v == null ? '' : v).replace(/"/g, '""')}"`);
     lines.push(cells.join(','));
   }
   // Summary block at the top
@@ -1169,7 +1169,7 @@ function toggleExpForm() {
 function cancelExpForm() { document.getElementById('expForm').style.display = 'none'; }
 
 function editExpense(id) {
-  const e = EXPENSES.find(x => x.id === id);
+  const e = EXPENSES.find(x =>x.id === id);
   if (!e) return;
   document.getElementById('expForm').style.display = 'block';
   document.getElementById('expId').value = e.id;
@@ -1197,7 +1197,7 @@ async function saveExpense() {
     recurring: document.getElementById('expRecurring').checked,
   };
   if (!payload.title) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> العنوان مطلوب'; msg.style.color = 'var(--red)'; return; }
-  if (!(payload.amount > 0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> المبلغ غير صالح'; msg.style.color = 'var(--red)'; return; }
+  if (!(payload.amount >0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> المبلغ غير صالح'; msg.style.color = 'var(--red)'; return; }
 
   const btn = document.getElementById('expSaveBtn');
   btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
@@ -1221,7 +1221,7 @@ async function saveExpense() {
 }
 
 async function deleteExpense(id) {
-  const e = EXPENSES.find(x => x.id === id);
+  const e = EXPENSES.find(x =>x.id === id);
   if (!confirm(`حذف "${e ? e.title : 'المصروف'}"؟`)) return;
   try {
     const r = await fetch(`/api/admin/expenses/${id}`, { method: 'DELETE', credentials: 'include' });
@@ -1235,8 +1235,8 @@ function getFilteredExpenses() {
   const q = (document.getElementById('expSearch')?.value || '').trim().toLowerCase();
   const cat = document.getElementById('expFilterCat')?.value || '';
   let rows = EXPENSES.slice();
-  if (q)   rows = rows.filter(e => [e.title, e.payee, e.note].join(' ').toLowerCase().includes(q));
-  if (cat) rows = rows.filter(e => e.category === cat);
+  if (q)   rows = rows.filter(e =>[e.title, e.payee, e.note].join(' ').toLowerCase().includes(q));
+  if (cat) rows = rows.filter(e =>e.category === cat);
   return rows;
 }
 
@@ -1245,9 +1245,9 @@ function renderExpenses() {
   if (!body) return;
   const rows = getFilteredExpenses();
   if (!rows.length) { body.innerHTML = '<tr><td colspan="5" class="empty">لا مصروفات بعد — اضغط «إضافة مصروف»</td></tr>'; return; }
-  body.innerHTML = rows.map(e => `
+  body.innerHTML = rows.map(e =>`
     <tr>
-      <td><span class="cat-tag">${esc(CAT_LABELS[e.category] || e.category)}</span>${e.recurring ? ' <i class="bi bi-arrow-repeat" aria-hidden="true"></i>' : ''}</td>
+      <td><span class="cat-tag">${esc(CAT_LABELS[e.category] || e.category)}</span>${e.recurring ? ' <i class="bi bi-arrow-repeat" aria-hidden="true"></i> ' : ''}</td>
       <td title="${esc(e.note || '')}">${esc(e.title)}${e.payee ? `<div class="sub">${esc(e.payee)}</div>` : ''}</td>
       <td class="money" style="color:var(--red)">−${fmt(e.amount)}</td>
       <td>${e.spentAt ? new Date(e.spentAt).toLocaleDateString('en-GB') : '—'}</td>
@@ -1264,8 +1264,8 @@ function renderExpByCat() {
   if (!el) return;
   const cats = FIN.byCategory || [];
   if (!cats.length) { el.innerHTML = '<div class="empty">لا بيانات</div>'; return; }
-  const max = Math.max(...cats.map(c => c.amount), 1);
-  el.innerHTML = cats.map(c => `
+  const max = Math.max(...cats.map(c =>c.amount), 1);
+  el.innerHTML = cats.map(c =>`
     <div class="bar-row">
       <span class="nm">${esc(CAT_LABELS[c.category] || c.category)}</span>
       <div class="bar-track"><div class="bar-fill" style="width:${(c.amount / max * 100).toFixed(1)}%; background:linear-gradient(90deg,#ef4444,#f87171)"></div></div>
@@ -1280,8 +1280,8 @@ async function loadRates() {
     const r = await fetch('/api/site-settings/commission', { credentials: 'include' });
     const d = await r.json();
     const v = d.value || { guide: 0.10, company: 0.15, team: 0.10, vat: 0, vatNumber: '' };
-    const pct = (n) => ((n || 0) * 100).toFixed(1).replace(/\.0$/, '');
-    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+    const pct = (n) =>((n || 0) * 100).toFixed(1).replace(/\.0$/, '');
+    const set = (id, val) =>{ const el = document.getElementById(id); if (el) el.value = val; };
     set('rateGuide', pct(v.guide)); set('rateCompany', pct(v.company));
     set('rateTeam', pct(v.team != null ? v.team : 0.10));
     set('rateVat', pct(v.vat)); set('rateVatNum', v.vatNumber || '');
@@ -1295,7 +1295,7 @@ async function saveRates() {
   const vat = parseFloat(document.getElementById('rateVat').value) || 0;
   const vatNumber = document.getElementById('rateVatNum').value.trim();
   if (!(guide >= 0) || !(company >= 0) || !(team >= 0)) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> قيم غير صالحة'; msg.style.color = 'var(--red)'; return; }
-  if (vat > 0 && !vatNumber) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل الرقم الضريبي لتفعيل الضريبة'; msg.style.color = 'var(--red)'; return; }
+  if (vat >0 && !vatNumber) { msg.innerHTML = '<i class="bi bi-exclamation-triangle" aria-hidden="true"></i> أدخل الرقم الضريبي لتفعيل الضريبة'; msg.style.color = 'var(--red)'; return; }
   const btn = document.getElementById('rateSaveBtn'); btn.disabled = true; btn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i> …';
   try {
     const r = await fetch('/api/site-settings/commission', {
@@ -1321,7 +1321,7 @@ async function loadPayouts() {
     if (tot) tot.innerHTML = fmt(d.totalDue) + ' <small style="color:var(--muted)">ر.ع</small>';
     const body = document.getElementById('payoutBody');
     if (!d.payouts.length) { body.innerHTML = '<tr><td colspan="5" class="empty">لا مستحقّات حاليّاً <i class="bi bi-check-circle-fill" aria-hidden="true"></i></td></tr>'; return; }
-    body.innerHTML = d.payouts.map(p => `
+    body.innerHTML = d.payouts.map(p =>`
       <tr>
         <td>${esc(p.name)}<div class="sub">${p.bookings} رحلة</div></td>
         <td><span class="cat-tag">${p.type === 'company' ? 'شركة' : 'مرشد'}</span></td>

@@ -222,7 +222,7 @@ window.showToast = function (msg, type) {
     <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="tourists"><i class="bi bi-person" aria-hidden="true"></i> <span data-i18n="tab_tourists">Tourists</span></button>
     <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="bookings"><i class="bi bi-clipboard" aria-hidden="true"></i> <span data-i18n="tab_bookings">Bookings</span></button>
     <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="admins"><i class="bi bi-award" aria-hidden="true"></i> <span data-i18n="tab_admins">Admins</span></button>
-    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="staff" data-i18n="tab_staff">👔 Staff</button>
+    <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="staff" data-i18n="tab_staff">Staff</button>
     <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="messages"><i class="bi bi-chat-dots" aria-hidden="true"></i> Messages <span class="badge bg-danger" id="adminMsgBadge" style="display:none"></span></button>
     <button class="admin-tab" data-act-click="showChatMod"><i class="bi bi-search" aria-hidden="true"></i> Chat Moderation</button>
     <button class="admin-tab" data-act-click="showTab__a0_this" data-a0="content"><i class="bi bi-map" aria-hidden="true"></i> المحتوى</button>
@@ -426,7 +426,7 @@ window.showToast = function (msg, type) {
   <!-- ═════════════════════════ STAFF ═════════════════════════ -->
   <div id="tab-staff" class="d-none">
     <div class="t-card mb-3 p-4">
-      <h5 class="fw-700 mb-1" data-i18n="staff_add_title">👔 Add New Staff Member</h5>
+      <h5 class="fw-700 mb-1" data-i18n="staff_add_title">Add New Staff Member</h5>
       <p class="text-muted small mb-3" data-i18n="staff_add_desc">Create accounts for team members with specific permissions.</p>
       <form id="newStaffForm" class="row g-2">
         <div class="col-md-3"><input class="form-control" id="stName" data-i18n-ph="staff_name_ph" placeholder="Full name" required></div>
@@ -436,13 +436,13 @@ window.showToast = function (msg, type) {
         <div class="col-md-2">
           <select class="form-select" id="stRole" required data-act-change="toggleStaffPerms">
             <option value="" data-i18n="staff_select_role">Select role...</option>
-            <option value="support" data-i18n="role_support">🎧 Customer Support</option>
-            <option value="moderator" data-i18n="role_moderator">🛡️ Content Moderator</option>
-            <option value="verifier" data-i18n="role_verifier">✅ Guide Verifier</option>
-            <option value="marketing" data-i18n="role_marketing">📣 Marketing</option>
-            <option value="finance" data-i18n="role_finance">💰 Finance</option>
-            <option value="manager" data-i18n="role_manager">👨‍💼 Operations Manager</option>
-            <option value="custom" data-i18n="role_custom">🔧 Custom (pick permissions)</option>
+            <option value="support" data-i18n="role_support">Customer Support</option>
+            <option value="moderator" data-i18n="role_moderator">Content Moderator</option>
+            <option value="verifier" data-i18n="role_verifier">Guide Verifier</option>
+            <option value="marketing" data-i18n="role_marketing">Marketing</option>
+            <option value="finance" data-i18n="role_finance">Finance</option>
+            <option value="manager" data-i18n="role_manager">Operations Manager</option>
+            <option value="custom" data-i18n="role_custom">Custom (pick permissions)</option>
           </select>
         </div>
         <div class="col-12 mt-1 d-none" id="stPermsWrap">
@@ -549,7 +549,7 @@ window.showToast = function (msg, type) {
           <p class="text-muted small mb-0">يمكنك مراجعة كلّ محادثة بين السياح والمرشدين/الشركات لمنع تجاوز المنصّة والكشف عن النزاعات.</p>
         </div>
         <div class="d-flex gap-2">
-          <input id="chatModSearch" class="form-control form-control-sm" placeholder="🔎 ابحث باسم أو معرّف…" style="width:240px" data-act-input="filterChatList">
+          <input id="chatModSearch" class="form-control form-control-sm" placeholder=" ابحث باسم أو معرّف…" style="width:240px" data-act-input="filterChatList">
           <button class="btn btn-sm btn-outline-secondary" data-act-click="loadAllChats">↻ تحديث</button>
         </div>
       </div>
@@ -573,7 +573,7 @@ window.showToast = function (msg, type) {
       </div>
 
       <div class="alert alert-warning small mt-3 mb-0">
-        <strong>ملاحظة خصوصيّة:</strong> الرسائل التي حاول فيها المستخدمون مشاركة أرقام أو بريد إلكتروني تظهر مُقنّعة بـ <code>••••</code> — هذا هو الشكل المخزَّن في قاعدة البيانات (لا نحتفظ بالأرقام الأصلية لحماية المستخدمين).
+        <strong>ملاحظة خصوصيّة:</strong>الرسائل التي حاول فيها المستخدمون مشاركة أرقام أو بريد إلكتروني تظهر مُقنّعة بـ <code>••••</code>— هذا هو الشكل المخزَّن في قاعدة البيانات (لا نحتفظ بالأرقام الأصلية لحماية المستخدمين).
       </div>
     </div>
   </div>
@@ -587,7 +587,7 @@ window.showToast = function (msg, type) {
           <p class="text-muted small mb-0">تحكّم كامل بصور وتفاصيل صفحات المناطق والمسارات. التغييرات تظهر مباشرة على الموقع.</p>
         </div>
         <div class="d-flex gap-2">
-          <button class="btn btn-sm" id="cmTabRegions" style="background:var(--teal);color:#fff" data-act-click="cmSwitch__a0" data-a0="regions">🏞️ المناطق</button>
+          <button class="btn btn-sm" id="cmTabRegions" style="background:var(--teal);color:#fff" data-act-click="cmSwitch__a0" data-a0="regions"><i class="bi bi-tree-fill" aria-hidden="true"></i> المناطق</button>
           <button class="btn btn-sm btn-outline-secondary" id="cmTabTrails" data-act-click="cmSwitch__a0" data-a0="trails"><i class="bi bi-signpost-2" aria-hidden="true"></i> المسارات</button>
         </div>
       </div>
@@ -618,10 +618,10 @@ window.showToast = function (msg, type) {
         <div class="col-md-4">
           <label class="form-label small fw-600" data-i18n="bc_audience">Audience</label>
           <select class="form-select" id="bcAudience" required>
-            <option value="all" data-i18n="bc_all">📢 All users (non-admin)</option>
-            <option value="tourist" data-i18n="bc_tourists">👤 All tourists</option>
-            <option value="guide" data-i18n="bc_guides">🎒 All guides</option>
-            <option value="company" data-i18n="bc_companies">🏢 All companies</option>
+            <option value="all" data-i18n="bc_all">All users (non-admin)</option>
+            <option value="tourist" data-i18n="bc_tourists">All tourists</option>
+            <option value="guide" data-i18n="bc_guides">All guides</option>
+            <option value="company" data-i18n="bc_companies">All companies</option>
           </select>
         </div>
         <div class="col-md-8">
@@ -768,7 +768,7 @@ function toast(msg, type='') {
   el.className = 'toast-msg' + (type ? ' ' + type : '');
   el.textContent = msg;
   document.getElementById('toast-container').appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  setTimeout(() =>el.remove(), 3500);
 }
 function initials(n) { return (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
 function fdate(d)    { return d ? new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '—'; }
@@ -783,8 +783,8 @@ let ACTIVE_TAB = 'pending';
 const TABS = ['activity','pending','guides','companies','teams','tourists','bookings','admins','staff','messages','chatmod','content','broadcast','analytics','audit','export'];
 function showTab(name, btn) {
   ACTIVE_TAB = name;
-  TABS.forEach(t => document.getElementById('tab-'+t).classList.toggle('d-none', t !== name));
-  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  TABS.forEach(t =>document.getElementById('tab-'+t).classList.toggle('d-none', t !== name));
+  document.querySelectorAll('.admin-tab').forEach(b =>b.classList.remove('active'));
   btn.classList.add('active');
   if      (name==='activity')  loadActivity();
   else if (name==='guides')    loadGuides();
@@ -816,14 +816,14 @@ async function loadActivity() {
     if (!items.length) { el.innerHTML = '<div class="text-center text-muted py-5">'+(isAr?'لا يوجد نشاط بعد':'No activity yet')+'</div>'; return; }
 
     const now = new Date();
-    const dayKey = (dt) => { const x=new Date(dt); return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(); };
+    const dayKey = (dt) =>{ const x=new Date(dt); return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate(); };
     const todayK = dayKey(now); const yK = dayKey(new Date(now.getTime()-864e5));
-    const labelFor = (dt) => { const k=dayKey(dt); if(k===todayK) return isAr?'اليوم':'Today'; if(k===yK) return isAr?'الأمس':'Yesterday';
+    const labelFor = (dt) =>{ const k=dayKey(dt); if(k===todayK) return isAr?'اليوم':'Today'; if(k===yK) return isAr?'الأمس':'Yesterday';
       return new Date(dt).toLocaleDateString(isAr?'ar-OM':'en-GB',{day:'numeric',month:'short',year:'numeric'}); };
-    const timeFor = (dt) => new Date(dt).toLocaleTimeString(isAr?'ar-OM':'en-GB',{hour:'2-digit',minute:'2-digit'});
+    const timeFor = (dt) =>new Date(dt).toLocaleTimeString(isAr?'ar-OM':'en-GB',{hour:'2-digit',minute:'2-digit'});
 
     let html = ''; let lastDay = null;
-    items.forEach((ev, i) => {
+    items.forEach((ev, i) =>{
       const lbl = labelFor(ev.at);
       if (lbl !== lastDay) { html += `<div class="tl-day">${lbl}</div>`; lastDay = lbl; }
       const text = isAr ? ev.text_ar : ev.text_en;
@@ -864,15 +864,15 @@ function goToTourist(id) {
   const btn = document.querySelector(".admin-tab[onclick*=\"'tourists'\"]");
   showTab('tourists', btn);
   let tries = 0;
-  const t = setInterval(() => {
+  const t = setInterval(() =>{
     const row = document.getElementById('tourist-row-' + id);
-    if (row || ++tries > 40) {
+    if (row || ++tries >40) {
       clearInterval(t);
       if (!row) return;
       row.scrollIntoView({ behavior: 'smooth', block: 'center' });
       row.style.transition = 'background 0.4s';
       row.style.background = '#fff3c4';
-      setTimeout(() => { row.style.background = ''; }, 2500);
+      setTimeout(() =>{ row.style.background = ''; }, 2500);
     }
   }, 150);
 }
@@ -887,7 +887,7 @@ async function loadStaff() {
     if (Object.keys(STAFF_ROLES).length === 0) {
       const rr = await fetch('/api/admin/staff/roles', { credentials: 'include' });
       const rd = await rr.json();
-      rd.roles.forEach(r => { STAFF_ROLES[r.key] = r; });
+      rd.roles.forEach(r =>{ STAFF_ROLES[r.key] = r; });
       document.getElementById('rolesGuide').innerHTML = rd.roles.map(r =>
         `<div class="mb-1"><strong>${r.label}:</strong> <span class="text-muted">${r.description}</span> <span class="badge bg-light text-dark ms-1" style="font-size:.65rem">${r.permissions.length} perms</span></div>`
       ).join('');
@@ -897,7 +897,7 @@ async function loadStaff() {
     const j = await r.json();
     if (!j.success) throw new Error(j.message);
 
-    tbody.innerHTML = j.staff.length ? j.staff.map(s => `
+    tbody.innerHTML = j.staff.length ? j.staff.map(s =>`
       <tr>
         <td><strong>${window.gdEsc(s.fullName)}</strong></td>
         <td class="small">${esc(s.email)}</td>
@@ -942,10 +942,10 @@ async function deleteStaff(id, name) {
   } catch { toast('Network error', 'danger'); }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () =>{
   const form = document.getElementById('newStaffForm');
   if (!form) return;
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async (e) =>{
     e.preventDefault();
     const msg = document.getElementById('stMsg');
     msg.innerHTML = '<div class="text-muted mt-2">Creating…</div>';
@@ -959,7 +959,7 @@ document.addEventListener('DOMContentLoaded', () => {
         role,
       };
       if (role === 'custom') {
-        payload.customPermissions = [...document.querySelectorAll('#stPermsBox input:checked')].map(i => i.value);
+        payload.customPermissions = [...document.querySelectorAll('#stPermsBox input:checked')].map(i =>i.value);
         if (!payload.customPermissions.length) {
           msg.innerHTML = '<div class="alert alert-warning mt-2 small">Pick at least one permission.</div>';
           return;
@@ -1003,9 +1003,9 @@ function populateStaffPerms() {
   const box = document.getElementById('stPermsBox');
   if (!box) return;
   const isAr = window.I18N && I18N.lang === 'ar';
-  box.innerHTML = STAFF_PERMS.map(p => `
+  box.innerHTML = STAFF_PERMS.map(p =>`
     <label class="border rounded px-2 py-1 small d-inline-flex align-items-center gap-1" style="cursor:pointer">
-      <input type="checkbox" value="${p.v}"> ${isAr ? p.ar : p.en}
+      <input type="checkbox" value="${p.v}">${isAr ? p.ar : p.en}
     </label>`).join('');
 }
 function toggleStaffPerms() {
@@ -1020,10 +1020,10 @@ async function loadAnalytics() {
     const r = await fetch('/api/admin/stats/extended', { credentials: 'include' });
     const { data } = await r.json();
     document.getElementById('topGuidesList').innerHTML = data.topGuides.length
-      ? data.topGuides.map((g, i) => `<div class="d-flex justify-content-between py-1 border-bottom"><span>${i+1}. ${gdEsc(g.name)}</span><strong>${g.bookings}</strong></div>`).join('')
+      ? data.topGuides.map((g, i) =>`<div class="d-flex justify-content-between py-1 border-bottom"><span>${i+1}. ${gdEsc(g.name)}</span><strong>${g.bookings}</strong></div>`).join('')
       : '<div class="text-muted">No bookings yet.</div>';
     document.getElementById('topDestsList').innerHTML = data.topDestinations.length
-      ? data.topDestinations.map((d, i) => `<div class="d-flex justify-content-between py-1 border-bottom"><span>${i+1}. ${gdEsc(d.destination)}</span><strong>${d.count}</strong></div>`).join('')
+      ? data.topDestinations.map((d, i) =>`<div class="d-flex justify-content-between py-1 border-bottom"><span>${i+1}. ${gdEsc(d.destination)}</span><strong>${d.count}</strong></div>`).join('')
       : '<div class="text-muted">No data yet.</div>';
     document.getElementById('anAvgRating').textContent    = data.avgRating || '—';
     document.getElementById('anTotalReviews').textContent = data.totalReviews;
@@ -1034,8 +1034,8 @@ async function loadAnalytics() {
     _chartRevenue = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: data.revenueByMonth.map(m => m.month),
-        datasets: [{ label: 'Revenue (OMR)', data: data.revenueByMonth.map(m => m.revenue), backgroundColor: '#0f7b6c' }],
+        labels: data.revenueByMonth.map(m =>m.month),
+        datasets: [{ label: 'Revenue (OMR)', data: data.revenueByMonth.map(m =>m.revenue), backgroundColor: '#0f7b6c' }],
       },
       options: { responsive: true, plugins: { legend: { display: false } } },
     });
@@ -1055,14 +1055,14 @@ async function loadAudit() {
       tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No entries.</td></tr>';
       return;
     }
-    tbody.innerHTML = entries.map(e => `
+    tbody.innerHTML = entries.map(e =>`
       <tr>
         <td class="small text-nowrap">${new Date(e.createdAt).toLocaleString()}</td>
         <td>${e.adminName || e.adminId}</td>
         <td><code class="small">${e.action}</code></td>
         <td class="small">${gdEsc(e.targetType || '')} ${e.targetId ? '<br><code style="font-size:.7rem">'+gdEsc(e.targetId)+'</code>' : ''}</td>
         <!-- details carries user-supplied values (e.g. a provider's own name);
-             JSON.stringify escapes quotes for JS, NOT < and > for HTML. -->
+             JSON.stringify escapes quotes for JS, NOT < and >for HTML. -->
         <td class="small" style="max-width:300px"><pre style="font-size:.7rem;margin:0;white-space:pre-wrap">${gdEsc(JSON.stringify(e.details, null, 1))}</pre></td>
         <td class="small text-muted">${gdEsc(e.ip || '')}</td>
       </tr>`).join('');
@@ -1070,16 +1070,16 @@ async function loadAudit() {
     tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">'+e.message+'</td></tr>';
   }
 }
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () =>{
   const f = document.getElementById('auditFilter');
-  if (f) f.addEventListener('input', () => { clearTimeout(window._aft); window._aft = setTimeout(loadAudit, 400); });
+  if (f) f.addEventListener('input', () =>{ clearTimeout(window._aft); window._aft = setTimeout(loadAudit, 400); });
 });
 
 // ── Broadcast ────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () =>{
   const form = document.getElementById('broadcastForm');
   if (!form) return;
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async (e) =>{
     e.preventDefault();
     const result = document.getElementById('bcResult');
     if (!confirm('Send this email to all selected recipients?')) return;
@@ -1112,7 +1112,7 @@ async function loadAdmins() {
     const j = await r.json();
     if (!j.success) throw new Error(j.message);
     const me = window.CURRENT_USER_ID;
-    tbody.innerHTML = j.admins.map(a => `
+    tbody.innerHTML = j.admins.map(a =>`
       <tr>
         <td><strong>${window.gdEsc(a.fullName)}</strong></td>
         <td>${esc(a.email)}</td>
@@ -1141,10 +1141,10 @@ async function deleteAdmin(id, name) {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () =>{
   const form = document.getElementById('newAdminForm');
   if (!form) return;
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', async (e) =>{
     e.preventDefault();
     const msg = document.getElementById('naMsg');
     msg.textContent = 'Creating�';
@@ -1200,7 +1200,7 @@ async function loadStats() {
     if (!d.success) errMsg = d.message || 'stats error';
     s = d.stats || null;
   } catch (e) { errMsg = e.message || 'network error'; }
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const set = (id, v) =>{ const el = document.getElementById(id); if (el) el.textContent = v; };
   if (s) {
     set('statGuides',    (s.totalGuides||0) + ' (' + (s.verifiedGuides||0) + ' ✓)');
     set('statCompanies', (s.totalCompanies||0) + ' (' + (s.verifiedCompanies||0) + ' ✓)');
@@ -1217,7 +1217,7 @@ async function loadStats() {
 
 // Dependency-free CSS bar charts — always render regardless of Chart.js.
 function _barRow(label, n, max, color) {
-  const pct = max > 0 ? Math.round((n / max) * 100) : 0;
+  const pct = max >0 ? Math.round((n / max) * 100) : 0;
   return `<div style="margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem;margin-bottom:5px;color:#334">
       <span>${label}</span><strong style="font-size:.95rem">${n}</strong></div>
@@ -1249,24 +1249,24 @@ function renderCharts(s, errMsg) {
       { l: isAr?'مكتملة':'Completed',        n: s.completedBookings||0, c: teal },
       { l: isAr?'ملغاة':'Cancelled',         n: s.cancelledBookings||0, c: red  },
     ];
-    const maxS = Math.max(1, ...sd.map(x => x.n));
+    const maxS = Math.max(1, ...sd.map(x =>x.n));
     const total = sd.reduce((a,x)=>a+x.n,0);
     statusEl.innerHTML = total === 0
       ? `<div class="text-muted text-center py-4">${isAr?'لا توجد حجوزات بعد':'No bookings yet'}</div>`
-      : sd.map(x => _barRow(x.l, x.n, maxS, x.c)).join('');
+      : sd.map(x =>_barRow(x.l, x.n, maxS, x.c)).join('');
   }
 
   // ── Guide ratings distribution ──
   const ratingsEl = document.getElementById('chartRatings');
   if (ratingsEl) {
     const rb = [0,0,0,0,0];
-    (s.guideRatings||[]).forEach(r => { const i = Math.min(Math.round(r)-1, 4); if (i >= 0) rb[i]++; });
+    (s.guideRatings||[]).forEach(r =>{ const i = Math.min(Math.round(r)-1, 4); if (i >= 0) rb[i]++; });
     const maxR = Math.max(1, ...rb);
     const total = rb.reduce((a,n)=>a+n,0);
     const colors = [red, gold, blue, teal, green];
     ratingsEl.innerHTML = total === 0
       ? `<div class="text-muted text-center py-4">${isAr?'لا توجد تقييمات بعد — يحتاج المرشدون لمراجعات':'No ratings yet — guides need reviews'}</div>`
-      : rb.map((n,i) => _barRow('★'.repeat(i+1), n, maxR, colors[i])).join('');
+      : rb.map((n,i) =>_barRow('★'.repeat(i+1), n, maxR, colors[i])).join('');
   }
 }
 
@@ -1292,7 +1292,7 @@ async function loadPending() {
 
     if (guides.length) {
       html += `<div class="section-divider"><span><i class="bi bi-backpack" aria-hidden="true"></i> ${I18N.t('pending_guides_sec')} (${guides.length})</span></div>`;
-      html += guides.map(g => `
+      html += guides.map(g =>`
         <div class="pend-card">
           <div class="d-flex align-items-start gap-3">
             <div class="avatar guide-avatar">${initials(g.fullName)}</div>
@@ -1306,13 +1306,13 @@ async function loadPending() {
               <div class="small text-muted mb-2">${window.gdEsc(g.email)}${g.phone ? ' · ' + window.gdEsc(g.phone) : ''}</div>
               <div class="row g-2 small">
                 ${g.isMinistryLicensed && g.licenceNumber ? `<div class="col-auto"><strong>${I18N.t('gp_licence_no')}</strong> <code>${gdEsc(g.licenceNumber)}</code></div>` : ''}
-                ${g.languages?.length  ? `<div class="col-auto"><strong>${I18N.t('langs_spoken')}:</strong> ${g.languages.map(gdEsc).join(', ')}</div>` : ''}
-                ${g.destinations?.length ? `<div class="col-auto"><strong>${I18N.t("gp_dests")}:</strong> ${(g.destinations||[]).map(window.gdEsc).join(", ")}</div>` : ''}
-                ${g.specialisations?.length ? `<div class="col-auto"><strong>${I18N.t('specialisations')}:</strong> ${g.specialisations.map(gdEsc).join(', ')}</div>` : ''}
-                ${g.pricePerDay ? `<div class="col-auto"><strong>${I18N.t('price_day')}:</strong> OMR ${g.pricePerDay}/day</div>` : ''}
+                ${g.languages?.length  ? `<div class="col-auto"><strong>${I18N.t('langs_spoken')}:</strong>${g.languages.map(gdEsc).join(', ')}</div>` : ''}
+                ${g.destinations?.length ? `<div class="col-auto"><strong>${I18N.t("gp_dests")}:</strong>${(g.destinations||[]).map(window.gdEsc).join(", ")}</div>` : ''}
+                ${g.specialisations?.length ? `<div class="col-auto"><strong>${I18N.t('specialisations')}:</strong>${g.specialisations.map(gdEsc).join(', ')}</div>` : ''}
+                ${g.pricePerDay ? `<div class="col-auto"><strong>${I18N.t('price_day')}:</strong>OMR ${g.pricePerDay}/day</div>` : ''}
               </div>
               ${g.bio ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${window.gdEsc(g.bio)}</div>` : ''}
-              ${!g.isMinistryLicensed ? `<div class="mt-2 small" style="color:#b37400">ℹ️ ${I18N.t('unlicensed_note')}</div>` : ''}
+              ${!g.isMinistryLicensed ? `<div class="mt-2 small" style="color:#b37400">ℹ ${I18N.t('unlicensed_note')}</div>` : ''}
             </div>
             <div class="d-flex flex-column gap-2 ms-2">
               <button class="btn-approve" data-act-click="verifyGuide__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('approve_btn2')}</button>
@@ -1324,7 +1324,7 @@ async function loadPending() {
 
     if (companies.length) {
       html += `<div class="section-divider"><span><i class="bi bi-building" aria-hidden="true"></i> ${I18N.t('pending_companies_sec')} (${companies.length})</span></div>`;
-      html += companies.map(c => `
+      html += companies.map(c =>`
         <div class="pend-card">
           <div class="d-flex align-items-start gap-3">
             <div class="avatar company-avatar"><i class="bi bi-building" aria-hidden="true"></i></div>
@@ -1337,8 +1337,8 @@ async function loadPending() {
               <div class="row g-2 small">
                 ${c.companyRegNo ? `<div class="col-auto"><strong>${I18N.t('reg_no_col')}:</strong> <code>${gdEsc(c.companyRegNo)}</code></div>` : ''}
                 ${c.companyWebsite ? `<div class="col-auto"><strong>Website:</strong> <a href="${gdSafeUrl(c.companyWebsite)}" target="_blank" rel="noopener">${gdEsc(c.companyWebsite)}</a></div>` : ''}
-                ${c.companyServices?.length ? `<div class="col-12"><strong>${I18N.t('col_services')}:</strong> ${c.companyServices.map(gdEsc).join(', ')}</div>` : ''}
-                ${c.companyDestinations?.length ? `<div class="col-12"><strong>${I18N.t('gp_dests')}:</strong> ${c.companyDestinations.map(gdEsc).join(', ')}</div>` : ''}
+                ${c.companyServices?.length ? `<div class="col-12"><strong>${I18N.t('col_services')}:</strong>${c.companyServices.map(gdEsc).join(', ')}</div>` : ''}
+                ${c.companyDestinations?.length ? `<div class="col-12"><strong>${I18N.t('gp_dests')}:</strong>${c.companyDestinations.map(gdEsc).join(', ')}</div>` : ''}
               </div>
               ${c.companyDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(c.companyDescription)}</div>` : ''}
             </div>
@@ -1352,7 +1352,7 @@ async function loadPending() {
 
     if (teams.length) {
       html += `<div class="section-divider"><span><i class="bi bi-ticket-perforated" aria-hidden="true"></i> ${I18N.t('pending_teams_sec') || 'فرق بانتظار التوثيق'} (${teams.length})</span></div>`;
-      html += teams.map(t => `
+      html += teams.map(t =>`
         <div class="pend-card">
           <div class="d-flex align-items-start gap-3">
             <div class="avatar company-avatar"><i class="bi bi-ticket-perforated" aria-hidden="true"></i></div>
@@ -1363,9 +1363,9 @@ async function loadPending() {
               </div>
               <div class="small text-muted mb-2">${t.fullName ? esc(t.fullName) + ' · ' : ''}${esc(t.email)}${t.phone ? ' · ' + esc(t.phone) : ''}</div>
               <div class="row g-2 small">
-                ${t.teamCategory ? `<div class="col-auto"><strong>${I18N.t('category') || 'التصنيف'}:</strong> ${gdEsc(t.teamCategory)}</div>` : ''}
-                ${t.teamGovernorate ? `<div class="col-auto"><strong>${I18N.t('governorate') || 'المحافظة'}:</strong> ${t.teamGovernorate}</div>` : ''}
-                ${t.membersCount ? `<div class="col-auto"><strong>${I18N.t('members') || 'الأعضاء'}:</strong> ${t.membersCount}</div>` : ''}
+                ${t.teamCategory ? `<div class="col-auto"><strong>${I18N.t('category') || 'التصنيف'}:</strong>${gdEsc(t.teamCategory)}</div>` : ''}
+                ${t.teamGovernorate ? `<div class="col-auto"><strong>${I18N.t('governorate') || 'المحافظة'}:</strong>${t.teamGovernorate}</div>` : ''}
+                ${t.membersCount ? `<div class="col-auto"><strong>${I18N.t('members') || 'الأعضاء'}:</strong>${t.membersCount}</div>` : ''}
               </div>
               ${t.teamDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(t.teamDescription)}</div>` : ''}
             </div>
@@ -1419,7 +1419,7 @@ function renderGuides() {
   if (GUIDE_FILTER==='unlicensed') list=list.filter(g=>!g.isMinistryLicensed);
   if (GUIDE_FILTER==='suspended')  list=list.filter(g=>g.isSuspended);
 
-  document.getElementById('guidesTable').innerHTML = list.length ? list.map(g => `
+  document.getElementById('guidesTable').innerHTML = list.length ? list.map(g =>`
     <tr>
       <td>
         <div class="gd-identity">
@@ -1442,7 +1442,7 @@ function renderGuides() {
       <td class="small fw-600">${g.pricePerDay || '—'}</td>
       <td>
         ${g.isVerified  && !g.isSuspended ? `<span class="gd-pill gd-pill--success">✓ ${I18N.t('status_verified')}</span>` : ''}
-        ${g.isSuspended                   ? `<span class="gd-pill gd-pill--danger">⛔ ${I18N.t('status_suspended')}</span>` : ''}
+        ${g.isSuspended                   ? `<span class="gd-pill gd-pill--danger"><i class="bi bi-slash-circle-fill" aria-hidden="true"></i> ${I18N.t('status_suspended')}</span>` : ''}
         ${!g.isVerified && !g.isSuspended ? `<span class="gd-pill gd-pill--warning">⏳ ${I18N.t('status_pending2')}</span>` : ''}
       </td>
       <td class="py-2">
@@ -1450,7 +1450,7 @@ function renderGuides() {
           ${!g.isVerified && !g.isSuspended ? `<button class="btn-approve" data-act-click="verifyGuide__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('approve_btn')}</button>` : ''}
           <button class="gd-iconbtn gd-iconbtn--primary" data-act-click="openEditUser__a0_a1" data-a0="${g.id}" data-a1="guide" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
           <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${g.id}" data-name="${g.fullName}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-          ${!g.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}">⛔</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('reactivate_btn')}</button>`}
+          ${!g.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}"></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('reactivate_btn')}</button>`}
           <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${g.id}" data-name="${g.fullName}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </div>
       </td>
@@ -1494,7 +1494,7 @@ function renderCompanies() {
   if (COMPANY_FILTER==='pending')   list=list.filter(c=>!c.isVerified && !c.isSuspended);
   if (COMPANY_FILTER==='suspended') list=list.filter(c=>c.isSuspended);
 
-  document.getElementById('companiesTable').innerHTML = list.length ? list.map(c => `
+  document.getElementById('companiesTable').innerHTML = list.length ? list.map(c =>`
     <tr>
       <td>
         <div class="gd-identity">
@@ -1515,7 +1515,7 @@ function renderCompanies() {
       <td class="small">${fdate(c.createdAt)}</td>
       <td>
         ${c.isVerified  && !c.isSuspended ? `<span class="gd-pill gd-pill--success">✓ ${I18N.t('status_approved')}</span>` : ''}
-        ${c.isSuspended                   ? `<span class="gd-pill gd-pill--danger">⛔ ${I18N.t('status_suspended')}</span>` : ''}
+        ${c.isSuspended                   ? `<span class="gd-pill gd-pill--danger"><i class="bi bi-slash-circle-fill" aria-hidden="true"></i> ${I18N.t('status_suspended')}</span>` : ''}
         ${!c.isVerified && !c.isSuspended ? `<span class="gd-pill gd-pill--warning">⏳ ${I18N.t('status_pending2')}</span>` : ''}
       </td>
       <td class="py-2">
@@ -1523,7 +1523,7 @@ function renderCompanies() {
           ${!c.isVerified && !c.isSuspended ? `<button class="btn-approve" data-act-click="verifyCompany__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('approve_btn')}</button>` : ''}
           <button class="gd-iconbtn gd-iconbtn--primary" data-act-click="openEditUser__a0_a1" data-a0="${c.id}" data-a1="company" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
           <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${c.id}" data-name="${c.companyName||c.fullName}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-          ${!c.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}">⛔</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('reactivate_btn')}</button>`}
+          ${!c.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}"></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('reactivate_btn')}</button>`}
           <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${c.id}" data-name="${c.companyName||c.fullName}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </div>
       </td>
@@ -1534,7 +1534,7 @@ function renderCompanies() {
 // ── Event Teams ───────────────────────────────────────────────
 let ALL_TEAMS = [];
 let TEAM_FILTER = 'all';
-const TEAM_CAT = {cultural:'🎭 ثقافيّة',sports:'⚽ رياضيّة',music:'🎵 موسيقيّة',adventure:'🏔️ مغامرات',kids:'🧒 أطفال',food:'🍽️ طعام',arts:'🎨 فنون',other:'📦 أخرى'};
+const TEAM_CAT = {cultural:'<i class="bi bi-mask" aria-hidden="true"></i> ثقافيّة',sports:'<i class="bi bi-trophy" aria-hidden="true"></i> رياضيّة',music:'<i class="bi bi-music-note-beamed" aria-hidden="true"></i> موسيقيّة',adventure:'<i class="bi bi-signpost-2-fill" aria-hidden="true"></i> مغامرات',kids:'<i class="bi bi-person-arms-up" aria-hidden="true"></i> أطفال',food:'<i class="bi bi-cup-hot-fill" aria-hidden="true"></i> طعام',arts:'<i class="bi bi-palette-fill" aria-hidden="true"></i> فنون',other:'<i class="bi bi-box-seam" aria-hidden="true"></i> أخرى'};
 async function loadTeams() {
   try {
     const r = await fetch('/api/admin/teams', { credentials: 'include' });
@@ -1545,15 +1545,15 @@ async function loadTeams() {
 }
 function filterTeams(f, btn) {
   TEAM_FILTER = f;
-  document.querySelectorAll('#teamFilters .filter-btn').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('#teamFilters .filter-btn').forEach(b =>b.classList.remove('on'));
   btn.classList.add('on');
   renderTeams();
 }
 function renderTeams() {
   let list = ALL_TEAMS;
-  if (TEAM_FILTER === 'verified') list = list.filter(t => t.isVerified && !t.isSuspended);
-  if (TEAM_FILTER === 'pending')  list = list.filter(t => !t.isVerified && !t.isSuspended);
-  document.getElementById('teamsTable').innerHTML = list.length ? list.map(t => `
+  if (TEAM_FILTER === 'verified') list = list.filter(t =>t.isVerified && !t.isSuspended);
+  if (TEAM_FILTER === 'pending')  list = list.filter(t =>!t.isVerified && !t.isSuspended);
+  document.getElementById('teamsTable').innerHTML = list.length ? list.map(t =>`
     <tr>
       <td>
         <div class="fw-700"><i class="bi bi-ticket-perforated" aria-hidden="true"></i> ${esc(t.teamName || t.fullName || '—')}</div>
@@ -1572,7 +1572,7 @@ function renderTeams() {
       <td class="d-flex gap-1 flex-wrap py-2">
         ${!t.isVerified && !t.isSuspended ? `<button class="btn-approve" data-act-click="verifyTeam__a0_a1" data-a0="${jattr(t.id)}" data-a1="${jattr(t.teamName||t.fullName||'')}">توثيق ✓</button>` : ''}
         <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${t.teamName||t.fullName}" title="مراسلة"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-        ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}">⛔</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}">تفعيل</button>`}
+        ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}"><i class="bi bi-slash-circle-fill" aria-hidden="true"></i></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}">تفعيل</button>`}
         <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${t.teamName||t.fullName}" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
       </td>
     </tr>`).join('')
@@ -1626,12 +1626,12 @@ async function loadAllBookings() {
         <td class="fw-700">OMR ${b.totalAmount}</td>
         <td>
           <span class="chip ${b.status==='confirmed'?'chip-verified':b.status==='completed'?'chip-verified':b.status==='cancelled'?'chip-suspended':'chip-pending'}">${I18N.t('status_'+b.status)||b.status}</span>
-          ${b.tourTime?`<div class="small text-muted">${b.tourTime==='morning'?'🌅 صباح':b.tourTime==='afternoon'?'🌇 مساء':'☀️ يوم كامل'}</div>`:''}
+          ${b.tourTime?`<div class="small text-muted">${b.tourTime==='morning'?'<i class="bi bi-sunrise-fill" aria-hidden="true"></i> صباح':b.tourTime==='afternoon'?'<i class="bi bi-sunset-fill" aria-hidden="true"></i> مساء':'<i class="bi bi-sun-fill" aria-hidden="true"></i> يوم كامل'}</div>`:''}
         </td>
         <td class="d-flex gap-1">
           <button class="btn btn-sm btn-outline-secondary" data-act-click="viewBookingDetails__a0" data-a0="${b.id}"><i class="bi bi-eye" aria-hidden="true"></i> ${I18N.t('details_btn')||'Details'}</button>
           ${b.status==='confirmed'?`<button class="btn-approve" data-act-click="markComplete__a0" data-a0="${b.id}">${I18N.t('complete_btn')}</button>`:''}
-          ${b.status==='completed'?`<span style="color:#0f7b6c;font-weight:700;font-size:13px;">✅ ${I18N.t('trip_completed')||'تم إنهاء الرحلة'}</span>`:''}
+          ${b.status==='completed'?`<span style="color:#0f7b6c;font-weight:700;font-size:13px;"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> ${I18N.t('trip_completed')||'تم إنهاء الرحلة'}</span>`:''}
         </td>
       </tr>`).join('') || `<tr><td colspan="8" class="text-center text-muted py-4">${I18N.t('no_bookings_found')}</td></tr>`;
   } catch {}
@@ -1640,11 +1640,11 @@ async function loadAllBookings() {
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function viewBookingDetails(id) {
-  const b = ALL_BOOKINGS.find(x => x.id === id);
+  const b = ALL_BOOKINGS.find(x =>x.id === id);
   if (!b) return;
   const date = b.tourDate ? new Date(b.tourDate+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '—';
-  const addons = Array.isArray(b.addons) && b.addons.length ? b.addons.map(a => esc(a.name||a)).join(', ') : '—';
-  const rowKV = (k,v) => `<div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">${k}</span><span class="small fw-600 text-end">${v||'—'}</span></div>`;
+  const addons = Array.isArray(b.addons) && b.addons.length ? b.addons.map(a =>esc(a.name||a)).join(', ') : '—';
+  const rowKV = (k,v) =>`<div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">${k}</span><span class="small fw-600 text-end">${v||'—'}</span></div>`;
   const body = `
     <div class="mb-3">
       <div class="fw-700 mb-2" style="color:var(--teal,#0f7b6c)"><i class="bi bi-compass" aria-hidden="true"></i> ${I18N.t('trip_details')||'Trip Details'}</div>
@@ -1662,7 +1662,7 @@ function viewBookingDetails(id) {
     </div>
     <div class="mb-3">
       <div class="fw-700 mb-2" style="color:var(--teal,#0f7b6c)"><i class="bi bi-backpack" aria-hidden="true"></i> ${I18N.t('guide_details')||'Guide Details'}</div>
-      ${rowKV('Name', esc(b.guideName)+(b.guideVerified?' <i class="bi bi-check-circle-fill" aria-hidden="true"></i>':''))}
+      ${rowKV('Name', esc(b.guideName)+(b.guideVerified?' <i class="bi bi-check-circle-fill" aria-hidden="true"></i> ':''))}
       ${rowKV('Email', b.guideEmail?`<a href="mailto:${esc(b.guideEmail)}">${esc(b.guideEmail)}</a>`:'—')}
       ${rowKV('Phone', b.guidePhone?`<a href="tel:${esc(b.guidePhone)}">${esc(b.guidePhone)}</a>`:'—')}
       ${rowKV('Rating', (b.guideRating||0)+' ★')}
@@ -1722,11 +1722,11 @@ function editFieldsFor(type){ return EDIT_FIELDS.common.concat(EDIT_FIELDS[type]
 
 function openEditUser(id, type) {
   const src = (type === 'company' ? ALL_COMPANIES : ALL_GUIDES) || [];
-  const u = src.find(x => String(x.id) === String(id));
+  const u = src.find(x =>String(x.id) === String(id));
   if (!u) { alert('User not found'); return; }
   EDIT_TARGET = { id, type };
-  const esc = window.gdEsc || (s => s);
-  const rows = editFieldsFor(type).map(f => {
+  const esc = window.gdEsc || (s =>s);
+  const rows = editFieldsFor(type).map(f =>{
     const val = u[f.k];
     const id2 = 'ef_' + f.k;
     let input;
@@ -1743,7 +1743,7 @@ function openEditUser(id, type) {
   }).join('');
   // The icon is built as a separate element, not concatenated into a string:
   // the name after it is user-supplied, so this line must stay textContent.
-  // (It was concatenating an <i> tag INTO textContent, which printed the tag.)
+  // (It was concatenating an <i>tag INTO textContent, which printed the tag.)
   const _eut = document.getElementById('editUserTitle');
   _eut.textContent = '';
   const _eutIcon = document.createElement('i');
@@ -1791,8 +1791,8 @@ async function loadEditPkgs(uid) {
     const list = d.packages || [];
     document.getElementById('pkgCount').textContent = list.length + ' رحلة';
     if (!list.length) { box.innerHTML = '<div class="text-muted small py-2">لا توجد رحلات لهذا المزوّد.</div>'; return; }
-    box.innerHTML = list.map(p => {
-      const esc = window.gdEsc || (s => s);
+    box.innerHTML = list.map(p =>{
+      const esc = window.gdEsc || (s =>s);
       return `<div class="border rounded p-2 mb-2" data-pkg="${p.id}">
         <input class="form-control form-control-sm mb-1" data-k="title" value="${esc(p.title || '')}" placeholder="عنوان الرحلة">
         <div class="row g-1">
@@ -1817,7 +1817,7 @@ async function loadEditPkgs(uid) {
 async function savePkg(pid, btn) {
   const row = btn.closest('[data-pkg]');
   const body = {};
-  row.querySelectorAll('[data-k]').forEach(el => {
+  row.querySelectorAll('[data-k]').forEach(el =>{
     const k = el.getAttribute('data-k');
     body[k] = el.type === 'checkbox' ? el.checked : (el.type === 'number' ? (el.value === '' ? null : parseFloat(el.value)) : el.value);
   });
@@ -1831,7 +1831,7 @@ async function savePkg(pid, btn) {
     btn.textContent = (r.ok && d.success) ? '✓' : '✗';
     if (!(r.ok && d.success)) alert(d.message || 'فشل الحفظ');
   } catch { btn.textContent = '✗'; }
-  finally { setTimeout(() => { btn.disabled = false; btn.textContent = t; }, 1200); }
+  finally { setTimeout(() =>{ btn.disabled = false; btn.textContent = t; }, 1200); }
 }
 
 function toggleAddPkg() { document.getElementById('addPkgForm').classList.toggle('d-none'); }
@@ -1840,7 +1840,7 @@ async function createPkg(btn) {
   if (!EDIT_TARGET) return;
   const title = document.getElementById('apTitle').value.trim();
   const price = parseFloat(document.getElementById('apPrice').value);
-  if (!title || !(price > 0)) { alert('العنوان والسعر مطلوبان'); return; }
+  if (!title || !(price >0)) { alert('العنوان والسعر مطلوبان'); return; }
   const body = {
     title, price_adult: price,
     duration_days: parseInt(document.getElementById('apDays').value) || 1,
@@ -1855,7 +1855,7 @@ async function createPkg(btn) {
     });
     const d = await r.json();
     if (r.ok && d.success) {
-      ['apTitle','apPrice','apDest'].forEach(i => document.getElementById(i).value = '');
+      ['apTitle','apPrice','apDest'].forEach(i =>document.getElementById(i).value = '');
       document.getElementById('apPub').checked = false;
       toggleAddPkg();
       loadEditPkgs(EDIT_TARGET.id);
@@ -1945,8 +1945,8 @@ async function verifyCompany(id, name) {
 async function deleteUser(id, name) {
   const isAr = window.I18N && I18N.lang === 'ar';
   const warn = isAr
-    ? `⚠️ حذف "${name}" نهائيًا مع كل بياناته (الرحلات، الحجوزات، التقييمات، الرسائل)؟\n\nلا يمكن التراجع عن هذا.`
-    : `⚠️ Permanently delete "${name}" and ALL their data (tours, bookings, reviews, messages)?\n\nThis cannot be undone.`;
+    ? `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> حذف "${name}" نهائيًا مع كل بياناته (الرحلات، الحجوزات، التقييمات، الرسائل)؟\n\nلا يمكن التراجع عن هذا.`
+    : `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Permanently delete "${name}" and ALL their data (tours, bookings, reviews, messages)?\n\nThis cannot be undone.`;
   if (!confirm(warn)) return;
   try {
     const r = await fetch(`/api/admin/users/${id}`, { method:'DELETE', credentials:'include' });
@@ -1999,7 +1999,7 @@ async function markComplete(id) {
 
 function localizeAdminChrome() {
   const isAr = (window.I18N && I18N.lang) ? I18N.lang === 'ar' : (localStorage.getItem('gd_lang') === 'ar');
-  const set = (id, en, ar) => { const el = document.getElementById(id); if (el) el.textContent = isAr ? ar : en; };
+  const set = (id, en, ar) =>{ const el = document.getElementById(id); if (el) el.textContent = isAr ? ar : en; };
   set('adminInboxTitle',  '<i class="bi bi-chat-dots" aria-hidden="true"></i> Support Inbox',                 '<i class="bi bi-chat-dots" aria-hidden="true"></i> صندوق الدعم');
   set('adminInboxSub',    'Messages from guides & tourists', 'رسائل من المرشدين والسياح');
   set('adminBackBtn',     '← Back',                           '→ رجوع');
@@ -2008,7 +2008,7 @@ function localizeAdminChrome() {
   if (inp) inp.placeholder = isAr ? 'اكتب رداً…' : 'Type a reply…';
 }
 
-window.onLangChange = () => {
+window.onLangChange = () =>{
   loadPending();
   // Re-render the dashboard charts in the new language.
   if (window._lastStats !== undefined) { try { renderCharts(window._lastStats, window._lastStatsErr); } catch {} }
@@ -2021,7 +2021,7 @@ window.onLangChange = () => {
 };
 
 // Run on first load too (after I18N is ready).
-document.addEventListener('DOMContentLoaded', () => setTimeout(localizeAdminChrome, 100));
+document.addEventListener('DOMContentLoaded', () =>setTimeout(localizeAdminChrome, 100));
 
 /* ── ADMIN SUPPORT INBOX ── */
 let ADMIN_ACTIVE_OTHER=null, ADMIN_SSE=null, ADMIN_TYPING_TS=0, ADMIN_TYPING_HIDE=null;
@@ -2058,7 +2058,7 @@ function adminUpdateBadge(n){const b=document.getElementById('adminMsgBadge');if
 function waNum(p){ let n=String(p||'').replace(/[^0-9]/g,''); if(n.length===8) n='968'+n; return n; }
 function contactLinks(u){
   const email = u.email ? `<div class="small mb-1"><a href="mailto:${esc(u.email)}" style="color:#0f7b6c;text-decoration:none"><i class="bi bi-envelope" aria-hidden="true"></i> ${esc(u.email)}</a></div>` : '';
-  const phone = u.phone ? `<div class="small mb-1"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:${esc(u.phone)}" style="color:#444;text-decoration:none">${esc(u.phone)}</a> · <a href="https://wa.me/${waNum(u.phone)}" target="_blank" style="color:#25D366;text-decoration:none;font-weight:600">WhatsApp</a> · <a href="sms:${u.phone}" style="color:#444;text-decoration:none">SMS</a></div>` : '';
+  const phone = u.phone ? `<div class="small mb-1"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:${esc(u.phone)}" style="color:#444;text-decoration:none">${esc(u.phone)}</a>· <a href="https://wa.me/${waNum(u.phone)}" target="_blank" style="color:#25D366;text-decoration:none;font-weight:600">WhatsApp</a>· <a href="sms:${u.phone}" style="color:#444;text-decoration:none">SMS</a></div>` : '';
   return email + phone;
 }
 // Open a direct conversation with any user straight from their table row.
@@ -2217,9 +2217,9 @@ function cmRender() {
   const el = document.getElementById('cmEditor');
   if (!arr.length) { el.innerHTML = '<div class="text-center py-4 text-muted">لا توجد عناصر. اضغط "إضافة عنصر".</div>'; return; }
 
-  el.innerHTML = arr.map((item, idx) => {
+  el.innerHTML = arr.map((item, idx) =>{
     const img = item[schema.img] || '';
-    const fieldsHtml = schema.fields.map(f => {
+    const fieldsHtml = schema.fields.map(f =>{
       const val = f.type==='list' ? (Array.isArray(item[f.k])?item[f.k].join('، '):'') : (item[f.k] != null ? item[f.k] : '');
       const safe = String(val).replace(/"/g,'&quot;');
       if (f.type==='textarea') {
@@ -2257,7 +2257,7 @@ function cmRender() {
 function cmCollect() {
   const schema = CM_SCHEMA[CM_KIND];
   const arr = CM_DATA[CM_KIND][schema.arrayKey];
-  document.querySelectorAll('#cmEditor [data-idx]').forEach(inp => {
+  document.querySelectorAll('#cmEditor [data-idx]').forEach(inp =>{
     const idx = +inp.dataset.idx, k = inp.dataset.k, t = inp.dataset.t;
     if (!arr[idx]) return;
     let v = inp.value;
@@ -2295,7 +2295,7 @@ async function cmUpload(idx, inp) {
     cmCollect();
     CM_DATA[CM_KIND][schema.arrayKey][idx][schema.img] = d.url;
     cmRender();
-    showToast('تم رفع الصورة ✅','success');
+    showToast('تم رفع الصورة <i class="bi bi-check-circle-fill" aria-hidden="true"></i> ','success');
   } catch(e){
     showToast(e.message || 'فشل الرفع','danger');
     imgEl.style.opacity = '1';
@@ -2313,7 +2313,7 @@ function cmAddItem() {
   cmCollect();
   const schema = CM_SCHEMA[CM_KIND];
   const blank = { id: CM_KIND.slice(0,3) + '-' + Date.now().toString(36) };
-  schema.fields.forEach(f => { if (f.k!=='id') blank[f.k] = f.type==='list' ? [] : (f.type==='number'?0:''); });
+  schema.fields.forEach(f =>{ if (f.k!=='id') blank[f.k] = f.type==='list' ? [] : (f.type==='number'?0:''); });
   blank[schema.img] = '';
   CM_DATA[CM_KIND][schema.arrayKey].push(blank);
   cmRender();
@@ -2333,9 +2333,9 @@ async function cmSaveAll() {
     });
     const d = await r.json();
     if (!d.success) throw new Error(d.message||'فشل الحفظ');
-    showToast('تم حفظ التغييرات ونشرها ✅','success');
+    showToast('تم حفظ التغييرات ونشرها <i class="bi bi-check-circle-fill" aria-hidden="true"></i> ','success');
   } catch(e){ showToast(e.message||'فشل الحفظ','danger'); }
-  finally { if (btn){ btn.disabled=false; btn.textContent='💾 حفظ الكل'; } }
+  finally { if (btn){ btn.disabled=false; btn.textContent=' حفظ الكل'; } }
 }
 
 async function cmReset() {
@@ -2368,11 +2368,11 @@ async function loadAllChats() {
 function renderChatList(items) {
   const list = document.getElementById('chatModList');
   if (!items.length) { list.innerHTML = '<div class="text-center py-4 text-muted small">لا توجد محادثات.</div>'; return; }
-  list.innerHTML = items.map(c => {
+  list.innerHTML = items.map(c =>{
     const last = c.lastMessage || {};
-    const snippet = (last.content || (last.attachmentType ? '📎 مرفق' : '')).slice(0, 60);
+    const snippet = (last.content || (last.attachmentType ? '<i class="bi bi-paperclip" aria-hidden="true"></i> مرفق' : '')).slice(0, 60);
     const when = last.createdAt ? new Date(last.createdAt).toLocaleString('ar') : '';
-    const flagged = /•••/.test(last.content || '') ? '<span class="badge bg-warning text-dark ms-1">⚠️ مُقنّع</span>' : '';
+    const flagged = /•••/.test(last.content || '') ? '<span class="badge bg-warning text-dark ms-1"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> مُقنّع</span>' : '';
     const aN = (c.aName || c.aId).replace(/"/g,'&quot;');
     const bN = (c.bName || c.bId).replace(/"/g,'&quot;');
     return `<button class="list-group-item list-group-item-action text-start" data-act-click="openChatModThread__a0_a1_a2_a3" data-a0="${c.aId}" data-a1="${c.bId}" data-a2="${aN}" data-a3="${bN}">
@@ -2410,7 +2410,7 @@ async function openChatModThread(aId, bId, aName, bName) {
         <div><div class="fw-700">${aName} ↔ ${bName}</div><div class="text-muted small">${msgs.length} رسالة</div></div>
       </div>
       <div style="max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
-        ${msgs.map(m => {
+        ${msgs.map(m =>{
           const mine = m.fromId === aId;
           const flagged = /•••/.test(m.content || '');
           const time = new Date(m.createdAt).toLocaleString('ar');
@@ -2419,7 +2419,7 @@ async function openChatModThread(aId, bId, aName, bName) {
             <div style="background:${mine?'#fff':'#dcf8c6'};padding:9px 13px;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)">
               <div style="font-size:.7rem;font-weight:700;opacity:.7;margin-bottom:3px">${mine?aName:bName}</div>
               <div style="font-size:.93rem;line-height:1.45;word-break:break-word">${txt}</div>
-              <div style="font-size:.68rem;opacity:.55;margin-top:3px">${time}${flagged?' • ⚠️ مُقنّع':''}</div>
+              <div style="font-size:.68rem;opacity:.55;margin-top:3px">${time}${flagged?' • <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> مُقنّع':''}</div>
             </div>
           </div>`;
         }).join('') || '<div class="text-center text-muted py-4 small">لا توجد رسائل.</div>'}

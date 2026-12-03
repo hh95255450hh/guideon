@@ -75,6 +75,21 @@ test('no icon tag assigned through textContent', () => {
   assert.deepStrictEqual(bad, [], 'textContent shows the tag to the user:\n' + bad.join('\n'));
 });
 
+test('no icon tag inside an element that cannot render markup', () => {
+  // <option>, <textarea> and <title> hold text, not elements. An icon put
+  // there is shown as the literal tag — 19 of the expense-type options on the
+  // finance screen read `<i class="bi bi-briefcase"></i> راتب` in the dropdown.
+  const bad = [];
+  const re = /<(option|textarea|title)\b[^>]*>[^<]*<i class="bi/g;
+  for (const f of FILES) {
+    const s = fs.readFileSync(f, 'utf8');
+    for (const m of s.matchAll(re)) {
+      bad.push(`${path.relative(ROOT, f)}:${s.slice(0, m.index).split('\n').length} <${m[1]}>`);
+    }
+  }
+  assert.deepStrictEqual(bad, [], 'these render the tag as text:\n' + bad.join('\n'));
+});
+
 test('no icon class that the vendored stylesheet does not define', () => {
   const css = fs.readFileSync(
     path.join(ROOT, 'public', 'vendor', 'bootstrap-icons', 'bootstrap-icons.min.css'), 'utf8');

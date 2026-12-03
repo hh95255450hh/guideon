@@ -411,14 +411,14 @@
         <div class="mb-3">
           <label class="form-label fw-600 small">الفئة · Category</label>
           <select class="form-select" id="pkgCategory">
-            <option value="Cultural">🏰 ثقافية · Cultural</option>
-            <option value="Historical">🕌 تاريخية · Historical</option>
-            <option value="Desert">🐪 صحراوية · Desert</option>
-            <option value="Mountain">🏔️ جبلية · Mountain</option>
-            <option value="Marine">🐬 بحرية · Marine</option>
-            <option value="Adventure">⚡ مغامرات · Adventure</option>
-            <option value="Aerial">🎈 رحلات جوية · Aerial Tours</option>
-            <option value="Food">🍽️ طعام · Food</option>
+            <option value="Cultural">ثقافية · Cultural</option>
+            <option value="Historical">تاريخية · Historical</option>
+            <option value="Desert">صحراوية · Desert</option>
+            <option value="Mountain">جبلية · Mountain</option>
+            <option value="Marine">بحرية · Marine</option>
+            <option value="Adventure">مغامرات · Adventure</option>
+            <option value="Aerial">رحلات جوية · Aerial Tours</option>
+            <option value="Food">طعام · Food</option>
           </select>
         </div>
         <div class="mb-3">
@@ -577,7 +577,7 @@ async function init() {
   coLoadConvos();
   coConnectSSE();
   // Safety-net poll behind SSE
-  setInterval(() => { if (!CO_ACTIVE_OTHER_ID) coLoadConvos(); }, 15000);
+  setInterval(() =>{ if (!CO_ACTIVE_OTHER_ID) coLoadConvos(); }, 15000);
 
   // If we arrived with #messages?to=<id>, open that thread directly
   // (used by "ابدأ محادثة" buttons elsewhere on the site).
@@ -612,8 +612,8 @@ async function loadCompanyPackages() {
     // De-dupe by id defensively (in case the API ever returns dupes).
     const seen = new Set();
     PACKAGES = (d.packages || [])
-      .filter(p => { if (seen.has(p.id)) return false; seen.add(p.id); return true; })
-      .map(p => ({
+      .filter(p =>{ if (seen.has(p.id)) return false; seen.add(p.id); return true; })
+      .map(p =>({
         id:          p.id,
         name:        p.title || '',
         price:       p.price_adult,
@@ -643,12 +643,12 @@ let PKG_PENDING_FILES = [];    // new files staged for upload
 function renderPkgPhotoStrip() {
   const wrap = document.getElementById('pkgPhotosPreview');
   if (!wrap) return;
-  const kept = PKG_KEPT_PHOTOS.map((url, i) => `
+  const kept = PKG_KEPT_PHOTOS.map((url, i) =>`
     <div style="position:relative">
       <img alt="" src="${url}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #d0ede8">
       <button type="button" data-act-click="removeKeptPkgPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
     </div>`).join('');
-  const pending = PKG_PENDING_FILES.map((f, i) => `
+  const pending = PKG_PENDING_FILES.map((f, i) =>`
     <div style="position:relative">
       <img alt="" src="${URL.createObjectURL(f)}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid #0f7b6c">
       <button type="button" data-act-click="removePendingPkgPhoto__a0" data-a0="${i}" style="position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:11px;cursor:pointer;line-height:1">✕</button>
@@ -709,7 +709,7 @@ function render() {
   // Stats — derived from the company's actual tours (no fixed services/destinations)
   // Read services from the saved profile (was hardcoded to []).
   const svcs = Array.isArray(COMPANY.companyServices) ? COMPANY.companyServices.filter(Boolean) : [];
-  const dsts = [...new Set((PACKAGES || []).map(p => (p.destination || '').trim()).filter(Boolean))];
+  const dsts = [...new Set((PACKAGES || []).map(p =>(p.destination || '').trim()).filter(Boolean))];
   document.getElementById('statServices').textContent = (PACKAGES || []).length;
   document.getElementById('statDests').textContent    = dsts.length;
   document.getElementById('statViews').textContent    = '—';
@@ -726,10 +726,10 @@ function render() {
   document.getElementById('vDescription').textContent  = COMPANY.companyDescription || I18N.t('co_no_desc');
 
   const svcEl = document.getElementById('vServices');
-  svcEl.innerHTML = svcs.length ? svcs.map(s => `<span class="tag-pill">${s}</span>`).join('') : `<span class="text-muted small">${I18N.t('co_none_listed')}</span>`;
+  svcEl.innerHTML = svcs.length ? svcs.map(s =>`<span class="tag-pill">${s}</span>`).join('') : `<span class="text-muted small">${I18N.t('co_none_listed')}</span>`;
 
   const dstEl = document.getElementById('vDestinations');
-  dstEl.innerHTML = dsts.length ? dsts.map(d => `<span class="tag-pill"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${d}</span>`).join('') : `<span class="text-muted small">${I18N.t('co_none_listed')}</span>`;
+  dstEl.innerHTML = dsts.length ? dsts.map(d =>`<span class="tag-pill"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${d}</span>`).join('') : `<span class="text-muted small">${I18N.t('co_none_listed')}</span>`;
 
   // Gallery
   renderGallery();
@@ -750,7 +750,7 @@ function render() {
   if (COMPANY.photo) {
     logoEl.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${COMPANY.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
   } else {
-    logoEl.textContent = '🏢';
+    logoEl.textContent = '';
   }
 
   renderPackages();
@@ -762,12 +762,12 @@ function renderPackages() {
     container.innerHTML = `<div class="text-center py-4 text-muted small" id="noPackages"><div style="font-size:2rem;margin-bottom:8px;"><i class="bi bi-box-seam" aria-hidden="true"></i></div>${I18N.t('co_no_packages')}</div>`;
     return;
   }
-  container.innerHTML = PACKAGES.map((pkg) => `
+  container.innerHTML = PACKAGES.map((pkg) =>`
     <div class="service-card mb-3">
       <div class="d-flex gap-3 align-items-start">
         ${pkg.cover_image
           ? `<img alt="" src="${pkg.cover_image}" style="width:90px;height:90px;object-fit:cover;border-radius:10px;flex-shrink:0">`
-          : `<div style="width:90px;height:90px;background:#eef0f4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0">📦</div>`}
+          : `<div style="width:90px;height:90px;background:#eef0f4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0"><i class="bi bi-box-seam" aria-hidden="true"></i></div>`}
         <div style="flex:1">
           <div class="d-flex justify-content-between align-items-start">
             <div style="flex:1">
@@ -779,8 +779,8 @@ function renderPackages() {
             </div>
           </div>
           ${pkg.description ? `<div class="small text-muted mb-2" style="line-height:1.5">${pkg.description.slice(0,140)}${pkg.description.length>140?'…':''}</div>` : ''}
-          ${pkg.includes ? `<div class="small mb-2"><span style="color:#0f7b6c;font-weight:600">يشمل:</span> ${pkg.includes}</div>` : ''}
-          ${(pkg.images||[]).length > 1 ? `<div class="small text-muted mb-2">📷 ${pkg.images.length} صور</div>` : ''}
+          ${pkg.includes ? `<div class="small mb-2"><span style="color:#0f7b6c;font-weight:600">يشمل:</span>${pkg.includes}</div>` : ''}
+          ${(pkg.images||[]).length >1 ? `<div class="small text-muted mb-2"><i class="bi bi-camera-fill" aria-hidden="true"></i> ${pkg.images.length} صور</div>` : ''}
           <div class="d-flex gap-2">
             <button class="btn btn-sm btn-outline-secondary" data-act-click="editPackage__a0" data-a0="${pkg.id}"><i class="bi bi-pencil" aria-hidden="true"></i> تعديل</button>
             <button class="btn btn-sm btn-outline-danger" data-act-click="deletePackage__a0" data-a0="${pkg.id}"><i class="bi bi-trash" aria-hidden="true"></i> حذف</button>
@@ -807,7 +807,7 @@ function toggleEdit() {
     document.getElementById('eVideoUrl').value     = COMPANY.videoUrl     || '';
     GdVideoUpload.mount(document.getElementById('companyVideoUpload'), {
       initialUrl: COMPANY.videoFileUrl || '',
-      onChange: async (u) => {
+      onChange: async (u) =>{
         COMPANY.videoFileUrl = u;
         try {
           const r = await fetch('/api/upload/video', { method:'POST', credentials:'include',
@@ -831,7 +831,7 @@ async function saveProfile() {
   const companyName = document.getElementById('eCompanyName').value.trim();
   if (!companyName) { errEl.textContent = I18N.t('co_name_required'); errEl.classList.remove('d-none'); return; }
 
-  const split = (s) => s ? s.split(/[,،]/).map(x => x.trim()).filter(Boolean) : [];
+  const split = (s) =>s ? s.split(/[,،]/).map(x =>x.trim()).filter(Boolean) : [];
   const changes = {
     companyName,
     companyRegNo:        document.getElementById('eRegNo').value.trim(),
@@ -871,7 +871,7 @@ function renderPkgVariants() {
   const el = document.getElementById('pkgVariantsList');
   if (!el) return;
   if (!PKG_VARIANTS.length) { el.innerHTML = '<div class="text-muted small">لا توجد باقات. اضغط "+ إضافة باقة" لإنشاء Standard / Premium / VIP.</div>'; return; }
-  el.innerHTML = PKG_VARIANTS.map((v, i) => `
+  el.innerHTML = PKG_VARIANTS.map((v, i) =>`
     <div class="border rounded p-2 mb-2" style="background:#fff">
       <div class="row g-2 align-items-end">
         <div class="col-md-4">
@@ -909,7 +909,7 @@ function renderPkgAddons() {
   const el = document.getElementById('pkgAddonsList');
   if (!el) return;
   if (!PKG_ADDONS.length) { el.innerHTML = '<div class="text-muted small">لا توجد خدمات إضافيّة. اضغط "+ إضافة خدمة".</div>'; return; }
-  el.innerHTML = PKG_ADDONS.map((a, i) => `
+  el.innerHTML = PKG_ADDONS.map((a, i) =>`
     <div class="row g-2 mb-2 align-items-end">
       <div class="col-md-8">
         <input class="form-control form-control-sm" value="${_esc(a.name)}" data-act-input="gdSetField" data-target="PKG_ADDONS" data-i="${i}" data-field="name" placeholder="اسم الخدمة (مثلاً: مصوّر احترافيّ)">
@@ -934,7 +934,7 @@ async function _mountPkgMap(initial, tries = 0) {
   // gd-map.js is `defer`-loaded; poll until ready (up to 8 s) so the
   // editor reliably mounts and the route the company draws isn't lost.
   if (!(window.gdMap && typeof window.gdMap.editor === 'function')) {
-    if (tries < 80) return setTimeout(() => _mountPkgMap(initial, tries + 1), 100);
+    if (tries < 80) return setTimeout(() =>_mountPkgMap(initial, tries + 1), 100);
     console.warn('gd-map.js never loaded — map editor unavailable');
     return;
   }
@@ -946,7 +946,7 @@ async function _mountPkgMap(initial, tries = 0) {
 function openAddPackage() {
   document.getElementById('pkgModalTitle').textContent = I18N.t('pkg_add_title') || 'إضافة حزمة سياحية';
   document.getElementById('pkgEditIndex').value = '';
-  ['pkgName','pkgPrice','pkgDestination','pkgIncludes','pkgDescription','pkgDiscount','pkgOfferLabel','pkgOfferUntil'].forEach(id => {
+  ['pkgName','pkgPrice','pkgDestination','pkgIncludes','pkgDescription','pkgDiscount','pkgOfferLabel','pkgOfferUntil'].forEach(id =>{
     const el = document.getElementById(id); if (el) el.value = '';
   });
   // reset duration + pricing
@@ -972,11 +972,11 @@ function openAddPackage() {
   document.getElementById('pkgErrMsg').classList.add('d-none');
   pkgModal.show();
   // Mount the map once the modal is on-screen (Leaflet needs real size).
-  setTimeout(() => _mountPkgMap(null), 250);
+  setTimeout(() =>_mountPkgMap(null), 250);
 }
 
 function editPackage(id) {
-  const pkg = PACKAGES.find(p => p.id === id);
+  const pkg = PACKAGES.find(p =>p.id === id);
   if (!pkg) return;
   document.getElementById('pkgModalTitle').textContent = I18N.t('pkg_edit_title') || 'تعديل الحزمة';
   document.getElementById('pkgEditIndex').value = pkg.id;
@@ -990,7 +990,7 @@ function editPackage(id) {
   document.getElementById('pmodeTiered').checked = isTiered;
   document.getElementById('pmodeSimple').checked = !isTiered;
   document.getElementById('pkgTiersList').innerHTML = '';
-  (pkg.pricingTiers || []).forEach(t => addPkgTier(t));
+  (pkg.pricingTiers || []).forEach(t =>addPkgTier(t));
   document.getElementById('pkgChildPrice').value = pkg.childPrice || 0;
   document.getElementById('pkgChildMin').value   = pkg.childMin || 6;
   document.getElementById('pkgChildMax').value   = pkg.childMax || 12;
@@ -1015,7 +1015,7 @@ function editPackage(id) {
   renderPkgPhotoStrip();
   document.getElementById('pkgErrMsg').classList.add('d-none');
   pkgModal.show();
-  setTimeout(() => _mountPkgMap({ meetingPoint: pkg.meetingPoint || null, route: pkg.route || [] }), 250);
+  setTimeout(() =>_mountPkgMap({ meetingPoint: pkg.meetingPoint || null, route: pkg.route || [] }), 250);
 }
 
 // Track in-flight save so a double-click on "حفظ" can't fire twice and
@@ -1050,7 +1050,7 @@ function addPkgTier(t) {
   document.getElementById('pkgTiersList').insertAdjacentHTML('beforeend', tierRowHtml(t));
 }
 function readPkgTiers() {
-  return [...document.querySelectorAll('#pkgTiersList .tier-row')].map(r => {
+  return [...document.querySelectorAll('#pkgTiersList .tier-row')].map(r =>{
     const toRaw = r.querySelector('.tier-to').value.trim();
     return {
       from: Math.max(1, parseInt(r.querySelector('.tier-from').value) || 1),
@@ -1069,8 +1069,8 @@ async function savePackage() {
   const dest  = document.getElementById('pkgDestination').value.trim();
   const tiered = document.getElementById('pmodeTiered').checked;
   const price = parseFloat(document.getElementById('pkgPrice').value);
-  const tiers = tiered ? readPkgTiers().filter(t => t.price > 0) : [];
-  const priceOk = tiered ? tiers.length > 0 : (price > 0);
+  const tiers = tiered ? readPkgTiers().filter(t =>t.price >0) : [];
+  const priceOk = tiered ? tiers.length >0 : (price >0);
   if (!name || !priceOk || !dest) {
     errEl.textContent = tiered
       ? 'الاسم والوجهة مطلوبة، وأضف شريحة سعر واحدة على الأقل.'
@@ -1114,7 +1114,7 @@ async function savePackage() {
       title:         name,
       description:   document.getElementById('pkgDescription').value.trim() || name,
       destination:   dest,
-      price_adult:   tiered ? (price > 0 ? price : (tiers[0] && tiers[0].price) || 1) : price,
+      price_adult:   tiered ? (price >0 ? price : (tiers[0] && tiers[0].price) || 1) : price,
       duration_days: durDays,
       duration_hours: durHours,
       duration_minutes: durMinutes,
@@ -1124,7 +1124,7 @@ async function savePackage() {
       child_age_min: Math.max(0, parseInt(document.getElementById('pkgChildMin').value) || 6),
       child_age_max: Math.max(0, parseInt(document.getElementById('pkgChildMax').value) || 12),
       free_under_age: Math.max(0, parseInt(document.getElementById('pkgFreeUnder').value) || 6),
-      includes:      includesStr ? includesStr.split(',').map(s => s.trim()).filter(Boolean) : [],
+      includes:      includesStr ? includesStr.split(',').map(s =>s.trim()).filter(Boolean) : [],
       isPublished:   true,
       category:      (document.getElementById('pkgCategory') || {}).value || 'Cultural',
       images,
@@ -1132,9 +1132,9 @@ async function savePackage() {
       meetingPoint:  mapData.meetingPoint,
       route:         mapData.route,
       // Tiers (Standard/Premium/VIP) — only keep ones with a name + price
-      variants:      PKG_VARIANTS.filter(v => v && v.name && v.priceAdult > 0),
+      variants:      PKG_VARIANTS.filter(v =>v && v.name && v.priceAdult >0),
       // Optional add-ons — only keep ones with a name (price can be free)
-      addons:        PKG_ADDONS.filter(a => a && a.name),
+      addons:        PKG_ADDONS.filter(a =>a && a.name),
       discountPercent: discountVal,
       offerLabel:    offerLabel || null,
       offerUntil:    offerUntil,
@@ -1194,7 +1194,7 @@ function renderGallery() {
     el.innerHTML = `<div class="text-muted small">${I18N.t('gallery_empty')}</div>`;
     return;
   }
-  el.innerHTML = photos.map((url, i) => `
+  el.innerHTML = photos.map((url, i) =>`
     <div style="position:relative">
       <img alt="" loading="lazy" decoding="async" src="${url}" style="width:84px;height:84px;object-fit:cover;border-radius:10px;cursor:zoom-in" data-act-click="openCompanyPhoto" data-i="${i}">
       <button data-act-click="removeGallery__a0" data-a0="${url}" style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.65rem;cursor:pointer;line-height:1">✕</button>
@@ -1253,7 +1253,7 @@ function showToast(msg, type='success') {
   t.setAttribute('role','alert');
   t.innerHTML = `<div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
   document.getElementById('toast-container').appendChild(t);
-  setTimeout(() => t.remove(), 4000);
+  setTimeout(() =>t.remove(), 4000);
 }
 
 async function doLogout() {
@@ -1261,7 +1261,7 @@ async function doLogout() {
   window.location.href = '/login.html';
 }
 
-window.onLangChange = () => { if (COMPANY) render(); };
+window.onLangChange = () =>{ if (COMPANY) render(); };
 
 // ══════════════════════ BOOKING REQUESTS (company) ══════════════════════
 let CO_BOOKINGS = [];
@@ -1302,7 +1302,7 @@ async function coLoadEarnings(){
       return;
     }
     const esc = window.gdEsc || (s=>String(s==null?'':s));
-    body.innerHTML = d.ledger.map(row => `
+    body.innerHTML = d.ledger.map(row =>`
       <tr>
         <td class="small" style="font-family:monospace">${esc(row.invoiceNo)}</td>
         <td class="small">${new Date(row.date).toLocaleDateString('en-GB')}</td>
@@ -1349,7 +1349,7 @@ async function coLoadBookings(){
 
 function coBkFilter(f, btn){
   CO_BK_FILTER = f;
-  document.querySelectorAll('#coBkFilters button').forEach(b => {
+  document.querySelectorAll('#coBkFilters button').forEach(b =>{
     b.classList.remove('btn-teal'); b.classList.add('btn-outline-secondary');
   });
   btn.classList.add('btn-teal'); btn.classList.remove('btn-outline-secondary');
@@ -1364,7 +1364,7 @@ function coBkDate(d){
 // which threw "coEsc is not defined" and broke the bookings list).
 function coEsc(s){
   if (window.gdEsc) return window.gdEsc(s);
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function coRenderBookings(){
@@ -1372,15 +1372,15 @@ function coRenderBookings(){
   const today = new Date().toISOString().slice(0,10);
 
   // Update the "new requests" badge (pending + quoted)
-  const pendingCount = CO_BOOKINGS.filter(b => b.status==='pending' || b.status==='quoted').length;
+  const pendingCount = CO_BOOKINGS.filter(b =>b.status==='pending' || b.status==='quoted').length;
   const badge = document.getElementById('coBkPendingBadge');
-  if (pendingCount > 0){ badge.textContent = pendingCount; badge.style.display = ''; }
+  if (pendingCount >0){ badge.textContent = pendingCount; badge.style.display = ''; }
   else badge.style.display = 'none';
 
   let list = CO_BOOKINGS;
-  if (CO_BK_FILTER === 'pending')   list = CO_BOOKINGS.filter(b => b.status==='pending' || b.status==='quoted');
-  else if (CO_BK_FILTER === 'confirmed') list = CO_BOOKINGS.filter(b => (b.status==='confirmed' || b.status==='in_progress') && b.tourDate >= today);
-  else if (CO_BK_FILTER === 'past')  list = CO_BOOKINGS.filter(b => b.status==='completed' || b.status==='cancelled' || (b.status==='confirmed' && b.tourDate < today));
+  if (CO_BK_FILTER === 'pending')   list = CO_BOOKINGS.filter(b =>b.status==='pending' || b.status==='quoted');
+  else if (CO_BK_FILTER === 'confirmed') list = CO_BOOKINGS.filter(b =>(b.status==='confirmed' || b.status==='in_progress') && b.tourDate >= today);
+  else if (CO_BK_FILTER === 'past')  list = CO_BOOKINGS.filter(b =>b.status==='completed' || b.status==='cancelled' || (b.status==='confirmed' && b.tourDate < today));
 
   if (!list.length){
     el.innerHTML = '<div class="text-center py-4 text-muted small"><div style="font-size:2rem"><i class="bi bi-inbox" aria-hidden="true"></i></div>لا توجد طلبات في هذا التصنيف.</div>';
@@ -1396,7 +1396,7 @@ function coRenderBookings(){
     in_progress:'#0369a1', completed:'#374151', cancelled:'#b91c1c',
   };
 
-  el.innerHTML = list.map(b => {
+  el.innerHTML = list.map(b =>{
     const pkgName = b.variantName ? ` · ${coEsc(b.variantName)}` : '';
     const amount = b.totalAmount ? `OMR ${parseFloat(b.totalAmount).toFixed(2)}` : '';
     let actions = '';
@@ -1441,9 +1441,9 @@ async function coBkStatus(id, status, btn){
   _coBkBusy = true;
   const row = btn ? btn.closest('.card, [data-bk]') : null;
   const siblings = row ? row.querySelectorAll('button') : (btn ? [btn] : []);
-  siblings.forEach(b => { b.disabled = true; });
+  siblings.forEach(b =>{ b.disabled = true; });
   const orig = btn ? btn.innerHTML : '';
-  if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> …';
+  if (btn) btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>…';
 
   try {
     const r = await fetch(`/api/bookings/${id}/status`, {
@@ -1451,13 +1451,13 @@ async function coBkStatus(id, status, btn){
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ status }),
     });
-    const d = await r.json().catch(() => ({}));
+    const d = await r.json().catch(() =>({}));
     if (!r.ok || !d.success) throw new Error(d.message || 'فشل تحديث الحالة');
-    showToast(status==='confirmed' ? 'تم قبول الحجز <i class="bi bi-check-circle-fill" aria-hidden="true"></i>' : status==='cancelled' ? 'تم الإلغاء' : 'تم التحديث', 'success');
+    showToast(status==='confirmed' ? 'تم قبول الحجز <i class="bi bi-check-circle-fill" aria-hidden="true"></i> ' : status==='cancelled' ? 'تم الإلغاء' : 'تم التحديث', 'success');
     await coLoadBookings();
   } catch (e) {
     showToast(e.message || 'فشل تحديث الحالة', 'danger');
-    siblings.forEach(b => { b.disabled = false; });
+    siblings.forEach(b =>{ b.disabled = false; });
     if (btn) btn.innerHTML = orig;
   } finally {
     _coBkBusy = false;
@@ -1477,7 +1477,7 @@ function coInitMessages(){
     badgeId:     'coMsgBadge',
     bubbleMaxPx: 180,
     typingText:  'يكتب…',
-    toast:       (m, l) => showToast(m, l === 'error' ? 'danger' : l),
+    toast:       (m, l) =>showToast(m, l === 'error' ? 'danger' : l),
   });
 }
 function coLoadConvos()     { return CO_MSG && CO_MSG.loadConvos(); }
