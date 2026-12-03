@@ -72,8 +72,14 @@
         'aria-label="' + esc(isAr ? 'إغلاق' : 'Dismiss') + '">&times;</button>';
 
     document.body.appendChild(bar);
-    // Next frame, so the entrance transition actually runs.
-    requestAnimationFrame(function () { bar.classList.add('show'); });
+    // Force a layout, then flip the class. The transition needs the element to
+    // have been laid out in its start position first, but requestAnimationFrame
+    // is the wrong way to get that: it does not run in a background tab, so a
+    // page opened in one would keep the banner parked off-screen for as long as
+    // the tab stayed unfocused. Reading a layout property is synchronous and
+    // has no such dependency.
+    bar.getBoundingClientRect();
+    bar.classList.add('show');
 
     if (window.gdAction) {
       gdAction('gdAppBannerClose', function () { dismiss(bar); });

@@ -75,7 +75,7 @@ test('install banner: every page loads it, and the cache version was bumped', ()
   }
   assert.strictEqual(versions.size, 1,
     `pages disagree on the common-widgets version (${[...versions].join(', ')}) — they would cache two copies`);
-  assert.ok(Number([...versions][0]) >= 35, 'bump ?v= after changing common-widgets.js');
+  assert.ok(Number([...versions][0]) >= 36, 'bump ?v= after changing common-widgets.js');
 });
 
 test('install banner: the app sets the flag it relies on', () => {
@@ -83,4 +83,15 @@ test('install banner: the app sets the flag it relies on', () => {
     path.join(__dirname, '..', 'mobile', 'lib', 'widgets', 'web_tab.dart'), 'utf8');
   assert.match(webTab, /window\.GUIDEON_APP = true/);
   assert.match(webTab, /_markAsApp\(\);/, 'and calls it once the page has loaded');
+});
+
+test("install banner: the entrance does not depend on requestAnimationFrame", () => {
+  // rAF does not run in a background tab, so a page opened in one kept the
+  // banner parked off-screen until the tab was focused. Caught live.
+  // The comment explaining the choice names rAF, so read the code only.
+  const code = SRC.replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .split('\n').filter(l => !l.trim().startsWith('//') && !l.trim().startsWith('*')).join('\n');
+  assert.ok(!/requestAnimationFrame/.test(code),
+    'use a forced reflow, not rAF, to start the entrance transition');
+  assert.match(code, /getBoundingClientRect\(\)/);
 });
