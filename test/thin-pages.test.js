@@ -63,7 +63,8 @@ test('region pages name their sites in readable text', () => {
   const body = fn.slice(fn.indexOf('const body = ['), fn.indexOf('return {'));
   assert.match(body, /landmarks\.slice\(0, 24\)/,
     'the sites were only ever in the JSON-LD, not on the page');
-  assert.match(body, /esc\(nm\)/);
+  // Both names per site now, each escaped inside chip().
+  assert.match(body, /chip\(l\.name_en \|\| l\.name_ar/);
 });
 
 test('the regions file really holds those sites', () => {
@@ -131,4 +132,24 @@ test('company pages render their facts and FAQ', () => {
   assert.match(fn, /\$\{companyFacts\(matches, place, lang\)\}/);
   assert.match(fn, /const companyFaqs = n \? companyFAQ\(matches, place, lang\) : \[\];/);
   assert.match(fn, /companyFaqs\.length \? \[\{[\s\S]{0,200}'FAQPage'/);
+});
+
+test('quiet regions get a counted breakdown of what is actually there', () => {
+  const fn = SEO.slice(SEO.indexOf('async function regionMeta'));
+  // Counted off landmark.type, never asserted: a region whose landmarks carry
+  // no recognised type must add no sentence at all.
+  assert.match(fn, /const counts = \{\};/);
+  assert.match(fn, /const mix = parts\.length/);
+  assert.match(fn, /\['rIntro2', esc\(mix\)\]/);
+});
+
+test('the page has somewhere to put that sentence', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'public', 'region.html'), 'utf8');
+  assert.match(html, /id="rIntro2"/,
+    'a body entry for an id that does not exist renders nothing');
+});
+
+test('both site names are escaped', () => {
+  const fn = SEO.slice(SEO.indexOf('async function regionMeta'));
+  assert.match(fn, /const chip = \(en, ar\) =>[\s\S]{0,200}esc\(en\)[\s\S]{0,100}esc\(ar\)/);
 });

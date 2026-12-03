@@ -307,6 +307,47 @@ async function regionMeta(id) {
   // words of chrome and an empty intro, because the page fills these from
   // regions.json in the browser.
   const hls = Array.isArray(r.highlights_en) ? r.highlights_en : [];
+
+  // Five of the eleven regions were still under 900 readable characters after
+  // the names went in: the quiet governorates (Al Buraimi, Al Wusta, Adh
+  // Dhahirah, North Al Batinah, Musandam) have a one-sentence intro and a
+  // shorter list than Muscat. What they do have is a type on every landmark,
+  // so the page can say what kind of place a visitor is actually going to —
+  // counted, not claimed.
+  const TYPE_EN = {
+    fort: ["fort", "forts"], castle: ["castle", "castles"],
+    heritage: ["heritage site", "heritage sites"], museum: ["museum", "museums"],
+    mosque: ["mosque", "mosques"], souq: ["souq", "souqs"],
+    city: ["town or city", "towns and cities"], village: ["village", "villages"],
+    beach: ["beach", "beaches"], wadi: ["wadi", "wadis"],
+    mountain: ["mountain", "mountains"], desert: ["desert area", "desert areas"],
+    island: ["island", "islands"], cave: ["cave", "caves"],
+    falaj: ["falaj irrigation channel", "falaj irrigation channels"],
+    reserve: ["nature reserve", "nature reserves"],
+    park: ["park", "parks"], port: ["port", "ports"],
+    spring: ["hot or fresh spring", "springs"], tomb: ["tomb", "tombs"],
+  };
+  const counts = {};
+  landmarks.forEach(l => {
+    const k = String((l && l.type) || "").toLowerCase();
+    if (TYPE_EN[k]) counts[k] = (counts[k] || 0) + 1;
+  });
+  const parts = Object.keys(counts)
+    .sort((a, b) => counts[b] - counts[a])
+    .map(k => `${counts[k]} ${TYPE_EN[k][counts[k] === 1 ? 0 : 1]}`);
+  const mix = parts.length
+    ? `The ${landmarks.length} sites recorded for ${name} include `
+      + (parts.length > 1
+          ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1]
+          : parts[0])
+      + ". Every one of them can be visited with a verified local guide booked"
+      + ` through Guideon, who will know which are worth the drive in ${r.best_time_en || "the cooler months"}.`
+    : "";
+
+  // Both names for every site. The site is bilingual and a visitor reads the
+  // Arabic one off a road sign, so it belongs on the page and not only in the
+  // JSON-LD alternateName.
+  const chip = (en, ar) => `<span class="chip">${esc(en)}${ar && ar !== en ? ` · ${esc(ar)}` : ""}</span>`;
   const body = [
     ['rName', esc(name)],
     ['rTag', esc(r.tagline_en || '')],
@@ -321,12 +362,12 @@ async function regionMeta(id) {
     ['rHighlights',
       hls.map(h => `<span class="chip">${esc(h)}</span>`).join('')
       + landmarks.slice(0, 24)
-        .map(l => l && (l.name_en || l.name_ar))
-        .filter(Boolean)
-        .map(nm => `<span class="chip">${esc(nm)}</span>`).join('')],
+        .filter(l => l && (l.name_en || l.name_ar))
+        .map(l => chip(l.name_en || l.name_ar, l.name_ar || '')).join('')],
     ['hAbout', esc(`About ${name}`)],
     ['rSites', esc(`${landmarks.length || r.sites || 0} sites of interest`)],
     ['rTime', esc(r.best_time_en ? `Best time: ${r.best_time_en}` : '')],
+    ['rIntro2', esc(mix)],
   ];
   return { title, description, image, url, jsonld: [jsonld, breadcrumb], ogType: 'website', body };
 }
