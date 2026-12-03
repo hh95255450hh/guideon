@@ -75,7 +75,7 @@ test('install banner: every page loads it, and the cache version was bumped', ()
   }
   assert.strictEqual(versions.size, 1,
     `pages disagree on the common-widgets version (${[...versions].join(', ')}) — they would cache two copies`);
-  assert.ok(Number([...versions][0]) >= 36, 'bump ?v= after changing common-widgets.js');
+  assert.ok(Number([...versions][0]) >= 37, 'bump ?v= after changing common-widgets.js');
 });
 
 test('install banner: the app sets the flag it relies on', () => {
@@ -94,4 +94,12 @@ test("install banner: the entrance does not depend on requestAnimationFrame", ()
   assert.ok(!/requestAnimationFrame/.test(code),
     'use a forced reflow, not rAF, to start the entrance transition');
   assert.match(code, /getBoundingClientRect\(\)/);
+});
+
+test("install banner: waits for the cookie notice to be answered", () => {
+  // Both are fixed to the bottom of the screen and a first-time visitor gets
+  // both at once. The cookie notice is a legal one and goes first. Caught by
+  // looking at the rendered page, not by reading the code.
+  assert.match(SRC, /guideon-cookie-consent-v1/,
+    "must not stack on top of the cookie bar");
 });

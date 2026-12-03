@@ -296,7 +296,7 @@
   function loadAppBanner() {
     if (document.querySelector('script[data-gd-appbanner]')) return;
     const s = document.createElement('script');
-    s.src = '/js/gd-app-banner.js?v=2';
+    s.src = '/js/gd-app-banner.js?v=3';
     s.async = true;
     s.dataset.gdAppbanner = '1';
     document.body.appendChild(s);

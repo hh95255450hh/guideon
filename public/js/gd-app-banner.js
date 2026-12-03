@@ -36,6 +36,12 @@
       if (/\bwv\b/.test(ua)) return false;                     // any Android WebView
       if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return false;
       if (localStorage.getItem(KEY)) return false;
+      // The cookie notice sits in the same place at the bottom of the screen,
+      // and a first-time visitor gets both. That one is a legal notice and
+      // wins; this one waits until it has been answered. Checked by its
+      // storage key rather than by looking for the element, because the two
+      // scripts load independently and neither can rely on the other's order.
+      if (!localStorage.getItem('guideon-cookie-consent-v1')) return false;
       var p = location.pathname.replace(/\.html$/, '');
       for (var i = 0; i < SKIP_PATHS.length; i++) if (p.indexOf(SKIP_PATHS[i]) === 0) return false;
       return true;
