@@ -135,9 +135,19 @@ fi
 # ── 2. Recreate the container from the freshly built image ──
 # Retry: overlapping deploys can leave a stale container ref, so `up -d` throws
 # a transient "No such container" that resolves on a second attempt.
+#
+# --force-recreate is NOT belt-and-braces, it is the fix for a real silent
+# stale deploy: on 2026-12-04 a build succeeded, the image was tagged
+# deploy-app:latest, and `docker compose up -d` printed "Container guideon-app
+# Running" and left the OLD container in place. The site returned HTTP 200, the
+# deploy reported success, and the new code was not being served at all. With
+# BuildKit writing an attestation manifest list, the image digest compose
+# compares does not always change the way it expects, so "no config change" is
+# the wrong conclusion. Recreating unconditionally costs a few seconds of
+# downtime per deploy and removes a failure mode that cannot be noticed.
 UP_OK=0
 for i in 1 2 3; do
-  if docker compose up -d; then UP_OK=1; break; fi
+  if docker compose up -d --force-recreate app && docker compose up -d; then UP_OK=1; break; fi
   echo ">> up -d attempt $i failed"
   [ "$i" -lt 3 ] && { echo ">> retrying in 8s..."; sleep 8; }
 done
@@ -145,6 +155,17 @@ if [ "$UP_OK" -ne 1 ]; then
   alert "🔴 Guideon deploy FAILED (up -d ×3)" "docker compose up -d failed 3 times for commit $AFTER after a successful build."
   echo "$TAG up -d FAILED"; exit 1
 fi
+
+# The running container must be the image we just built. This is the check that
+# would have caught the stale deploy above, where everything else was green.
+WANT=$(docker image inspect deploy-app:latest --format '{{.Id}}' 2>/dev/null || echo want-unknown)
+GOT=$(docker inspect guideon-app --format '{{.Image}}' 2>/dev/null || echo got-unknown)
+if [ "$WANT" != "$GOT" ]; then
+  alert "🔴 Guideon deploy SERVING STALE CODE" \
+        "Commit $AFTER was built and the site is up, but guideon-app is running image $GOT while the fresh image is $WANT. The old code is live. Fix: cd /opt/guideon/deploy && docker compose up -d --force-recreate app"
+  echo "$TAG STALE: container image $GOT != built $WANT"; exit 1
+fi
+echo ">> container is running the freshly built image"
 # git pull creates new inodes nginx must remount.
 docker restart guideon-nginx >/dev/null 2>&1 || true
 sleep 6
