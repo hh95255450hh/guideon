@@ -87,3 +87,18 @@ test('the trip-plan cache key normalises whitespace, not the letter s', () => {
   assert.strictEqual(fold('Wahiba Sands'), 'wahiba sands');
   assert.strictEqual(fold(null), '');
 });
+
+test('a provider failure answers locally instead of a 502', () => {
+  // Found live: the shared Claude key had run out of credit, so every visitor
+  // asking the widget a question got "AI service temporarily unavailable"
+  // while the local knowledge base sat one call away. The streaming path had
+  // always fallen back to it; the JSON path returned a 502.
+  const src = read('src/controllers/chatController.js');
+  const i = src.indexOf('} catch (err) {');
+  assert.ok(i > 0, 'the chat handler lost its catch');
+  const body = src.slice(i, i + 1200);
+  assert.ok(!/status\(502\)/.test(body),
+    'a provider failure is still shown to the visitor as an error');
+  assert.match(body, /localReply\(/, 'the catch does not fall back to the local reply');
+  assert.match(body, /success: true/, 'the fallback is not returned as an answer');
+});

@@ -342,12 +342,20 @@ const chat = async (req, res, next) => {
       },
     });
   } catch (err) {
-    // Surface OpenAI-specific errors as 502
+    // The provider failing is not a reason to show the visitor an error: the
+    // local knowledge base answers most tourism questions on its own, and the
+    // streaming path has always fallen back to it. This path returned a 502
+    // instead — so when the shared Claude key ran out of credit, the widget
+    // was dead for every visitor on the site while a perfectly good answer
+    // sat one function call away.
     if (err?.status >= 400 && err?.status < 600) {
-      return res.status(502).json({
-        success: false,
-        message: 'AI service temporarily unavailable. Please try again.',
-      });
+      console.warn('[chat] provider failed (%s) — answering locally', err.status);
+      let history = [];
+      try {
+        history = (req.body?.messages || []).slice(-12)
+          .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string');
+      } catch { /* fall through to the generic reply */ }
+      return res.json({ success: true, data: { reply: localReply(history), usage: null, local: true } });
     }
     next(err);
   }
