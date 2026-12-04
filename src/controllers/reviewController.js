@@ -40,6 +40,21 @@ async function insertReviewSafe(record) {
   }
 }
 
+// An average is only as good as its worst row. Ratings were stored unbounded
+// for a while, so a single out-of-range row would keep a provider at 500
+// stars even after the write path was fixed. Clamp on READ as well, and
+// ignore a row whose rating is not a number at all rather than turning the
+// whole average into NaN.
+function avgRating(list) {
+  const vals = (list || [])
+    .map(r => Number(r && r.rating))
+    .filter(n => Number.isFinite(n) && n > 0)
+    .map(n => Math.min(5, Math.max(1, n)));
+  if (!vals.length) return 0;
+  return Math.round((vals.reduce((s, n) => s + n, 0) / vals.length) * 10) / 10;
+}
+exports.avgRating = avgRating;
+
 exports.submitReview = async (req, res) => {
   try {
     const { bookingId, rating, comment, photos } = req.body;
@@ -58,6 +73,16 @@ exports.submitReview = async (req, res) => {
       return res.status(400).json({ success: false, message: 'You can only review completed tours.' });
     }
 
+    // The rating went straight into parseInt and then into the guide's stored
+    // average, unbounded. One request with rating: 500 set a provider's rating
+    // to 500 permanently and put them at the top of every search sorted by
+    // rating; a non-numeric value made the average NaN and wiped it instead.
+    const stars = Number(rating);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+      return res.status(400).json({ success: false,
+        message: 'Rating must be a whole number from 1 to 5. · التقييم يجب أن يكون رقمًا من 1 إلى 5.' });
+    }
+
     const existing = await reviews.findByField('bookingId', bookingId);
     if (existing) return res.status(409).json({ success: false, message: 'You have already reviewed this booking.' });
 
@@ -71,8 +96,8 @@ exports.submitReview = async (req, res) => {
       bookingId, touristId,
       guideId: booking.guideId,
       packageId: booking.packageId || null,  // tie to the specific tour package
-      rating: parseInt(rating),
-      comment: comment || '',
+      rating: stars,
+      comment: String(comment || '').slice(0, 4000),
       photos: photoList,
       helpfulCount: 0,
       touristName: tourist ? tourist.fullName : 'Anonymous',
@@ -82,7 +107,7 @@ exports.submitReview = async (req, res) => {
     await insertReviewSafe(review);
 
     const guideReviews = await reviews.findAllByField('guideId', booking.guideId);
-    const avg = guideReviews.reduce((s, r) => s + r.rating, 0) / guideReviews.length;
+    const avg = avgRating(guideReviews);
     const guide = await users.findById(booking.guideId);
     await users.update(booking.guideId, {
       rating: Math.round(avg * 10) / 10,
@@ -96,7 +121,7 @@ exports.submitReview = async (req, res) => {
         const pkgs = new SupabaseDB('tour_packages');
         const pkgReviews = await reviews.findAllByField('packageId', review.packageId);
         const pAvg = pkgReviews.length
-          ? pkgReviews.reduce((s, r) => s + (parseInt(r.rating) || 0), 0) / pkgReviews.length : 0;
+          ? avgRating(pkgReviews) : 0;
         await pkgs.update(review.packageId, {
           rating: Math.round(pAvg * 10) / 10,
           totalReviews: pkgReviews.length,
@@ -197,7 +222,7 @@ exports.packageReviews = async (req, res) => {
     const { packageId } = req.params;
     const list = await reviews.findAllByField('packageId', packageId);
     list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const avg = list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
+    const avg = avgRating(list);
     res.json({
       success: true,
       count: list.length,
