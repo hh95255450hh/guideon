@@ -286,6 +286,10 @@ exports.login = async (req, res) => {
           req.session.regenerate(err => err ? reject(err) : resolve());
         });
         req.session.pending2faUserId = user.id;
+        // Bounds the half-authenticated window — see PENDING_TTL_MS in
+        // twoFactorController. Without it the password alone kept this
+        // session alive for its full seven days.
+        req.session.pending2faAt = Date.now();
         return res.json({
           success: true,
           requires2FA: true,

@@ -11,6 +11,44 @@ const SupabaseDB = require('../models/SupabaseDB');
 
 const users = new SupabaseDB('users');
 
+// ── Per-ACCOUNT throttle on the second factor ───────────────────────────────
+// The route carries loginLimiter, which is 10 failures per 15 minutes per IP.
+// A six-digit code with window:1 leaves roughly three codes valid at any
+// moment, so one IP is nowhere near a threat — but the limit is per IP, and an
+// attacker who already has the password can spread attempts across hosts: a
+// thousand of them is ~960,000 tries a day, which beats a six-digit code
+// several times over. The code being brute-forced belongs to ONE account, so
+// the counter has to live on the account too.
+//
+// Also bounds the half-authenticated window: pending2faUserId used to sit in
+// the session for its full seven-day life, so a password on its own bought
+// unlimited time to work on the second factor.
+const MAX_2FA_FAILURES = 10;
+const FAILURE_WINDOW_MS = 15 * 60 * 1000;
+const PENDING_TTL_MS = 10 * 60 * 1000;
+const failures = new Map();
+exports._failures = failures;
+
+function failureState(userId) {
+  const now = Date.now();
+  const f = failures.get(userId);
+  if (!f || now - f.first > FAILURE_WINDOW_MS) return null;
+  return f;
+}
+function lockedOut(userId) {
+  const f = failureState(userId);
+  return !!(f && f.count >= MAX_2FA_FAILURES);
+}
+function recordFailure(userId) {
+  const now = Date.now();
+  const f = failureState(userId);
+  if (f) { f.count += 1; return; }
+  if (failures.size > 5000) failures.clear();
+  failures.set(userId, { count: 1, first: now });
+}
+function clearFailures(userId) { failures.delete(userId); }
+exports.clear2faFailures = clearFailures;
+
 function genBackupCodes(n = 10) {
   return Array.from({ length: n }, () =>
     crypto.randomBytes(5).toString('hex').toUpperCase().match(/.{1,5}/g).join('-')
@@ -92,6 +130,21 @@ exports.verifyLogin = async (req, res) => {
     const { code } = req.body;
     const pendingId = req.session.pending2faUserId;
     if (!pendingId) return res.status(401).json({ success: false, message: 'No pending login.' });
+
+    // A password alone must not buy an open-ended window on the second factor.
+    const startedAt = Number(req.session.pending2faAt) || 0;
+    if (!startedAt || Date.now() - startedAt > PENDING_TTL_MS) {
+      delete req.session.pending2faUserId;
+      delete req.session.pending2faAt;
+      return res.status(401).json({ success: false,
+        message: 'This sign-in has expired. Please log in again. · انتهت صلاحية هذا الدخول، سجّل الدخول من جديد.' });
+    }
+
+    if (lockedOut(pendingId)) {
+      return res.status(429).json({ success: false,
+        message: 'Too many incorrect codes. Please wait 15 minutes. · محاولات خاطئة كثيرة، انتظر 15 دقيقة.' });
+    }
+
     if (!code) return res.status(400).json({ success: false, message: 'Code required.' });
 
     const user = await users.findById(pendingId);
@@ -112,7 +165,11 @@ exports.verifyLogin = async (req, res) => {
       }
     }
 
-    if (!valid) return res.status(401).json({ success: false, message: 'Wrong code.' });
+    if (!valid) {
+      recordFailure(pendingId);
+      return res.status(401).json({ success: false, message: 'Wrong code.' });
+    }
+    clearFailures(pendingId);
 
     // Remember THIS browser, so the next login from it is not challenged.
     // Bound to the device, never to the account — see utils/twoFactorTrust.
