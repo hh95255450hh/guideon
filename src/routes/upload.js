@@ -4,6 +4,7 @@ const path    = require('path');
 const { requireLogin } = require('../middleware/auth');
 const SupabaseDB = require('../models/SupabaseDB');
 const { uploadBuffer, deleteByUrl } = require('../services/storageService');
+const { uploadQuota } = require('../middleware/uploadGuard');
 
 const router = express.Router();
 
@@ -67,7 +68,7 @@ const upload = multer({
 });
 
 // POST /api/upload/photo — update profile photo
-router.post('/photo', requireLogin, safeMulter(upload.single('photo')), async (req, res) => {
+router.post('/photo', requireLogin, safeMulter(upload.single('photo')), uploadQuota('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded.' });
   try {
     const user = await users.findById(req.session.userId);
@@ -94,7 +95,7 @@ router.post('/photo', requireLogin, safeMulter(upload.single('photo')), async (r
 });
 
 // POST /api/upload/gallery — add one gallery photo (max 8)
-router.post('/gallery', requireLogin, safeMulter(upload.single('photo')), async (req, res) => {
+router.post('/gallery', requireLogin, safeMulter(upload.single('photo')), uploadQuota('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded.' });
   try {
     const user    = await users.findById(req.session.userId);
@@ -141,7 +142,7 @@ router.delete('/gallery', requireLogin, async (req, res) => {
 
 // POST /api/upload/image — generic image upload (homepage slides, etc.)
 // Returns { success, url } with NO side effects on the user's profile.
-router.post('/image', requireLogin, requirePublisher, safeMulter(upload.single('photo')), async (req, res) => {
+router.post('/image', requireLogin, requirePublisher, safeMulter(upload.single('photo')), uploadQuota('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded.' });
   try {
     const { url } = await uploadBuffer({
@@ -165,17 +166,22 @@ router.post('/image', requireLogin, requirePublisher, safeMulter(upload.single('
 const uploadVid = multer({
   storage: multer.memoryStorage(),
   fileFilter: (req, file, cb) => {
+    // path.extname(undefined) throws, and a silent cb(null, false) surfaced as
+    // the confusing "No video uploaded" this file complains about elsewhere.
     const ok = ['.mp4', '.webm', '.mov', '.m4v', '.ogg'].includes(
-      path.extname(file.originalname).toLowerCase()
+      path.extname(file.originalname || '').toLowerCase()
     );
-    cb(null, ok);
+    if (ok) return cb(null, true);
+    const err = new Error('Unsupported video type — use MP4, WebM or MOV. — صيغة فيديو غير مدعومة، استخدم MP4 أو WebM أو MOV.');
+    err.code = 'UNSUPPORTED_FILE_TYPE';
+    cb(err);
   },
   limits: { fileSize: 50 * 1024 * 1024 }, // 50 MB
 });
 
 // POST /api/upload/video-file — generic video upload (homepage slides, etc.)
 // Returns { success, url }. Use a short, muted, web-optimised clip.
-router.post('/video-file', requireLogin, requirePublisher, safeMulter(uploadVid.single('video')), async (req, res) => {
+router.post('/video-file', requireLogin, requirePublisher, safeMulter(uploadVid.single('video')), uploadQuota('video'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: 'No video uploaded (use mp4/webm/mov, max 50 MB).' });
   try {
     const { url } = await uploadBuffer({
@@ -199,7 +205,7 @@ router.post('/video-file', requireLogin, requirePublisher, safeMulter(uploadVid.
 });
 
 // POST /api/upload/message-attachment — upload an image to send in chat
-router.post('/message-attachment', requireLogin, safeMulter(upload.single('file')), async (req, res) => {
+router.post('/message-attachment', requireLogin, safeMulter(upload.single('file')), uploadQuota('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded.' });
   try {
     const { url } = await uploadBuffer({
@@ -227,16 +233,21 @@ router.post('/message-attachment', requireLogin, safeMulter(upload.single('file'
 // resulting URL(s) onto the provider's profile.
 router.post('/video', requireLogin, async (req, res) => {
   const { videoUrl, videoFileUrl } = req.body;
-  if (videoUrl && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)/.test(videoUrl)) {
-    return res.status(400).json({ success: false, message: 'Only YouTube URLs are supported.' });
+  // Both end up in the page as a src, and both were stored with no length
+  // bound at all. videoFileUrl additionally accepted ANY http host, although
+  // the only legitimate value is the https URL our own uploader just returned
+  // — the rule in CLAUDE.md is never to trust a file URL from the request.
+  const str = v => (typeof v === 'string' ? v.trim() : '');
+  if (videoUrl && !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(str(videoUrl))) {
+    return res.status(400).json({ success: false, message: 'Only YouTube URLs are supported. — روابط يوتيوب فقط.' });
   }
-  if (videoFileUrl && !/^https?:\/\//.test(videoFileUrl)) {
-    return res.status(400).json({ success: false, message: 'Invalid video URL.' });
+  if (videoFileUrl && !/^(https:\/\/|\/)[^\s'"()\\]*$/.test(str(videoFileUrl))) {
+    return res.status(400).json({ success: false, message: 'Invalid video URL. — رابط الفيديو غير صالح.' });
   }
   try {
     const changes = {};
-    if (videoUrl !== undefined)     changes.videoUrl = videoUrl || '';
-    if (videoFileUrl !== undefined) changes.videoFileUrl = videoFileUrl || '';
+    if (videoUrl !== undefined)     changes.videoUrl = str(videoUrl).slice(0, 600);
+    if (videoFileUrl !== undefined) changes.videoFileUrl = str(videoFileUrl).slice(0, 600);
     if (Object.keys(changes).length) await users.update(req.session.userId, changes);
     res.json({ success: true });
   } catch (e) {
