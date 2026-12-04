@@ -5,6 +5,29 @@ const { sanitizeContact } = require('../utils/sanitizeContact');
 const idx = require('../services/indexNowPing');
 
 // Coerce a client-supplied group-size price table into safe, well-formed rows.
+// One price, cleaned: finite, non-negative, three decimals (the baisa the
+// gateways bill in), and under a ceiling no real tour reaches. NaN, Infinity,
+// a negative, an object and a 50-digit number all become a usable number.
+const MAX_PRICE_OMR = 100000;
+function money(v) {
+  const n = parseFloat(v);
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.round(Math.min(n, MAX_PRICE_OMR) * 1000) / 1000;
+}
+
+// A file URL is never trusted from the request: our own uploader always hands
+// back an https Supabase Storage URL or a site-relative path, and these end up
+// in <img src>, <a href> and CSS url() on public tour pages. Anything else —
+// a javascript: or data: scheme, a non-string, a CSS breakout — becomes null.
+function safeFileUrl(u) {
+  if (typeof u !== 'string') return null;
+  const v = u.trim().slice(0, 600);
+  return /^(https:\/\/|\/)[^\s'"()\\]*$/i.test(v) ? v : null;
+}
+function safeFileUrls(list, max) {
+  return Array.isArray(list) ? list.map(safeFileUrl).filter(Boolean).slice(0, max) : [];
+}
+
 // Guards the money math: only finite, non-negative numbers survive; bad rows drop.
 function sanitizeTiers(tiers) {
   if (!Array.isArray(tiers)) return [];
@@ -174,12 +197,17 @@ exports.create = async (req, res) => {
         ? categories
         : (category ? [category] : []),
       difficulty: difficulty || 'moderate',
-      duration_days:    Math.max(0, parseInt(duration_days) || 0),
+      duration_days:    Math.min(365, Math.max(0, parseInt(duration_days) || 0)),
       duration_hours:   Math.min(23, Math.max(0, parseInt(duration_hours) || 0)),
       duration_minutes: Math.min(59, Math.max(0, parseInt(duration_minutes) || 0)),
-      max_group_size: parseInt(max_group_size) || 10,
-      price_adult: parseFloat(price_adult),
-      price_child: parseFloat(price_child) || 0,
+      max_group_size: Math.min(500, Math.max(1, parseInt(max_group_size) || 10)),
+      // The price is money, and the booking total is derived from THIS value,
+      // not from the request. parseFloat('abc') is NaN — which Postgres numeric
+      // happily stores — and a negative price was simply accepted. Either one
+      // poisons the booking total, the provider's earnings and the revenue
+      // ledger. sanitizeTiers a few lines up already did it this way.
+      price_adult: money(price_adult),
+      price_child: money(price_child),
       // Flexible tiered/age pricing (companies price by group size + age, like
       // TripAdvisor). 'simple' keeps the legacy base+extra model. Sanitized so a
       // malformed tier table can never poison the money math server-side.
@@ -195,9 +223,9 @@ exports.create = async (req, res) => {
       itinerary: itinerary || [],
       meeting_point: meeting_point || '',
       languages: languages || [],
-      images: images || [],
-      cover_image: cover_image || '',
-      videoFileUrl: videoFileUrl || '',
+      images: safeFileUrls(images, 20),
+      cover_image: safeFileUrl(cover_image) || '',
+      videoFileUrl: safeFileUrl(videoFileUrl) || '',
       cancellation_policy: cancellation_policy || 'flexible',
       isPublished: isPublished !== undefined ? !!isPublished : false,
       isFeatured: false,
@@ -319,7 +347,24 @@ exports.update = async (req, res) => {
     // Sanitize money-sensitive fields on the way in (never trust the client table).
     if (changes.pricing_tiers !== undefined) changes.pricing_tiers = sanitizeTiers(changes.pricing_tiers);
     if (changes.pricing_mode !== undefined) changes.pricing_mode = changes.pricing_mode === 'tiered' ? 'tiered' : 'simple';
-    if (changes.child_price !== undefined) changes.child_price = Math.max(0, parseFloat(changes.child_price) || 0);
+    if (changes.child_price !== undefined) changes.child_price = money(changes.child_price);
+    // The headline prices were whitelisted but never cleaned on this path, so
+    // a tour created with a sane price could be edited to NaN or a negative.
+    if (changes.price_adult !== undefined) changes.price_adult = money(changes.price_adult);
+    if (changes.price_child !== undefined) changes.price_child = money(changes.price_child);
+    if (changes.discountPercent !== undefined) {
+      changes.discountPercent = Math.max(0, Math.min(90, parseInt(changes.discountPercent) || 0));
+    }
+    if (changes.max_group_size !== undefined) {
+      changes.max_group_size = Math.min(500, Math.max(1, parseInt(changes.max_group_size) || 10));
+    }
+    for (const [k, max] of [['duration_days', 365], ['duration_hours', 23], ['duration_minutes', 59]]) {
+      if (changes[k] !== undefined) changes[k] = Math.min(max, Math.max(0, parseInt(changes[k]) || 0));
+    }
+    // Same for the file URLs the edit form can send.
+    if (changes.images !== undefined) changes.images = safeFileUrls(changes.images, 20);
+    if (changes.cover_image !== undefined) changes.cover_image = safeFileUrl(changes.cover_image) || '';
+    if (changes.videoFileUrl !== undefined) changes.videoFileUrl = safeFileUrl(changes.videoFileUrl) || '';
 
     // Resilient update: same missing-column retry pattern as create, so
     // new fields (e.g. meetingPoint / route from migration 036) don't

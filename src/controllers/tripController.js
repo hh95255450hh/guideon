@@ -48,19 +48,38 @@ exports.createRequest = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Destination and start date are required.' });
     }
 
+    // Every one of these is stored as sent AND pasted into a notification body
+    // that goes out to as many as 25 guides by in-app, email, push and
+    // WhatsApp. Unbounded, a single request could carry megabytes into all of
+    // them. Cap each field, and bound the group size to something a guide can
+    // actually take.
+    const cap = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+
+    // And bound the fan-out itself: a tourist with open requests already does
+    // not need to broadcast more. Without this, posting in a loop sends an
+    // unlimited number of emails and WhatsApp messages to real guides.
+    const MAX_OPEN = 5;
+    const mine = await tripRequests.findAllByField('touristId', touristId).catch(() => []);
+    if (mine.filter(t => t.status === 'open').length >= MAX_OPEN) {
+      return res.status(429).json({ success: false,
+        message: `You already have ${MAX_OPEN} open trip requests. Close one before posting another. · لديك ${MAX_OPEN} طلبات رحلة مفتوحة، أغلق أحدها قبل نشر طلب جديد.` });
+    }
+
     const request = {
-      id: 'trip-' + Date.now(),
+      // Date.now() collides for two requests in the same millisecond — the
+      // uuid import was already here, unused.
+      id: 'trip-' + uuidv4(),
       touristId,
       touristName:  tourist.fullName,
       touristEmail: tourist.email,
-      destination,
-      startDate,
-      endDate:        endDate || '',
-      groupSize:      parseInt(groupSize) || 1,
-      language:       language || '',
-      specialisation: specialisation || '',
-      budget:         budget || '',
-      notes:          notes || '',
+      destination:    cap(destination, 120),
+      startDate:      cap(startDate, 40),
+      endDate:        cap(endDate, 40),
+      groupSize:      Math.min(Math.max(parseInt(groupSize) || 1, 1), 100),
+      language:       cap(language, 60),
+      specialisation: cap(specialisation, 80),
+      budget:         cap(budget, 60),
+      notes:          cap(notes, 2000),
       status: 'open',
       createdAt: new Date().toISOString(),
     };
