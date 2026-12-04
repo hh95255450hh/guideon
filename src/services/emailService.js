@@ -569,6 +569,35 @@ function unsubTokenFor(to) {
   } catch { return ''; }
 }
 
+// ── Escaping user content in email HTML ──────────────────────────────────────
+// Every value in these payloads comes from a user: a display name, a
+// destination they typed, a review comment. They went into the HTML of an
+// email sent BY Guideon, so a full name of
+//   <a href="https://evil.example">Verify your account</a>
+// became a live link inside a genuine platform email, in the counterparty's
+// inbox, sent from the platform's own domain. That is a phishing vector the
+// recipient has every reason to trust, and it burns the sending reputation.
+//
+// htmlToText() decodes these entities again, so the plain-text alternative is
+// unchanged. Escaping & inside an href is correct HTML too, so URLs are safe
+// to pass through.
+const EMAIL_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => EMAIL_ESC[c]);
+}
+// `email` is a recipient address, not HTML, and is used as the `to` field.
+function safeData(data) {
+  if (!data || typeof data !== 'object') return data;
+  const out = {};
+  for (const [k, v] of Object.entries(data)) {
+    if (k === 'email') out[k] = v;
+    else if (typeof v === 'string') out[k] = escHtml(v);
+    else if (Array.isArray(v)) out[k] = v.map(x => (typeof x === 'string' ? escHtml(x) : x));
+    else out[k] = v;
+  }
+  return out;
+}
+
 async function send(to, subject, html) {
   const resend = getResend();
   if (!resend) {
@@ -661,67 +690,67 @@ function emailConfig() {
 module.exports = {
   // Low-level — for ad-hoc emails (Q&A, newsletter welcome, etc.)
   send: (to, subject, html) => send(to, subject, html),
-  notificationEmail,
+  notificationEmail: (payload) => notificationEmail(safeData(payload)),
   notifyAdmins,
   sendVerbose,
   emailConfig,
 
   // Tourist
   sendTouristWelcome: (data) =>
-    send(data.email, 'Welcome to Guideon', touristWelcome(data)),
+    send(data.email, 'Welcome to Guideon', touristWelcome(safeData(data))),
 
   sendTouristBookingPending: (data) =>
-    send(data.email, `Booking request sent — ${data.destination}`, touristBookingPending(data)),
+    send(data.email, `Booking request sent — ${data.destination}`, touristBookingPending(safeData(data))),
 
   sendTouristBookingConfirmed: (data) =>
-    send(data.email, `Your booking is confirmed — ${data.destination}`, touristBookingConfirmed(data)),
+    send(data.email, `Your booking is confirmed — ${data.destination}`, touristBookingConfirmed(safeData(data))),
 
   sendTouristBookingCancelled: (data) =>
-    send(data.email, `Booking cancelled — ${data.destination}`, touristBookingCancelled(data)),
+    send(data.email, `Booking cancelled — ${data.destination}`, touristBookingCancelled(safeData(data))),
 
   sendTouristTripStarted: (data) =>
-    send(data.email, `Your tour with ${data.guideName} has started`, touristTripStarted(data)),
+    send(data.email, `Your tour with ${data.guideName} has started`, touristTripStarted(safeData(data))),
 
   sendTouristReviewReminder: (data) =>
-    send(data.email, `How was your tour with ${data.guideName}?`, touristReviewReminder(data)),
+    send(data.email, `How was your tour with ${data.guideName}?`, touristReviewReminder(safeData(data))),
 
   // Guide
   sendGuideWelcome: (data) =>
-    send(data.email, 'Welcome to Guideon — Account created', guideWelcome(data)),
+    send(data.email, 'Welcome to Guideon — Account created', guideWelcome(safeData(data))),
 
   sendGuideNewBooking: (data) =>
-    send(data.email, `New booking request — ${data.destination}`, guideNewBooking(data)),
+    send(data.email, `New booking request — ${data.destination}`, guideNewBooking(safeData(data))),
 
   sendGuideBookingConfirmed: (data) =>
-    send(data.email, `Booking confirmed — ${data.destination}`, guideBookingConfirmed(data)),
+    send(data.email, `Booking confirmed — ${data.destination}`, guideBookingConfirmed(safeData(data))),
 
   sendGuideBookingCancelled: (data) =>
-    send(data.email, `Booking cancelled — ${data.destination}`, guideBookingCancelled(data)),
+    send(data.email, `Booking cancelled — ${data.destination}`, guideBookingCancelled(safeData(data))),
 
   sendGuideVerified: (data) =>
-    send(data.email, 'Your Guideon account is verified', guideVerified(data)),
+    send(data.email, 'Your Guideon account is verified', guideVerified(safeData(data))),
 
   sendGuideNewReview: (data) =>
-    send(data.email, `New review from ${data.touristName}`, guideNewReview(data)),
+    send(data.email, `New review from ${data.touristName}`, guideNewReview(safeData(data))),
 
   // Company
   sendCompanyWelcome: (data) =>
-    send(data.email, 'Welcome to Guideon — Company account created', companyWelcome(data)),
+    send(data.email, 'Welcome to Guideon — Company account created', companyWelcome(safeData(data))),
 
   sendCompanyVerified: (data) =>
-    send(data.email, `${data.companyName} is now live on Guideon`, companyVerified(data)),
+    send(data.email, `${data.companyName} is now live on Guideon`, companyVerified(safeData(data))),
 
   // Auth
   sendEmailVerification: (data) =>
-    send(data.email, 'Please confirm your email address', emailVerification(data)),
+    send(data.email, 'Please confirm your email address', emailVerification(safeData(data))),
 
   sendPasswordReset: (data) =>
-    send(data.email, 'Reset your Guideon password', passwordReset(data)),
+    send(data.email, 'Reset your Guideon password', passwordReset(safeData(data))),
 
   // Admin
   sendAdminNewGuide: (data) =>
-    notifyAdmins(`New guide registration — ${data.guideName}`, adminNewGuide(data)),
+    notifyAdmins(`New guide registration — ${data.guideName}`, adminNewGuide(safeData(data))),
 
   sendAdminNewCompany: (data) =>
-    notifyAdmins(`New company registration — ${data.companyName}`, adminNewCompany(data)),
+    notifyAdmins(`New company registration — ${data.companyName}`, adminNewCompany(safeData(data))),
 };

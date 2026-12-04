@@ -13,6 +13,12 @@ exports.ask = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Question is required (min 5 chars).' });
     }
 
+    // The question and the asker's name went raw into the HTML of the email
+    // sent to the guide, so a tourist could put a link of their own inside a
+    // genuine Guideon email in the guide's inbox.
+    const esc = v => String(v == null ? '' : v)
+      .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     const guide = await users.findById(guideId);
     if (!guide || guide.userType !== 'guide') {
       return res.status(404).json({ success: false, message: 'Guide not found.' });
@@ -24,7 +30,8 @@ exports.ask = async (req, res) => {
       guideId,
       askerId: req.session.userId,
       askerName: asker?.fullName || 'Anonymous',
-      question: question.trim(),
+      // Capped: the only check was a 5-character minimum.
+      question: String(question).trim().slice(0, 1000),
       answer: null,
       answeredAt: null,
       isPublic: true,
@@ -36,7 +43,7 @@ exports.ask = async (req, res) => {
     // Notify guide
     if (guide.email) {
       emailService.send?.(guide.email, `New question on Guideon — ${asker?.fullName || 'a tourist'}`,
-        `<p>Hi ${guide.fullName},</p><p>${asker?.fullName || 'A tourist'} asked you:</p><blockquote style="border-left:4px solid #0f7b6c;padding-left:12px;color:#333">${question}</blockquote><p><a href="${process.env.APP_URL || 'https://guideon.om'}/guide-dashboard.html">Reply on your dashboard</a></p>`
+        `<p>Hi ${esc(guide.fullName)},</p><p>${esc(asker?.fullName || 'A tourist')} asked you:</p><blockquote style="border-left:4px solid #0f7b6c;padding-left:12px;color:#333">${esc(q.question)}</blockquote><p><a href="${process.env.APP_URL || 'https://guideon.om'}/guide-dashboard.html">Reply on your dashboard</a></p>`
       );
     }
 
@@ -60,7 +67,7 @@ exports.answer = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Answer is too short.' });
     }
     const updated = await questions.update(req.params.id, {
-      answer: answer.trim(),
+      answer: String(answer).trim().slice(0, 2000),
       answeredAt: new Date().toISOString(),
     });
     res.json({ success: true, question: updated });
