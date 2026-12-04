@@ -174,10 +174,19 @@ function tourDuration(p) {
   if (m) return `${m} minutes`;
   return '';
 }
+function tourWhere(p) {
+  const d = String(p.destination || '').trim();
+  const r = String(p.region || '').trim();
+  if (d && d.length <= 48) return d;
+  if (r) return r;
+  const first = d.split(/[,،\n·|]/)[0].trim();
+  if (first && first.length <= 48) return first;
+  return first ? first.slice(0, 48).trim() : 'Oman';
+}
 function tourFacts(p) {
   const price = parseFloat(p.price_adult ?? p.priceAdult ?? p.price) || 0;
   const child = parseFloat(p.price_child ?? p.child_price) || 0;
-  const where = p.destination || p.region || 'Oman';
+  const where = tourWhere(p);
   const dur = tourDuration(p);
   const max = Number(p.max_group_size) || 0;
   const langs = (Array.isArray(p.languages) ? p.languages : []).filter(Boolean).slice(0, 5);
@@ -215,7 +224,7 @@ function tourFacts(p) {
 }
 function tourFAQ(p) {
   const price = parseFloat(p.price_adult ?? p.priceAdult ?? p.price) || 0;
-  const where = p.destination || p.region || 'Oman';
+  const where = tourWhere(p);
   const dur = tourDuration(p);
   const max = Number(p.max_group_size) || 0;
   const qa = [];
@@ -235,7 +244,7 @@ async function tourMeta(id) {
   const title = `${p.title} — Tour in Oman | Guideon`;
   const description = (p.description && p.description.trim())
     ? p.description.trim().slice(0, 200)
-    : `Book "${p.title}", a curated tour in ${p.destination || 'Oman'} on Guideon.`;
+    : `Book "${p.title}", a curated tour in ${tourWhere(p)} on Guideon.`;
   const image = (Array.isArray(p.images) && p.images[0]) || p.coverImage || `${APP_URL}/logo.png`;
   const url = `${APP_URL}/tour-package.html?id=${id}`;
   const price = parseFloat(p.price_adult ?? p.priceAdult ?? p.price) || 0;
