@@ -25,6 +25,11 @@ const CONTACT_FIELDS = [
   'website', 'personalWebsite', 'bookingUrl', 'externalUrl',
 ];
 
+// Keys inside a nested socials object that are direct contact or an
+// off-platform booking route, rather than a public profile to follow.
+const PRIVATE_SOCIAL_KEYS = ['whatsapp', 'whatsapp_number', 'phone', 'mobile',
+  'email', 'website', 'telegram', 'viber', 'signal'];
+
 // The fields a tourist or anonymous visitor may see on a guide, company or team.
 // Every other users column — contact details, tokens, location, commercial and
 // account-security settings — is private to the owner and the admins.
@@ -71,6 +76,19 @@ function sanitizeContact(profile, viewer) {
   for (const f of PUBLIC_PROFILE_FIELDS) if (f in base) copy[f] = base[f];
   for (const f of CONTACT_FIELDS) {
     if (f in copy) delete copy[f];
+  }
+  // A nested object slips straight past a field allow-list. `teamSocials` is
+  // one object holding {instagram, x, youtube, tiktok, website, whatsapp} — so
+  // a team's WhatsApp NUMBER and its off-platform booking site reached every
+  // anonymous visitor, which is exactly what CONTACT_FIELDS exists to prevent
+  // for guides and companies. The promotional profiles stay (a team is meant
+  // to be found); the two that are direct contact and off-platform booking go.
+  if (copy.teamSocials && typeof copy.teamSocials === 'object') {
+    const socials = {};
+    for (const [k, v] of Object.entries(copy.teamSocials)) {
+      if (!PRIVATE_SOCIAL_KEYS.includes(String(k).toLowerCase())) socials[k] = v;
+    }
+    copy.teamSocials = socials;
   }
   // Also nuke any free-text bio leakage of phones/emails (best-effort)
   if (typeof copy.bio === 'string') copy.bio = maskContactStrings(copy.bio);

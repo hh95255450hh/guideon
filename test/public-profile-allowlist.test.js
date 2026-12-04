@@ -44,3 +44,43 @@ test('public profile: the owner and admins keep their full view, minus secrets',
     }
   }
 });
+
+test('a nested object does not smuggle contact details past the allow-list', () => {
+  // A field allow-list checks KEYS. `teamSocials` is a single allowed key
+  // holding an object of its own — {instagram, x, youtube, tiktok, website,
+  // whatsapp} — so a team's WhatsApp number and off-platform booking site
+  // went out to every anonymous visitor, while a guide's phone was correctly
+  // stripped. The policy is the same for both.
+  const team = {
+    id: 't1', userType: 'team', teamName: 'Crew',
+    teamSocials: {
+      instagram: '@crew', youtube: 'c/crew', tiktok: '@crew',
+      whatsapp: '+968 9000 0000', website: 'https://crew.om/book',
+    },
+  };
+
+  const anon = sanitizeContact(team, null).teamSocials;
+  assert.ok(anon, 'the socials object disappeared entirely');
+  for (const k of ['whatsapp', 'website']) {
+    assert.ok(!(k in anon), `${k} reached an anonymous visitor: ${JSON.stringify(anon)}`);
+  }
+  // The promotional profiles are the point of listing a team — they stay.
+  for (const k of ['instagram', 'youtube', 'tiktok']) {
+    assert.ok(k in anon, `${k} should still be public`);
+  }
+  // No value anywhere in the public copy may look like a phone number.
+  assert.ok(!/\+?\d[\d\s-]{6,}/.test(JSON.stringify(anon)),
+    `a phone number survived: ${JSON.stringify(anon)}`);
+
+  // The owner and an admin still see all of it.
+  for (const viewer of [{ id: 't1' }, { id: 'a', userType: 'admin' }, { id: 's', userType: 'staff' }]) {
+    const seen = sanitizeContact(team, viewer).teamSocials;
+    assert.strictEqual(seen.whatsapp, '+968 9000 0000',
+      `the owner/admin lost their own socials: ${JSON.stringify(seen)}`);
+    assert.strictEqual(seen.website, 'https://crew.om/book');
+  }
+
+  // A tourist is not the owner.
+  const tourist = sanitizeContact(team, { id: 'other', userType: 'tourist' }).teamSocials;
+  assert.ok(!('whatsapp' in tourist), 'a signed-in tourist still sees the number');
+});
