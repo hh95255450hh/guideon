@@ -848,9 +848,13 @@ function exploreBody() { return guidesBody('cardScroll', 24); }
 // empty list; say so in words rather than leaving a spinner that never
 // resolves. The page's own script overwrites this the moment it runs.
 const EVENTS_EMPTY = ['eventsGrid',
-  '<div class="col-12"><p class="text-muted">No events are scheduled yet.'
-  + ' Teams publish their dates here once they are verified — cultural shows,'
-  + ' sports days, music nights and family outings across Oman.'
+  '<div class="col-12"><p class="text-muted">لا توجد فعاليّات مجدولة بعد.'
+  + ' تنشر الفرق مواعيدها هنا فور توثيقها — عروض ثقافية وأيام رياضية وأمسيات'
+  + ' موسيقية ورحلات عائلية في مختلف محافظات السلطنة.'
+  + ' <a href="/register.html?type=team">سجّل فريقك</a> لتُضيف فعاليّاتك.</p>'
+  + '<p class="text-muted">No events are scheduled yet. Teams publish their dates'
+  + ' here once they are verified — cultural shows, sports days, music nights and'
+  + ' family outings across Oman.'
   + ' <a href="/register.html?type=team">List your team</a> to add yours.</p></div>'];
 async function teamsBody() {
   const teams = (await users.findAllWhere({ userType: 'team' }))
@@ -862,7 +866,19 @@ async function teamsBody() {
   // real list on its own as soon as a team is verified.
   if (!teams.length) {
     return [['teamsGrid',
-      `<section><h2>Event teams in Oman</h2>`
+      `<section><h2>فرق الفعاليّات في عُمان</h2>`
+      + `<p>يعرض Guideon فرقًا عُمانية تُنظّم الفعاليّات والأنشطة — عروضًا ثقافية`
+      + ` وأيامًا رياضية وأمسيات موسيقية ورحلات مغامرة وبرامج للأطفال وتجارب طعام`
+      + ` وورشًا فنية — في مختلف محافظات السلطنة. يُوثَّق كل فريق قبل ظهوره هنا،`
+      + ` وتحجزه كما تحجز مرشدًا: تختار التاريخ، وتتفقان على التفاصيل في المحادثة،`
+      + ` وتدفع عبر المنصّة.</p>`
+      + `<h3>تدير فريقًا؟ سجّله على Guideon</h3>`
+      + `<p>التسجيل مجاني وتُدفع لك عمولة عن كل حجز — بلا اشتراك.`
+      + ` <a href="/register.html?type=team">سجّل فريقك</a> أو`
+      + ` <a href="/contact.html">تحدّث إلينا أولاً</a>.</p>`
+      + `<p>تبحث عن مرشد خاص مرخّص بدلاً من ذلك؟`
+      + ` <a href="/search.html">تصفّح المرشدين الموثّقين</a>.</p>`
+      + `<h2>Event teams in Oman</h2>`
       + `<p>Guideon lists Omani crews who run events and activities — cultural shows,`
       + ` sports days, music nights, adventure outings, children's programmes, food`
       + ` experiences and arts workshops — across all the governorates of the Sultanate.`

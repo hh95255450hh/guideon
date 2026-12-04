@@ -34,6 +34,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200&display=swap">
 <link rel="stylesheet" href="/css/gd-cine.css?v=4">
 <script src="/js/gd-cine.js?v=5" defer></script>
+<style>
+  /* The answers are open to a crawler and to anyone who prints the page;
+     <details> content is in the DOM whether or not it is expanded. */
+  .seo-faq{background:#fff;border:1px solid #e7eaee;border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .seo-faq summary{font-weight:700;cursor:pointer}
+  .seo-faq p{margin:8px 0 0;line-height:1.7}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I get a full refund?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you cancel more than 48 hours before the tour starts. Within 48 hours half is refunded, and within 24 hours or on a no-show there is no refund. A payment-processing fee may be non-refundable."}},{"@type":"Question","name":"How long does a refund take?","acceptedAnswer":{"@type":"Answer","text":"Refunds are processed within 5 to 10 business days and go back to the payment method used for the booking."}},{"@type":"Question","name":"Can I move my booking instead of cancelling?","acceptedAnswer":{"@type":"Answer","text":"You can change the date once at no cost, up to 48 hours before the tour starts, subject to the guide being free on the new date."}},{"@type":"Question","name":"What if the guide cancels, or the weather does?","acceptedAnswer":{"@type":"Answer","text":"If the guide cancels for safety reasons — flash floods, a sandstorm, a closed road — you get a full refund, or the tour is rescheduled at no extra cost."}},{"@type":"Question","name":"What counts as a no-show?","acceptedAnswer":{"@type":"Answer","text":"Not arriving at the agreed meeting point and not replying to the guide within 30 minutes. The booking is then treated as a no-show and nothing is refunded."}},{"@type":"Question","name":"Do the same rules apply to a multi-day package?","acceptedAnswer":{"@type":"Answer","text":"Not always. Trips over 3 days, and packages that include hotels or transport, may carry stricter terms. Those terms are shown on the booking page before you pay."}}]}</script>
 </head>
 <body>
 <div id="navMount"></div>
@@ -91,6 +99,34 @@
   <section class="block">
     <h2 data-en="Custom packages &amp; multi-day tours" data-ar="الباقات المخصّصة والجولات متعدّدة الأيام">Custom packages &amp; multi-day tours</h2>
     <p data-en="For trips over 3 days or packages with hotel/transport components, a stricter policy may apply — these terms are shown on the booking page before payment." data-ar="للرحلات التي تتجاوز 3 أيام أو الباقات التي تشمل فنادق ونقلاً، قد تنطبق سياسة أكثر صرامة — تظهر هذه الشروط على صفحة الحجز قبل الدفع.">For trips over 3 days or packages with hotel/transport components, a stricter policy may apply — these terms are shown on the booking page before payment.</p>
+  </section>
+
+  <section class="block">
+    <h2 data-en="Common questions" data-ar="أسئلة شائعة">Common questions</h2>
+    <details class="seo-faq">
+      <summary data-en="Can I get a full refund?" data-ar="هل أحصل على استرداد كامل؟">Can I get a full refund?</summary>
+      <p data-en="Yes, if you cancel more than 48 hours before the tour starts. Within 48 hours half is refunded, and within 24 hours or on a no-show there is no refund. A payment-processing fee may be non-refundable." data-ar="نعم، إذا ألغيت قبل أكثر من 48 ساعة من بدء الرحلة. خلال 48 ساعة يُسترد النصف، وخلال 24 ساعة أو عند عدم الحضور لا يوجد استرداد. وقد تكون رسوم معالجة الدفع غير قابلة للاسترداد.">Yes, if you cancel more than 48 hours before the tour starts. Within 48 hours half is refunded, and within 24 hours or on a no-show there is no refund. A payment-processing fee may be non-refundable.</p>
+    </details>
+    <details class="seo-faq">
+      <summary data-en="How long does a refund take?" data-ar="كم يستغرق الاسترداد؟">How long does a refund take?</summary>
+      <p data-en="Refunds are processed within 5 to 10 business days and go back to the payment method used for the booking." data-ar="تُعالَج المبالغ المستردّة خلال 5 إلى 10 أيام عمل وتعود إلى وسيلة الدفع المستخدمة في الحجز.">Refunds are processed within 5 to 10 business days and go back to the payment method used for the booking.</p>
+    </details>
+    <details class="seo-faq">
+      <summary data-en="Can I move my booking instead of cancelling?" data-ar="هل يمكنني تأجيل الحجز بدل إلغائه؟">Can I move my booking instead of cancelling?</summary>
+      <p data-en="You can change the date once at no cost, up to 48 hours before the tour starts, subject to the guide being free on the new date." data-ar="يمكنك تغيير التاريخ مرة واحدة دون تكلفة، حتى 48 ساعة قبل بدء الرحلة، شرط أن يكون المرشد متاحًا في التاريخ الجديد.">You can change the date once at no cost, up to 48 hours before the tour starts, subject to the guide being free on the new date.</p>
+    </details>
+    <details class="seo-faq">
+      <summary data-en="What if the guide cancels, or the weather does?" data-ar="ماذا لو ألغى المرشد أو منع الطقس الرحلة؟">What if the guide cancels, or the weather does?</summary>
+      <p data-en="If the guide cancels for safety reasons — flash floods, a sandstorm, a closed road — you get a full refund, or the tour is rescheduled at no extra cost." data-ar="إذا ألغى المرشد لأسباب تتعلّق بالسلامة — سيول أو عاصفة رملية أو إغلاق طريق — تحصل على استرداد كامل، أو تُعاد جدولة الرحلة دون تكلفة إضافية.">If the guide cancels for safety reasons — flash floods, a sandstorm, a closed road — you get a full refund, or the tour is rescheduled at no extra cost.</p>
+    </details>
+    <details class="seo-faq">
+      <summary data-en="What counts as a no-show?" data-ar="ما الذي يُعدّ عدم حضور؟">What counts as a no-show?</summary>
+      <p data-en="Not arriving at the agreed meeting point and not replying to the guide within 30 minutes. The booking is then treated as a no-show and nothing is refunded." data-ar="عدم الوصول إلى نقطة اللقاء المتفق عليها وعدم الردّ على المرشد خلال 30 دقيقة. عندها يُعامل الحجز على أنه عدم حضور ولا يُسترد شيء.">Not arriving at the agreed meeting point and not replying to the guide within 30 minutes. The booking is then treated as a no-show and nothing is refunded.</p>
+    </details>
+    <details class="seo-faq">
+      <summary data-en="Do the same rules apply to a multi-day package?" data-ar="هل تنطبق القواعد نفسها على الباقات متعدّدة الأيام؟">Do the same rules apply to a multi-day package?</summary>
+      <p data-en="Not always. Trips over 3 days, and packages that include hotels or transport, may carry stricter terms. Those terms are shown on the booking page before you pay." data-ar="ليس دائمًا. الرحلات التي تتجاوز 3 أيام والباقات التي تشمل فنادق أو نقلاً قد تحمل شروطًا أكثر صرامة، وتظهر تلك الشروط على صفحة الحجز قبل الدفع.">Not always. Trips over 3 days, and packages that include hotels or transport, may carry stricter terms. Those terms are shown on the booking page before you pay.</p>
+    </details>
   </section>
 </main>
 
