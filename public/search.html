@@ -3,7 +3,7 @@
 <head>
 <!-- Delegated handlers; this page ships no inline ones. -->
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=41">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -649,9 +649,11 @@ function lazyLoadCardPhotos() {
 function applyPhoto(el) {
   const url = el.getAttribute('data-photo');
   if (!url) return;
+  const css = window.gdCssUrl(url);
+  if (!css) { el.removeAttribute('data-photo'); return; }
   el.style.backgroundImage = el.hasAttribute('data-photo-overlay')
-    ? `linear-gradient(rgba(15,28,62,.25),rgba(15,28,62,.45)),url('${url}')`
-    : `url('${url}')`;
+    ? `linear-gradient(rgba(15,28,62,.25),rgba(15,28,62,.45)),${css}`
+    : css;
   el.style.backgroundSize = 'cover';
   el.style.backgroundPosition = 'center';
   el.removeAttribute('data-photo');
@@ -727,7 +729,7 @@ loadGuides();
 <script src="/js/pwa.js?v=17" defer></script>
 <script src="/js/oman-coords.js?v=1"></script>
 <script src="/js/gd-map.js?v=8"></script>
-<script src="/js/common-widgets.js?v=41"></script>
+<script src="/js/common-widgets.js?v=42"></script>
 </body>
 </html>
 

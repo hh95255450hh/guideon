@@ -118,6 +118,16 @@ exports.myEvents = async (req, res) => {
   }
 };
 
+// A team sets these itself, and they end up in an <img src> and in a CSS
+// url() on three public pages. Only https and site-relative survive — a
+// javascript: or data:text/html URL is stored XSS, and the rule for this
+// project is that a URL from the request is never trusted as given.
+function safeImageUrl(u) {
+  if (typeof u !== 'string') return null;
+  const v = u.trim().slice(0, 600);
+  return /^(https:\/\/|\/)[^\s]*$/i.test(v) ? v : null;
+}
+
 function buildEventRecord(b) {
   return {
     title:       String(b.title || '').slice(0, 160),
@@ -131,8 +141,8 @@ function buildEventRecord(b) {
     endTime:     b.endTime ? String(b.endTime).slice(0, 10) : null,
     ticketPrice: Math.max(0, parseFloat(b.ticketPrice) || 0),
     capacity:    parseInt(b.capacity) || null,
-    coverImage:  b.coverImage ? String(b.coverImage).slice(0, 600) : null,
-    gallery:     Array.isArray(b.gallery) ? b.gallery.slice(0, 12) : [],
+    coverImage:  safeImageUrl(b.coverImage),
+    gallery:     Array.isArray(b.gallery) ? b.gallery.map(safeImageUrl).filter(Boolean).slice(0, 12) : [],
     isPublished: !!b.isPublished,
   };
 }

@@ -3,7 +3,7 @@
 <head>
 <!-- Delegated handlers; this page ships no inline ones. -->
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=41">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -286,7 +286,9 @@ function renderPackage() {
   setupTieredUI(p);
   document.getElementById('pkgRating').textContent      = p.rating ? (p.rating + ' ★ (' + p.totalReviews + ' reviews)') : 'New';
 
-  if (p.cover_image) document.getElementById('pkgHero').style.backgroundImage = `linear-gradient(135deg,rgba(15,28,62,0.6),rgba(15,123,108,0.6)),url('${p.cover_image}')`;
+  if (p.cover_image) { const _u = window.gdCssUrl(p.cover_image);
+    if (_u) document.getElementById('pkgHero').style.backgroundImage =
+      `linear-gradient(135deg,rgba(15,28,62,0.6),rgba(15,123,108,0.6)),${_u}`; }
 
   // Tour photo gallery — cover first, then the rest (de-duplicated)
   const tourPhotos = [p.cover_image, ...(Array.isArray(p.images) ? p.images : [])]
@@ -837,6 +839,6 @@ loadPackage();
 if (PKG_ID) fetch('/api/views/' + PKG_ID, { method: 'POST', credentials: 'include' }).catch(() => {});
 </script>
 <script src="/js/gd-gallery.js?v=2"></script>
-<script src="/js/common-widgets.js?v=41"></script>
+<script src="/js/common-widgets.js?v=42"></script>
 </body>
 </html>

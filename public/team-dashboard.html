@@ -148,7 +148,7 @@
 <script src="/js/i18n.js?v=60"></script>
 <script src="/js/bootstrap.bundle.min.js"></script>
 <script src="/js/image-compress.js?v=3"></script>
-<script src="/js/common-widgets.js?v=41"></script>
+<script src="/js/common-widgets.js?v=42"></script>
 <script>
 
 // Controls name their handler in the markup (data-act-*); the binding
@@ -166,6 +166,12 @@ gdAction("delEvent__a0", function (e, d) { delEvent(d.a0); });
 
 let TEAM = null, EVENTS = [];
 const esc = s =>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function gdCssU(u){
+  if (window.gdCssUrl) return window.gdCssUrl(u);
+  const s = String(u == null ? '' : u).trim();
+  if (!/^(https?:\/\/|\/)/i.test(s)) return '';
+  return "url('" + s.replace(/\\/g,'%5C').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/[\r\n\t]/g,'') + "')";
+}
 function doLogout(){ fetch('/api/auth/logout',{method:'POST',credentials:'include'}).finally(()=>location.href='/login.html'); }
 
 async function init(){
@@ -198,7 +204,7 @@ function fillProfile(){
   document.getElementById('sYoutube').value = s.youtube||'';
   document.getElementById('sTiktok').value = s.tiktok||'';
   document.getElementById('sWebsite').value = s.website||'';
-  if(TEAM.photo){ document.getElementById('teamPhoto').style.backgroundImage=`url('${TEAM.photo}')`; document.getElementById('teamPhoto').textContent=''; }
+  if(TEAM.photo){ document.getElementById('teamPhoto').style.backgroundImage=gdCssU(TEAM.photo); document.getElementById('teamPhoto').textContent=''; }
 }
 
 async function saveProfile(){
@@ -226,7 +232,7 @@ async function uploadPhoto(inp){
   const fd=new FormData(); fd.append('photo',file,file.name);
   const r=await fetch('/api/upload/photo',{method:'POST',credentials:'include',body:fd});
   const d=await r.json();
-  if(d.success){ TEAM.photo=d.photo; document.getElementById('teamPhoto').style.backgroundImage=`url('${d.photo}')`; document.getElementById('teamPhoto').textContent=''; }
+  if(d.success){ TEAM.photo=d.photo; document.getElementById('teamPhoto').style.backgroundImage=gdCssU(d.photo); document.getElementById('teamPhoto').textContent=''; }
 }
 
 const CAT_LABEL={cultural:'<i class="bi bi-mask" aria-hidden="true"></i> ثقافيّة',sports:'<i class="bi bi-trophy" aria-hidden="true"></i> رياضيّة',music:'<i class="bi bi-music-note-beamed" aria-hidden="true"></i> موسيقيّة',adventure:'<i class="bi bi-signpost-2-fill" aria-hidden="true"></i> مغامرات',kids:'<i class="bi bi-person-arms-up" aria-hidden="true"></i> أطفال',food:'<i class="bi bi-cup-hot-fill" aria-hidden="true"></i> طعام',arts:'<i class="bi bi-palette-fill" aria-hidden="true"></i> فنون',other:'<i class="bi bi-box-seam" aria-hidden="true"></i> أخرى'};
@@ -240,7 +246,7 @@ async function loadEvents(){
     el.innerHTML='<div class="row g-3">'+EVENTS.map(e=>`
       <div class="col-md-6">
         <div class="ev-card">
-          <div class="cover" ${e.coverImage?`style="background-image:url('${esc(e.coverImage)}')"`:''}>${e.coverImage?'':'<i class="bi bi-ticket-perforated" aria-hidden="true"></i> '}</div>
+          <div class="cover" style="background-image:${gdCssU(e.coverImage)}">${e.coverImage?'':'<i class="bi bi-ticket-perforated" aria-hidden="true"></i> '}</div>
           <div class="p-3">
             <div class="d-flex justify-content-between align-items-start">
               <strong>${esc(e.title)}</strong>
@@ -276,7 +282,7 @@ function openEvent(id){
   document.getElementById('evPublished').checked=e?!!e.isPublished:false;
   EV_COVER = e?(e.coverImage||''):'';
   const cv=document.getElementById('evCover');
-  if(EV_COVER){ cv.style.backgroundImage=`url('${EV_COVER}')`; cv.textContent=''; } else { cv.style.backgroundImage=''; cv.textContent=''; }
+  if(EV_COVER){ cv.style.backgroundImage=gdCssU(EV_COVER); cv.textContent=''; } else { cv.style.backgroundImage=''; cv.textContent=''; }
   new bootstrap.Modal(document.getElementById('evModal')).show();
 }
 async function uploadCover(inp){
@@ -285,7 +291,7 @@ async function uploadCover(inp){
   const fd=new FormData(); fd.append('photo',file,file.name);
   const r=await fetch('/api/upload/image',{method:'POST',credentials:'include',body:fd});
   const d=await r.json();
-  if(d.success){ EV_COVER=d.url; const cv=document.getElementById('evCover'); cv.style.backgroundImage=`url('${d.url}')`; cv.textContent=''; }
+  if(d.success){ EV_COVER=d.url; const cv=document.getElementById('evCover'); cv.style.backgroundImage=gdCssU(d.url); cv.textContent=''; }
 }
 async function saveEvent(){
   const id=document.getElementById('evId').value;

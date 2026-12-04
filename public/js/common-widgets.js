@@ -31,6 +31,20 @@
     return '';
   };
 
+  // The same URL, but for CSS. Returns a complete url('…') token, or an
+  // empty string when the URL is not safe — so a caller can write
+  // style="background-image:${gdCssUrl(u)}" and get no declaration at all
+  // rather than a broken one. The apostrophe, the backslash and the
+  // parentheses are the characters that end the token early; a newline would
+  // let a CSS declaration start on its own line.
+  window.gdCssUrl = function (u) {
+    const safe = window.gdSafeUrl(u);
+    if (!safe) return '';
+    return "url('" + safe.replace(/\\/g, '%5C').replace(/'/g, '%27')
+      .replace(/\(/g, '%28').replace(/\)/g, '%29')
+      .replace(/[\r\n\t]/g, '') + "')";
+  };
+
   // ─── Shared session cache ────────────────────────────────────────────
   // Multiple scripts (navbar, notifications, verify banner) all need to
   // know if the user is signed in. Without coordination they each fire

@@ -3,7 +3,7 @@
 <head>
 <!-- Delegated handlers; this page ships no inline ones. -->
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=41">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -690,6 +690,12 @@ function gdE(s){
   if (window.gdEsc) return window.gdEsc(s);
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+function gdU2(u){
+  if (window.gdCssUrl) return window.gdCssUrl(u);
+  const s = String(u == null ? '' : u).trim();
+  if (!/^(https?:\/\/|\/)/i.test(s)) return '';
+  return "url('" + s.replace(/\\/g,'%5C').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/[\r\n\t]/g,'') + "')";
+}
 function gdU(u){
   if (window.gdSafeUrl) return window.gdSafeUrl(u);
   const s = String(u == null ? '' : u).trim();
@@ -1020,7 +1026,7 @@ function openTourModal(tour) {
   const cover = tour?.cover_image || (Array.isArray(tour?.images) && tour.images[0]) || '';
   document.getElementById('tourCoverUrl').value = cover;
   const prev = document.getElementById('tourImgPreview');
-  if (cover) { prev.style.backgroundImage = `url('${cover}')`; prev.textContent = ''; }
+  if (cover) { prev.style.backgroundImage = gdU2(cover); prev.textContent = ''; }
   else { prev.style.backgroundImage = ''; prev.innerHTML = '<i class="bi bi-map" aria-hidden="true"></i> '; }
   const f = document.getElementById('tourImgFile'); if (f) f.value = '';
   // Gallery: load existing images (excluding the cover), reset pending uploads.
@@ -1132,7 +1138,7 @@ async function uploadTourImage(input) {
     if (!r.ok || !d.success) throw new Error(d.message || 'Upload failed');
     document.getElementById('tourCoverUrl').value = d.url;
     const prev = document.getElementById('tourImgPreview');
-    prev.style.backgroundImage = `url('${d.url}')`; prev.textContent = '';
+    prev.style.backgroundImage = gdU2(d.url); prev.textContent = '';
     toast('<i class="bi bi-check-circle-fill" aria-hidden="true"></i> ' + (I18N.t('hp_image_uploaded') || 'Image uploaded'));
   } catch (e) { toast('<i class="bi bi-x-circle" aria-hidden="true"></i> ' + (e.message || 'Upload failed'), 'error'); input.value=''; }
 }
@@ -2166,7 +2172,7 @@ function guideConnectSSE()     { return GUIDE_MSG && GUIDE_MSG.connectSSE(); }
 <script src="/js/pwa.js?v=17" defer></script>
 <script src="/js/gd-gallery.js?v=2"></script>
 <script src="/js/gd-video-upload.js?v=2"></script>
-<script src="/js/common-widgets.js?v=41"></script>
+<script src="/js/common-widgets.js?v=42"></script>
 </body>
 </html>
 

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=41">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -46,7 +46,7 @@
 
 <div id="footerMount"></div>
 
-<script src="/js/common-widgets.js?v=41"></script>
+<script src="/js/common-widgets.js?v=42"></script>
 <script>
 (async () => {
   const lang = (localStorage.getItem('gd_lang') || 'en').toLowerCase();
@@ -59,7 +59,7 @@
   const data = await fetch('/api/content/blog').then(r=>r.ok?r.json():null).then(j=>(j&&j.success&&j.data)?j.data:fetch('/data/blog.json').then(r=>r.json())).catch(()=>fetch('/data/blog.json').then(r=>r.json()));
   document.getElementById('bGrid').innerHTML = data.posts.map(p => `
     <a class="b-card" href="/blog-post.html?id=${p.slug}">
-      <div class="img${p.cover?'':' no-img'}" ${p.cover?`style="background-image:url('${p.cover}')"`:''}>${p.cover?'':'<span class="ph-mark"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>'}</div>
+      <div class="img${p.cover?'':' no-img'}" style="background-image:${window.gdCssUrl ? window.gdCssUrl(p.cover) : ''}">${p.cover?'':'<span class="ph-mark"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>'}</div>
       <div class="body">
         <div class="b-meta">
           <span>${new Date(p.date).toLocaleDateString(isAr?'ar':'en',{year:'numeric',month:'short',day:'numeric'})}</span>

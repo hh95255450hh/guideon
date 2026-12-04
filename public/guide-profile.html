@@ -3,7 +3,7 @@
 <head>
 <!-- Delegated handlers; this page ships no inline ones. -->
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=41">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -600,7 +600,7 @@ async function loadGuideTours() {
         <div class="col-md-6 col-lg-4">
           <a href="/tour-package.html?id=${t.id}" class="text-decoration-none text-dark">
             <div class="card h-100 shadow-sm border-0 position-relative" style="border-radius:14px;overflow:hidden;transition:.2s;">
-              <div style="height:200px;${img ? `background:url('${img}') center/cover;` : 'background:linear-gradient(135deg,#0f7b6c,#1abc9c);display:flex;align-items:center;justify-content:center;'}">${img ? '' : '<span style="font-size:2.6rem;opacity:.9"><i class="bi bi-map" aria-hidden="true"></i></span>'}</div>
+              <div style="height:200px;${window.gdCssUrl(img) ? `background:${window.gdCssUrl(img)} center/cover;` : 'background:linear-gradient(135deg,#0f7b6c,#1abc9c);display:flex;align-items:center;justify-content:center;'}">${window.gdCssUrl(img) ? '' : '<span style="font-size:2.6rem;opacity:.9"><i class="bi bi-map" aria-hidden="true"></i></span>'}</div>
               ${offer}
               <div class="card-body">
                 <h5 class="fw-800 mb-1">${escapeHtml(t.title || '')}</h5>
@@ -1302,6 +1302,6 @@ init();
 </script>
 <script src="/js/pwa.js?v=17" defer></script>
 <script src="/js/gd-gallery.js?v=2"></script>
-<script src="/js/common-widgets.js?v=41"></script>
+<script src="/js/common-widgets.js?v=42"></script>
 </body>
 </html>
