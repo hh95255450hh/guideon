@@ -201,23 +201,31 @@ exports.send = async (req, res) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, message: 'A valid email is required.' });
     }
-    if (message.length > 5000) {
+    // `message.length` on a non-string is undefined, and undefined > 5000 is
+    // false — so an array or object sailed past this check and was stringified
+    // into the email afterwards. The other four fields had no cap at all.
+    if (typeof message !== 'string' || message.length > 5000) {
       return res.status(400).json({ success: false, message: 'Message is too long (max 5000 chars).' });
     }
+    const cap = (v, max) => (v == null ? '' : String(v).slice(0, max));
+    const f = {
+      name: cap(name, 120), email: cap(email, 160), phone: cap(phone, 40),
+      subject: cap(subject, 200), category: cap(category, 60), message,
+    };
 
     // 1) Send to staff inbox (admin@guideon.om)
     await emailService.send(
       CONTACT_INBOX,
-      `Contact form: ${subject}`,
-      staffNotificationHtml({ name, email, phone, subject, category, message })
+      `Contact form: ${f.subject}`,
+      staffNotificationHtml(f)
     );
 
     // 2) Send bilingual auto-reply to user (best-effort, don't fail the request)
     try {
       await emailService.send(
-        email,
+        f.email,
         'We received your message — استلمنا رسالتك',
-        autoReplyHtml({ name, subject })
+        autoReplyHtml(f)
       );
     } catch (_) { /* non-fatal */ }
 
