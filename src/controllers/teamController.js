@@ -49,6 +49,12 @@ exports.getTeam = async (req, res) => {
     if (!team || team.userType !== 'team') {
       return res.status(404).json({ success: false, message: 'Team not found.' });
     }
+    // listTeams drops suspended teams; this endpoint served them in full by id.
+    const viewerMaySee = req.user && (req.user.id === team.id ||
+      req.user.userType === 'admin' || req.user.userType === 'staff');
+    if (team.isSuspended && !viewerMaySee) {
+      return res.status(404).json({ success: false, message: 'Team not found.' });
+    }
     let evs = [];
     try {
       evs = (await events.findAllByField('teamId', team.id)).filter(e => e.isPublished);

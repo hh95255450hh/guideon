@@ -159,7 +159,10 @@ function guideFAQ(g) {
 
 async function guideMeta(id) {
   const g = await users.findById(id);
-  if (!g || g.userType !== 'guide') return null;
+  // A suspended guide must not be served to a crawler either: the API now
+  // 404s them, so rendering their name, bio and Person JSON-LD into the page
+  // would leave an indexable profile for a provider who is off the platform.
+  if (!g || g.userType !== 'guide' || g.isSuspended) return null;
   const dests = Array.isArray(g.destinations) ? g.destinations.filter(Boolean) : [];
   const where = dests.length ? ` in ${dests.slice(0, 3).join(', ')}` : ' in Oman';
   const name = String(g.fullName || '').trim();
@@ -317,6 +320,12 @@ function tourFAQ(p) {
 async function tourMeta(id) {
   const p = await packages.findById(id);
   if (!p) return null;
+  // The tour of a suspended provider is no longer served by the API, so it
+  // must not be server-rendered for a crawler either.
+  if (p.providerId) {
+    const prov = await users.findById(p.providerId).catch(() => null);
+    if (prov && prov.isSuspended) return null;
+  }
   const title = `${p.title} — Tour in Oman | Guideon`;
   const description = describe(p.description,
     `احجز «${p.title}»، رحلة في ${tourWhere(p)} عبر Guideon — المدّة والسعر ونقطة الانطلاق في هذه الصفحة.`,
@@ -413,7 +422,7 @@ function companyProfileFAQ(c) {
 
 async function companyMeta(id) {
   const c = await users.findById(id);
-  if (!c || c.userType !== 'company') return null;
+  if (!c || c.userType !== 'company' || c.isSuspended) return null;
   const name = c.companyName || c.fullName || 'Tourism Company';
   const dests = Array.isArray(c.companyDestinations) ? c.companyDestinations.filter(Boolean) : [];
   const where = dests.length ? ` in ${dests.slice(0, 3).join(', ')}` : ' in Oman';

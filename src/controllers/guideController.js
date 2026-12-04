@@ -204,6 +204,15 @@ exports.getGuide = async (req, res) => {
     if (!guide || (guide.userType !== 'guide' && guide.userType !== 'company')) {
       return res.status(404).json({ success: false, message: 'Guide not found.' });
     }
+    // A suspended provider is filtered out of every listing and out of the
+    // sitemap, but their own profile URL still served them in full — with a
+    // working book-and-pay button. Suspension has to mean gone. The owner and
+    // the admins still get the page, so support can see what was suspended.
+    const viewerMaySee = req.user && (req.user.id === guide.id ||
+      req.user.userType === 'admin' || req.user.userType === 'staff');
+    if (guide.isSuspended && !viewerMaySee) {
+      return res.status(404).json({ success: false, message: 'Guide not found.' });
+    }
     const { password, ...safe } = guide;
     const guideReviews = await reviews.findAllByField('guideId', guide.id);
     guideReviews.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

@@ -79,6 +79,10 @@ exports.setAvailability = async (req, res) => {
     if (available && !me.isVerified) {
       return res.status(403).json({ success: false, message: 'Only verified guides can receive instant requests. · الطلبات الفورية متاحة للمرشدين الموثّقين فقط.' });
     }
+    // A suspended guide could still put themselves back on the instant map.
+    if (available && me.isSuspended) {
+      return res.status(403).json({ success: false, message: 'Your account is suspended — contact support. · حسابك موقوف — تواصل مع الدعم.' });
+    }
     await users.update(me.id, changes);
     res.json({ success: true, available, hourlyRate: changes.instantHourlyRate ?? me.instantHourlyRate ?? null });
   } catch (err) {

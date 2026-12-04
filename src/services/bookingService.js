@@ -84,6 +84,16 @@ async function createBooking(touristId, body, guest = null) {
   if (!guide.isVerified) {
     throw new BookingError(400, 'Provider is not verified.', 'PROVIDER_NOT_VERIFIED');
   }
+  // Suspension only ever removed a provider from the SEARCH listings. Their
+  // profile stayed reachable by its own URL, so an admin who suspended a guide
+  // over a complaint or a fraud report did not stop new bookings or new
+  // payments — the one thing suspension is for. NULL means never set, i.e.
+  // active, so test the value rather than filtering on equality.
+  if (guide.isSuspended) {
+    throw new BookingError(400,
+      'This provider is not accepting bookings right now. · هذا المزوِّد لا يستقبل الحجوزات حاليًا.',
+      'PROVIDER_SUSPENDED');
+  }
 
   // Concurrency capacity: a COMPANY runs several guides, so it can accept
   // multiple overlapping tours at the same time — up to a self-set cap

@@ -19,6 +19,26 @@ function sanitizeTiers(tiers) {
 const packages = new SupabaseDB('tour_packages');
 const users    = new SupabaseDB('users');
 
+/**
+ * Suspension used to apply to the PROVIDER listings only. A suspended guide's
+ * published tours stayed in the public catalogue, on the homepage carousel and
+ * on their own tour page, each with a working book-and-pay button — so
+ * suspending a provider over a complaint stopped nothing that takes money.
+ * One batched lookup drops them here instead.
+ *
+ * NULL isSuspended means "never set", i.e. active, so the value is tested
+ * rather than compared — an eq filter would drop every provider who has never
+ * been suspended and empty the whole catalogue.
+ */
+async function dropSuspendedProviders(pkgs) {
+  const ids = [...new Set(pkgs.map(p => p.providerId).filter(Boolean))];
+  if (!ids.length) return pkgs;
+  const provs = await users.findByIds(ids).catch(() => []);
+  if (!provs.length) return pkgs;           // lookup failed — don't empty the catalogue
+  const suspended = new Set(provs.filter(u => u.isSuspended).map(u => u.id));
+  return suspended.size ? pkgs.filter(p => !suspended.has(p.providerId)) : pkgs;
+}
+
 // GET /api/packages — public list with filters
 exports.list = async (req, res) => {
   try {
@@ -58,6 +78,7 @@ exports.list = async (req, res) => {
     else if (sortBy === 'rating')     pkgs.sort((a, b) => b.rating - a.rating);
     else                              pkgs.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || b.rating - a.rating);
 
+    pkgs = await dropSuspendedProviders(pkgs);
     res.json({ success: true, count: pkgs.length, packages: pkgs });
   } catch (err) {
     console.error(err);
@@ -74,6 +95,7 @@ exports.popular = async (req, res) => {
       ((b.rating || 0) - (a.rating || 0)) ||
       (new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
     );
+    pkgs = await dropSuspendedProviders(pkgs);
     const top = pkgs.slice(0, 10);
     const enriched = await Promise.all(top.map(async p => {
       const prov = await users.findById(p.providerId).catch(() => null);
@@ -93,6 +115,14 @@ exports.get = async (req, res) => {
     if (!pkg) return res.status(404).json({ success: false, message: 'Package not found.' });
 
     const provider = await users.findById(pkg.providerId);
+    // A suspended provider's tour page was served in full, book button and
+    // all. The owner and the admins still see it, so support can look at what
+    // they suspended.
+    const viewerMaySee = req.user && (req.user.id === pkg.providerId ||
+      req.user.userType === 'admin' || req.user.userType === 'staff');
+    if (provider && provider.isSuspended && !viewerMaySee) {
+      return res.status(404).json({ success: false, message: 'Package not found.' });
+    }
     if (provider) {
       const { password, ...safe } = provider;
       // Strip phone/email/social so tourists can't bypass the platform.
