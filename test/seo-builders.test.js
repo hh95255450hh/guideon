@@ -168,3 +168,45 @@ test('a short description is padded in the language it was written in', () => {
   // And the helper itself picks by script.
   assert.ok(AR.test(seoMod._padDescription('نص قصير', 'نهاية عربية')));
 });
+
+// ── injectBody: nesting ───────────────────────────────────────────────────
+const inject = require('../src/middleware/seoMeta')._injectBody;
+
+test('injectBody replaces a nested container whole, not up to the first </div>', () => {
+  // #loadingState on the guide profiles holds two nested divs. The old lazy
+  // regex stopped at the SPINNER's </div>, so "Loading guide profile…" was
+  // left stranded outside the container. The page hides #loadingState when
+  // the profile arrives — but that div was no longer inside it, so every
+  // visitor read "Loading guide profile…" above a fully loaded profile, and
+  // the crawler read the same skeleton phrase the server-rendering existed
+  // to remove.
+  const html = '<body><div id="loadingState" class="t">'
+    + '<div class="spinner"></div>'
+    + '<div data-i18n="gp_loading">Loading guide profile…</div>'
+    + '</div><p>after</p></body>';
+  const out = inject(html, [['loadingState', '<p>SUMMARY</p>']]);
+  assert.ok(!/Loading guide profile/.test(out), `the skeleton text survived:\n${out}`);
+  assert.ok(!/spinner/.test(out), 'the spinner survived');
+  assert.match(out, /<div id="loadingState" class="t"><p>SUMMARY<\/p><\/div><p>after<\/p>/);
+});
+
+test('injectBody fills a heading whose tag name has a digit in it', () => {
+  // `[a-z]+` read `<h1 id="pName">` as tag "h" and looked for `</h>`, so every
+  // heading container was skipped — silently, with a console.warn nobody read.
+  const out = inject('<h1 id="pName">—</h1>', [['pName', 'Adil Said Alwahaibi']]);
+  assert.strictEqual(out, '<h1 id="pName">Adil Said Alwahaibi</h1>');
+  const h2 = inject('<h2 id="hAbout">x</h2>', [['hAbout', 'About Muscat']]);
+  assert.strictEqual(h2, '<h2 id="hAbout">About Muscat</h2>');
+});
+
+test('injectBody leaves the page alone when it cannot find a balanced container', () => {
+  const html = '<div id="nope">unclosed';
+  assert.strictEqual(inject(html, [['nope', 'X']]), html);
+  const missing = '<div id="other">y</div>';
+  assert.strictEqual(inject(missing, [['absent', 'X']]), missing);
+});
+
+test('injectBody is not confused by a void tag inside the container', () => {
+  const html = '<div id="c"><img src="a.png"><div><br></div></div>';
+  assert.strictEqual(inject(html, [['c', 'Z']]), '<div id="c">Z</div>');
+});

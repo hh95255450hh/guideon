@@ -668,20 +668,56 @@ function injectBody(html, pairs) {
   const list = Array.isArray(pairs[0]) ? pairs : [pairs];
   for (const [id, inner] of list) {
     if (!inner) continue;
-    // [a-z0-9]: the tag name must allow a DIGIT. With `[a-z]+` the capture of
-    // `<h1 id="pName">` stopped at "h", so the back-reference looked for
-    // `</h>`, never matched, and every heading container was silently skipped
-    // with a console.warn nobody was reading. Guide profiles therefore shipped
-    // an <h1> reading "—" next to the server-rendered name, and h2 containers
-    // like #hAbout were never filled either.
-    const re = new RegExp(`(<([a-z][a-z0-9]*)[^>]*\\bid="${id}"[^>]*>)([\\s\\S]*?)(</\\2>)`, 'i');
-    if (!re.test(html)) {
+    const found = findContainer(html, id);
+    if (!found) {
       console.warn(`[seoMeta] container #${id} not found — server-rendered body skipped`);
       continue;
     }
-    html = html.replace(re, (m, open, _tag, _old, close) => open + inner + close);
+    html = html.slice(0, found.innerStart) + inner + html.slice(found.innerEnd);
   }
   return html;
+}
+
+// Find a container by id and return where its CONTENT starts and ends, by
+// counting opening and closing tags of the same name.
+//
+// This used to be one regex with a lazy `[\s\S]*?` body, which stops at the
+// FIRST closing tag of that name — not the matching one. #loadingState on the
+// guide profiles holds two nested divs:
+//
+//   <div id="loadingState"> <div class="spinner-border"></div>
+//                           <div data-i18n="gp_loading">Loading guide profile…</div> </div>
+//
+// so the replacement ended at the spinner's </div> and left the "Loading
+// guide profile…" div stranded OUTSIDE the container. The page script hides
+// #loadingState when the profile arrives, that stray div is no longer inside
+// it, and every visitor read "Loading guide profile…" above a fully loaded
+// profile — while the crawler read the same skeleton phrase the whole
+// server-rendering exercise existed to remove.
+//
+// [a-z0-9]: the tag name must allow a DIGIT, or `<h1 id="pName">` is read as
+// tag "h" and nothing ever matches.
+function findContainer(html, id) {
+  const open = new RegExp(`<([a-z][a-z0-9]*)[^>]*\\bid="${id}"[^>]*>`, 'i');
+  const m = open.exec(html);
+  if (!m) return null;
+  const tag = m[1].toLowerCase();
+  const innerStart = m.index + m[0].length;
+
+  const scan = new RegExp(`</?${tag}\\b[^>]*>`, 'gi');
+  scan.lastIndex = innerStart;
+  let depth = 1;
+  let t;
+  while ((t = scan.exec(html))) {
+    // A self-closing tag opens nothing: <div/> is not legal HTML but <img ... />
+    // shares no name with its own closer, so only the slash position matters.
+    if (t[0][1] === '/') {
+      if (--depth === 0) return { innerStart, innerEnd: t.index };
+    } else if (!/\/>$/.test(t[0])) {
+      depth++;
+    }
+  }
+  return null;   // unbalanced markup: leave the page alone
 }
 
 // ── DB-backed bodies ──────────────────────────────────────────────────────
@@ -885,3 +921,4 @@ module.exports._guideFAQ = guideFAQ;
 module.exports._tourFacts = tourFacts;
 module.exports._tourFAQ = tourFAQ;
 module.exports._padDescription = padDescription;
+module.exports._injectBody = injectBody;
