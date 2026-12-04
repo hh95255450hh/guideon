@@ -71,3 +71,57 @@ test('the landing pages load the icon font they now use', () => {
     assert.ok(!emoji.test(line), `emoji left in a rendered string: ${line.trim().slice(0, 90)}`);
   }
 });
+
+const GUIDES = [
+  { languages: ['Arabic', 'English'], pricePerDay: 35, isMinistryLicensed: true },
+  { languages: ['Arabic', 'German'], pricePerDay: 60 },
+  { languages: [], pricePerDay: 0 },
+];
+
+for (const lang of ['ar', 'en']) {
+  test(`${lang}: the guide questions are answered from the guides on the page`, () => {
+    const withGuides = destinationFAQ(IBRI, lang, GUIDES).map(f => f.a).join(' ');
+    // Three guides, one licensed, rates 35 and 60 — the third has no rate and
+    // must not drag the range to zero.
+    assert.match(withGuides, /3/, 'the guide count is missing');
+    assert.match(withGuides, /35\.000/);
+    assert.match(withGuides, /60\.000/);
+    assert.ok(!/\b0\.000/.test(withGuides),
+      `a guide with no rate pulled the range to zero: ${withGuides}`);
+    assert.match(withGuides, /German/);
+  });
+
+  test(`${lang}: a place with no guides yet claims nothing`, () => {
+    const none = destinationFAQ(IBRI, lang, []);
+    const text = none.map(f => f.q + ' ' + f.a).join(' ');
+    assert.ok(!/\b0\b/.test(text), `it claims a count of zero: ${text}`);
+    assert.ok(!/OMR|ر\.ع/.test(text), `it quotes a price with no guides: ${text}`);
+    // And the three standing answers are still there.
+    assert.strictEqual(none.length, 3);
+    // Calling it with nothing at all must not throw either.
+    assert.strictEqual(destinationFAQ(IBRI, lang).length, 3);
+  });
+}
+
+test('the Arabic answers count the way Arabic counts', () => {
+  // Arabic does not count the way a template literal does. One guide is
+  // "مرشد واحد موثّق" with no numeral, two take the dual (مرشدان … يغطّيان),
+  // three to ten take "مرشدين موثّقين", and only eleven and up take the
+  // singular accusative "مرشدًا موثّقًا". Writing "3 مرشدًا" on every place
+  // page is wrong in the first line of the answer, and no word count shows it.
+  const place = { en: 'Ibri', ar: 'عبري' };
+  const make = n => Array.from({ length: n },
+    () => ({ languages: ['العربية'], pricePerDay: 30, isMinistryLicensed: true }));
+  const answer = n => destinationFAQ(place, 'ar', make(n)).map(f => f.a).join(' ');
+
+  const one = answer(1);
+  assert.match(one, /مرشد واحد موثّق يغطّي/);
+  assert.match(one, /وهو مرخّص/, 'one guide cannot be "among them"');
+  assert.match(one, /ويرشد بـ/);
+  assert.ok(!/^1 |\s1 مرشد/.test(one), `the numeral 1 is written out: ${one}`);
+
+  assert.match(answer(2), /مرشدان موثّقان يغطّيان/);
+  assert.match(answer(2), /ويرشدان/);
+  assert.match(answer(5), /5 مرشدين موثّقين يغطّون/);
+  assert.match(answer(15), /15 مرشدًا موثّقًا يغطّون/);
+});

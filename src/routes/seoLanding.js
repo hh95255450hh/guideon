@@ -114,7 +114,26 @@ const GEO = {
 // Three real, useful Q&A per destination — rendered visibly on the page AND
 // emitted as FAQPage JSON-LD (extra unique content + feeds the AI answer
 // engines that robots.txt explicitly welcomes).
-function destinationFAQ(place, lang) {
+function arGuides(n) {
+  if (n === 1) return 'مرشد واحد موثّق';
+  if (n === 2) return 'مرشدان موثّقان';
+  if (n <= 10) return `${n} مرشدين موثّقين`;
+  return `${n} مرشدًا موثّقًا`;
+}
+// Arabic has a dual: one guide يغطّي, two يغطّيان, more يغطّون.
+function arCover(n) {
+  return n === 1 ? 'يغطّي' : n === 2 ? 'يغطّيان' : 'يغطّون';
+}
+function arGuideVerb(n) {
+  return n === 1 ? 'ويرشد' : n === 2 ? 'ويرشدان' : 'ويرشدون';
+}
+function arLicensed(n) {
+  if (n === 1) return 'منهم مرشد واحد مرخّص من وزارة التراث والسياحة';
+  if (n === 2) return 'منهم مرشدان مرخّصان من وزارة التراث والسياحة';
+  if (n <= 10) return `منهم ${n} مرشدين مرخّصين من وزارة التراث والسياحة`;
+  return `منهم ${n} مرشدًا مرخّصًا من وزارة التراث والسياحة`;
+}
+function destinationFAQ(place, lang, matches) {
   const nm = lang === 'ar' ? place.ar : place.en;
   // Khareef is a Dhofar phenomenon. Saying so on the Ibri page was wrong.
   // Declared AFTER nm: a const read before its declaration is a ReferenceError
@@ -122,15 +141,48 @@ function destinationFAQ(place, lang) {
   // loads cleanly.
   const isDhofar = /salalah|dhofar|صلالة|ظفار|مرباط|طيوق|مغسيل/i.test(
     [place && place.en, place && place.ar, place && place.region, nm].filter(Boolean).join(' '));
+
+  // Answered from the guides this very page lists, so the numbers are the
+  // ones the visitor is about to scroll past. No guides yet means no claim.
+  const list = Array.isArray(matches) ? matches : [];
+  const langs = [...new Set(list.flatMap(g =>
+    Array.isArray(g.languages) ? g.languages.filter(Boolean) : []))].slice(0, 8);
+  const rates = list.map(g => Number(g.pricePerDay) || 0).filter(p => p > 0);
+  const low = rates.length ? Math.min(...rates) : 0;
+  const high = rates.length ? Math.max(...rates) : 0;
+  const licensed = list.filter(g => g.isMinistryLicensed).length;
+  const extra = [];
+  if (list.length) {
+    extra.push(lang === 'ar'
+      ? { q: `كم مرشدًا متاحًا في ${nm}؟`,
+          a: `${arGuides(list.length)} ${arCover(list.length)} ${nm} على Guideon`
+             + `${licensed ? `، ${list.length === 1 ? 'وهو مرخّص من وزارة التراث والسياحة' : arLicensed(licensed)}` : ''}`
+             + `${langs.length ? `، ${arGuideVerb(list.length)} بـ${langs.join('، ')}` : ''}.` }
+      : { q: `How many guides cover ${nm}?`,
+          a: `${list.length} verified guide${list.length > 1 ? 's' : ''} cover ${nm} on Guideon`
+             + `${licensed ? `, ${licensed} of them Ministry-licensed` : ''}`
+             + `${langs.length ? `, guiding in ${langs.join(', ')}` : ''}.` });
+  }
+  if (rates.length) {
+    const range = low === high ? `${low.toFixed(3)}` : `${low.toFixed(3)}–${high.toFixed(3)}`;
+    extra.push(lang === 'ar'
+      ? { q: `كم يتقاضى المرشد في ${nm}؟`,
+          a: `أسعار المرشدين المعلنة لـ${nm} تتراوح بين ${range} ر.ع لليوم. السعر النهائي يصلك في عرض قبل الحجز.` }
+      : { q: `What does a guide in ${nm} charge?`,
+          a: `The day rates published for ${nm} run from ${range} OMR. You get a firm price offer before you book.` });
+  }
+
   if (lang === 'ar') return [
     { q:`ما أفضل وقت لزيارة ${nm}؟`, a:`الأشهر الأبرد من أكتوبر إلى أبريل مثالية لاستكشاف ${nm} وأنشطتها الخارجية.${isDhofar ? ` وتتميّز ${nm} بموسم الخريف الأخضر من يونيو إلى سبتمبر، وهو أكثر مواسمها إقبالاً.` : ``}` },
     { q:`هل أحتاج مرشدًا مرخّصًا في ${nm}؟`, a:`يمكنك الاستكشاف بنفسك، لكنّ مرشدًا محليًا مرخّصًا يضيف الأمان والوصول إلى الأماكن والسياق الثقافي. يعرض Guideon مرشدين موثّقين في ${nm}، بعضهم مرخّص من الوزارة.` },
     { q:`كيف أحجز مرشدًا في ${nm}؟`, a:`تصفّح المرشدين الموثّقين في هذه الصفحة، قارن حسب التقييم واللغة والسعر، اطلب رحلة مخصّصة لتحصل على عرض سعر، ثم احجز بأمان عبر Guideon.` },
+    ...extra,
   ];
   return [
     { q:`When is the best time to visit ${nm}?`, a:`The cooler months from October to April are ideal for exploring ${nm} and its outdoor activities.${isDhofar ? ` ${nm} is the exception: its green khareef monsoon runs from June to September and is its busiest season.` : ``}` },
     { q:`Do I need a licensed guide in ${nm}?`, a:`You can explore on your own, but a licensed local guide adds safety, access and cultural context. Guideon lists verified guides for ${nm}, including Ministry-licensed professionals.` },
     { q:`How do I book a guide in ${nm}?`, a:`Browse the verified guides on this page, compare them by rating, language and price, request a custom trip to get a price offer, then book securely through Guideon.` },
+    ...extra,
   ];
 }
 
@@ -336,7 +388,7 @@ async function renderPlace(req, res, next, lang) {
       .map(c => `<a href="${ar ? '/ar' : ''}/tour-guides/${place.slug}/${c.slug}">${esc(ar ? `رحلات ${c.ar} في ${place.ar}` : `${c.en} tours in ${place.en}`)}</a>`)
       .join('');
 
-    const faqs = destinationFAQ(place, lang);
+    const faqs = destinationFAQ(place, lang, matches);
     const bodyHtml = `
       <div class="crumbs"><a href="${ar ? '/?lang=ar' : '/'}">${t.home}</a> › <a href="/regions.html">${t.destinations}</a> › ${esc(ar ? place.ar : place.en)}</div>
       <p class="text-muted">${countLine}</p>
@@ -961,3 +1013,4 @@ module.exports.verifiedProviders = verifiedProviders;
 // below it at one point, which the module loading cleanly did not catch — it
 // would have thrown on the first request instead. Calling it in a test does.
 module.exports.destinationFAQ = destinationFAQ;
+module.exports.arGuides = arGuides;
