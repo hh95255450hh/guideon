@@ -63,11 +63,15 @@ exports.recordEvent = async (req, res) => {
   try {
     const { event, packageId, guideId, meta } = req.body || {};
     if (!ALLOWED_EVENTS.has(event)) return;
+    // meta was capped but these two were stored exactly as sent. This is a
+    // public endpoint that writes one row per request, on a volume that also
+    // carries both databases — an id has to look like an id, or be dropped.
+    const id = v => (typeof v === 'string' && /^[\w-]{3,64}$/.test(v) ? v : null);
     await events.insert({
       id:         'ev-' + uuidv4().slice(0, 12),
       event,
-      packageId:  packageId || null,
-      guideId:    guideId   || null,
+      packageId:  id(packageId),
+      guideId:    id(guideId),
       userId:     req.session?.userId || null,
       sessionRef: req.session?.id     || null,
       // Capped: a public endpoint must not store arbitrarily large blobs.

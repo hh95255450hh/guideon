@@ -8,8 +8,11 @@ const subs = new SupabaseDB('newsletter_subscribers');
 exports.subscribe = async (req, res) => {
   try {
     const { email, name, language, source } = req.body;
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ success: false, message: 'A valid email is required.' });
+    // The pattern alone passes an address of any length: it has no bound, and
+    // this is a public endpoint whose rows become email recipients.
+    if (typeof email !== 'string' || email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'A valid email is required. — يلزم بريد إلكتروني صحيح.' });
     }
     const normalized = email.toLowerCase();
     const existing = await subs.findByField('email', normalized);
@@ -23,9 +26,11 @@ exports.subscribe = async (req, res) => {
     const record = {
       id: 'sub-' + uuidv4().slice(0, 10),
       email: normalized,
-      name: name || '',
-      language: language || 'en',
-      source: source || 'website',
+      // The name is rendered in the newsletter emails we send, and all three
+      // were stored exactly as sent — including a non-string.
+      name: typeof name === 'string' ? name.trim().slice(0, 120) : '',
+      language: /^[a-z]{2}$/i.test(String(language || '')) ? String(language).toLowerCase() : 'en',
+      source: typeof source === 'string' ? source.trim().slice(0, 60) : 'website',
       isActive: true,
       createdAt: new Date().toISOString(),
     };
