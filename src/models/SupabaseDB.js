@@ -16,9 +16,21 @@ class SupabaseDB {
     this.pk = primaryKey;
   }
 
+  // A failed query is NOT an empty table. Returning [] for both is what made
+  // findPage look broken for months (see the note on findPage below), and here
+  // it is worse than misleading: _treasurySnapshot adds up every paid booking
+  // to show the company's vault balance, so a timed-out bookings.readAll()
+  // reported the platform's commission income as zero — a wrong financial
+  // number, with nothing on screen to say the query had failed. Throw instead.
+  // Every call site is either inside a handler's try/catch, which answers with
+  // a friendly bilingual error, or carries its own .catch(() => []) because it
+  // genuinely tolerates a missing table.
   async readAll() {
     const { data, error } = await supabase.from(this.table).select('*');
-    if (error) { console.error(`[DB:${this.table}] readAll:`, error.message); return []; }
+    if (error) {
+      console.error(`[DB:${this.table}] readAll:`, error.message);
+      throw new Error(`readAll(${this.table}) failed: ${error.message}`);
+    }
     return data || [];
   }
 
@@ -55,7 +67,12 @@ class SupabaseDB {
       else query = query.eq(field, value);
     }
     const { data, error } = await query;
-    if (error) { console.error(`[DB:${this.table}] findAllWhere:`, error.message); return []; }
+    if (error) {
+      // Same reasoning as readAll: a broken filter (a column that does not
+      // exist, a timeout) must not read as "this guide has no bookings".
+      console.error(`[DB:${this.table}] findAllWhere:`, error.message);
+      throw new Error(`findAllWhere(${this.table}) failed: ${error.message}`);
+    }
     return data || [];
   }
 
