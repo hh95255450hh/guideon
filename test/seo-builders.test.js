@@ -1,0 +1,148 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const seo = require('../src/middleware/seoMeta');
+
+/**
+ * These builders fill the guide profiles and the tour pages. If one of them
+ * throws, seoMeta catches it and serves the un-rendered page — so the thin
+ * version simply comes back and nothing goes red. That is how the <h1> bug
+ * lived for weeks, and how guideFAQ was briefly called while its definition
+ * had not been written to disk at all.
+ *
+ * Reading the module does not exercise them. These tests call them.
+ */
+
+const FULL_GUIDE = {
+  fullName: 'Adil Said Alwahaibi',
+  bio: 'A Muscat-based guide with fifteen years in the Hajar mountains and a '
+     + 'particular love of the old falaj systems around Birkat al Mouz.',
+  destinations: ['Muscat', 'Nizwa'],
+  languages: ['Arabic', 'English'],
+  specialisations: ['Heritage sites', 'Mountain trekking'],
+  pricePerDay: 45,
+  rating: 4.8,
+  totalReviews: 12,
+  totalBookings: 20,
+  isVerified: true,
+  isMinistryLicensed: true,
+};
+
+// The guide that exposed the weak-description problem: a 43-character bio,
+// one destination, one language, no price, no reviews.
+const BARE_GUIDE = {
+  fullName: 'علي هلال مبارك المقبالي',
+  bio: 'مرشد سياحي في ولايه نزوى وبتحديد حاره العقر',
+  destinations: ['نزوى'],
+  languages: ['العربيه'],
+  specialisations: ['المواقع التراثيه في ولايه نزوى'],
+  pricePerDay: 0,
+  rating: 0,
+  totalReviews: 0,
+  isVerified: true,
+};
+
+const EMPTY_GUIDE = { fullName: 'No Fields At All' };
+
+const FULL_TOUR = {
+  title: 'Nizwa fort and the Friday souq',
+  destination: 'Nizwa',
+  duration_hours: 8,
+  max_group_size: 7,
+  price_adult: 80,
+  price_child: 25,
+  languages: ['Arabic', 'English'],
+  includes: ['Transport', 'Entry tickets'],
+  excludes: ['Lunch'],
+  highlights: ['Nizwa fort', 'The livestock market'],
+  itinerary: [{}, {}],
+  meeting_point: 'Nizwa fort car park',
+  cancellation_policy: 'flexible',
+  difficulty: 'easy',
+  providerType: 'guide',
+};
+const EMPTY_TOUR = { title: 'A tour with nothing filled in' };
+
+test('guideFacts works for a full row, a bare one and an empty one', () => {
+  for (const g of [FULL_GUIDE, BARE_GUIDE, EMPTY_GUIDE]) {
+    const s = seo._guideFacts(g);
+    assert.ok(s.length > 80, `too short for ${g.fullName}: ${s}`);
+    assert.ok(!/undefined|NaN|\[object/.test(s), `placeholder leaked: ${s}`);
+    assert.ok(s.includes(g.fullName), 'the guide is not named');
+  }
+});
+
+test('guideFacts never invents a figure that is not in the row', () => {
+  const bare = seo._guideFacts(BARE_GUIDE);
+  // pricePerDay is 0 and there are no reviews, so neither may be stated.
+  assert.ok(!/day rate/i.test(bare), `a rate appeared from nowhere: ${bare}`);
+  assert.ok(!/out of 5/.test(bare), `a rating appeared from nowhere: ${bare}`);
+  assert.match(bare, /new to the platform/, 'should say it has no reviews yet');
+
+  const full = seo._guideFacts(FULL_GUIDE);
+  assert.match(full, /45\.000 OMR/);
+  assert.match(full, /4\.8 out of 5 across 12 reviews/);
+  assert.match(full, /Ministry of Heritage and Tourism licence/);
+});
+
+test('guideFacts does not claim a licence the guide does not hold', () => {
+  assert.ok(!/licence/i.test(seo._guideFacts(BARE_GUIDE)),
+    'a guide without isMinistryLicensed must not be described as licensed');
+});
+
+test('guideFAQ answers only what the row can answer', () => {
+  const bare = seo._guideFAQ(BARE_GUIDE);
+  assert.ok(bare.length >= 2, 'too few questions');
+  for (const [q, a] of bare) {
+    assert.ok(q.endsWith('?'), `not a question: ${q}`);
+    // "In نزوى." is a complete answer in eight characters.
+    assert.ok(a.trim().length > 5, `empty answer to ${q}`);
+    assert.ok(!/undefined|NaN/.test(q + a), `placeholder leaked: ${a}`);
+  }
+  assert.ok(!bare.some(([q]) => /how much/i.test(q)),
+    'a guide with no day rate must not be asked how much a day costs');
+  assert.ok(seo._guideFAQ(FULL_GUIDE).some(([q]) => /how much/i.test(q)));
+});
+
+test('a one-line bio is topped up, a full one is left alone', () => {
+  const tail = 'Book this verified local guide on Guideon.';
+  const padded = seo._padDescription(BARE_GUIDE.bio, tail);
+  assert.ok(padded.startsWith(BARE_GUIDE.bio), 'the guide\'s own words come first');
+  assert.ok(padded.length >= 50, `still too short for a search result: ${padded.length}`);
+
+  const kept = seo._padDescription(FULL_GUIDE.bio, tail);
+  assert.ok(!kept.includes(tail), 'a bio long enough on its own must not be padded');
+  assert.ok(kept.length <= 200);
+
+  // No bio at all: the tail stands alone rather than leading with a space.
+  const none = seo._padDescription('', tail);
+  assert.strictEqual(none, tail);
+});
+
+test('tourFacts and tourFAQ survive a row with almost nothing in it', () => {
+  for (const p of [FULL_TOUR, EMPTY_TOUR]) {
+    const s = seo._tourFacts(p);
+    assert.ok(s.length > 60, `too short: ${s}`);
+    assert.ok(!/undefined|NaN|\[object/.test(s), `placeholder leaked: ${s}`);
+    for (const [q, a] of seo._tourFAQ(p)) {
+      assert.ok(q.endsWith('?'), `not a question: ${q}`);
+      assert.ok(!/undefined|NaN/.test(q + a), `placeholder leaked: ${a}`);
+    }
+  }
+  const full = seo._tourFacts(FULL_TOUR);
+  assert.match(full, /80\.000 OMR/);
+  assert.match(full, /up to 7 people/);
+  assert.match(full, /8 hours/);
+  assert.match(full, /Not included: Lunch/);
+  // A one-day tour must not be described as an itinerary "over 1 days".
+  assert.ok(!/over 1 days/.test(seo._tourFacts({ ...FULL_TOUR, itinerary: [{}] })));
+});
+
+test('a provider name with markup in it cannot reach the page as markup', () => {
+  const nasty = '<img src=x onerror=alert(1)>';
+  const s = seo._guideFacts({ ...FULL_GUIDE, fullName: nasty, destinations: [nasty] });
+  assert.ok(!s.includes('<img'), `unescaped markup in the facts: ${s}`);
+  const q = seo._guideFAQ({ ...FULL_GUIDE, fullName: nasty }).map(x => x.join(' ')).join(' ');
+  assert.ok(!q.includes('<img'), `unescaped markup in the questions: ${q}`);
+  const t = seo._tourFacts({ ...FULL_TOUR, meeting_point: nasty, destination: nasty });
+  assert.ok(!t.includes('<img'), `unescaped markup in the tour facts: ${t}`);
+});

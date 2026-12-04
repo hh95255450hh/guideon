@@ -29,7 +29,9 @@ function bodyOf(fnName) {
 
 test('guide profiles: the meta function server-renders a body', () => {
   const fn = bodyOf('guideMeta');
-  assert.match(fn, /jsonld: \[jsonld, breadcrumb\], body/,
+  // The guide profiles now carry an FAQPage next to the Person schema, so
+  // pin the presence of a body rather than the exact schema list.
+  assert.match(fn, /jsonld: \[jsonld, breadcrumb(?:, faqLd)?\], body/,
     'guideMeta must return a body, not meta tags alone');
 });
 
@@ -82,13 +84,17 @@ test('seo bodies: every injected value is escaped', () => {
   // Numbers are already coerced with Number()/parseFloat and cannot carry
   // markup, and `kind` is one of two hard-coded words, so those are allowed
   // by name. Anything else has to pass through esc().
-  const NUM = /^\$?\{?\s*(?:price|child|max|days|kind|d|h|m)(?:\.toFixed\(3\))?\s*\}?$/;
-  for (const fnName of ['tourFacts', 'tourFAQ']) {
+  const NUM = /^\$?\{?\s*(?:price|child|max|days|kind|rate|revs|books|d|h|m)(?:\.toFixed\([13]\))?\s*\}?$/;
+  for (const fnName of ['tourFacts', 'tourFAQ', 'guideFacts', 'guideFAQ']) {
     const fn = bodyOf(fnName);
     assert.ok(fn.length > 100, `${fnName} is missing`);
     for (const m of fn.matchAll(/\$\{([^{}]+)\}/g)) {
       const e = m[1].trim();
       if (NUM.test(e)) continue;
+      // A bare identifier is fine when its own declaration escaped it —
+      // `const nm = esc(g.fullName || 'this guide')`.
+      if (/^[a-z_$][\w$]*$/i.test(e)
+          && new RegExp(`const\\s+${e}\\s*=[^;]*esc\\(`).test(fn)) continue;
       // A condition that only ever yields hard-coded strings carries no user
       // data: `p.pricing_mode === 'x' ? ', charged per person' : ''`.
       const branches = e.split('?')[1];
@@ -101,7 +107,14 @@ test('seo bodies: every injected value is escaped', () => {
   const g = bodyOf('guideMeta');
   const summary = g.slice(g.indexOf('const summary'), g.indexOf('const body'));
   for (const m of summary.matchAll(/\$\{([^}]+)\}/g)) {
-    assert.match(m[1], /esc\(|facts\.join/, `unescaped interpolation: ${m[1]}`);
+    // guideFacts and guideFAQ escape at source; the loop above checks each of
+    // their own interpolations, so naming them here does not loosen anything.
+    // guideFacts and guideFAQ escape at source; the loop above checks each of
+    // their own interpolations, so naming them here does not loosen anything.
+    // `q` and `a` are the already-escaped pair destructured out of guideFAQ.
+    if (/^[qa]$/.test(m[1].trim()) && /guideFAQ\(g\)\.map\(\(\[q, a\]\)/.test(summary)) continue;
+    assert.match(m[1], /esc\(|facts\.join|guideFacts\(|guideFAQ\(/,
+      `unescaped interpolation: ${m[1]}`);
   }
 });
 

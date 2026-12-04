@@ -94,15 +94,64 @@ function inject(html, block) {
   return html.replace(/<head[^>]*>/i, m => m + '\n' + block);
 }
 
+
+// A provider's own bio can be one line. One guide's is 43 characters, which
+// made the meta description shorter than the 50 a search engine will use and
+// left the whole profile at ~215 words. Rather than overwrite what they wrote,
+// top it up with facts from their own row, and never invent a figure: a field
+// that is empty contributes no clause.
+function padDescription(own, tail) {
+  const text = String(own || '').trim();
+  if (text.length >= 120) return text.slice(0, 200);
+  const joined = text ? `${text} ${tail}` : tail;
+  return joined.slice(0, 200);
+}
+function guideFacts(g) {
+  const dests  = (Array.isArray(g.destinations) ? g.destinations : []).filter(Boolean).slice(0, 6);
+  const langs  = (Array.isArray(g.languages) ? g.languages : []).filter(Boolean).slice(0, 6);
+  const specs  = (Array.isArray(g.specialisations) ? g.specialisations : []).filter(Boolean).slice(0, 6);
+  const price  = Number(g.pricePerDay) || 0;
+  const rate   = Number(g.rating) || 0;
+  const revs   = Number(g.totalReviews) || 0;
+  const books  = Number(g.totalBookings) || 0;
+  const out = [];
+  out.push(`${esc(g.fullName || 'This guide')} is ${g.isVerified ? 'a verified guide on' : 'listed on'} Guideon`
+    + `${g.isMinistryLicensed ? ', and holds a Ministry of Heritage and Tourism licence' : ''}`
+    + `${dests.length ? `, guiding in ${dests.map(esc).join(', ')}` : ' in Oman'}.`);
+  if (specs.length) out.push(`Their focus is ${specs.map(esc).join(', ')}.`);
+  if (langs.length) out.push(`Tours are guided in ${langs.map(esc).join(', ')}.`);
+  if (price > 0) out.push(`The day rate is ${price.toFixed(3)} OMR, agreed before you book.`);
+  if (rate > 0 && revs > 0) out.push(`Travellers rate them ${rate.toFixed(1)} out of 5 across ${revs} review${revs > 1 ? 's' : ''}.`);
+  else out.push('No reviews have been left yet — this guide is new to the platform.');
+  if (books > 0) out.push(`${books} booking${books > 1 ? 's have' : ' has'} been completed through Guideon.`);
+  out.push('Request a custom trip to get a price offer, then book and pay on Guideon;'
+    + ' the guide is paid after the tour.');
+  return out.join(' ');
+}
+function guideFAQ(g) {
+  const dests = (Array.isArray(g.destinations) ? g.destinations : []).filter(Boolean);
+  const langs = (Array.isArray(g.languages) ? g.languages : []).filter(Boolean);
+  const price = Number(g.pricePerDay) || 0;
+  const nm = esc(g.fullName || 'this guide');
+  const qa = [];
+  if (dests.length) qa.push([`Where does ${nm} guide?`, `In ${dests.slice(0, 6).map(esc).join(', ')}.`]);
+  if (langs.length) qa.push([`Which languages does ${nm} speak?`, `${langs.slice(0, 6).map(esc).join(', ')}.`]);
+  if (price > 0) qa.push([`How much does a day cost?`, `${price.toFixed(3)} OMR per day, confirmed in the price offer before you book.`]);
+  qa.push([`Is this guide licensed?`, g.isMinistryLicensed
+    ? `Yes — ${nm} holds a licence from Oman's Ministry of Heritage and Tourism.`
+    : `${nm} is verified by Guideon. Ministry-licensed guides carry a licence badge on their profile.`]);
+  qa.push([`How do I book?`, `Request a custom trip on this page, compare the offer, then book and pay through Guideon.`]);
+  return qa;
+}
+
 async function guideMeta(id) {
   const g = await users.findById(id);
   if (!g || g.userType !== 'guide') return null;
   const dests = Array.isArray(g.destinations) ? g.destinations.filter(Boolean) : [];
   const where = dests.length ? ` in ${dests.slice(0, 3).join(', ')}` : ' in Oman';
   const title = `${g.fullName} — Tour Guide${where} | Guideon`;
-  const description = (g.bio && g.bio.trim())
-    ? g.bio.trim().slice(0, 200)
-    : `Book ${g.fullName}, a certified local tour guide${where}. View profile, reviews and availability on Guideon.`;
+  const description = padDescription(g.bio,
+    `Book ${g.fullName}, a verified local tour guide${where} on Guideon — view reviews, languages, day rate and availability.`);
   const image = g.photo || `${APP_URL}/logo.png`;
   const url = `${APP_URL}/guide-profile.html?id=${id}`;
   const jsonld = {
@@ -146,6 +195,9 @@ async function guideMeta(id) {
       `<p style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">${esc(g.fullName)}</p>` +
       `<p style="line-height:1.8">${esc(bioText.slice(0, 600))}</p>` +
       (facts.length ? `<p>${facts.join(' · ')}</p>` : '') +
+      `<h2>About this guide</h2><p style="line-height:1.9">${guideFacts(g)}</p>` +
+      '<h2>Common questions</h2>' +
+      guideFAQ(g).map(([q, a]) => `<details class="seo-faq"><summary>${q}</summary><p>${a}</p></details>`).join('') +
       '<p><a href="/search.html">All guides in Oman</a></p>' +
     '</div>';
   const body = [
@@ -154,7 +206,15 @@ async function guideMeta(id) {
     ['breadcrumbName', esc(g.fullName)],
     ['pBio',           esc(bioText.slice(0, 600))],
   ];
-  return { title, description, image, url, jsonld: [jsonld, breadcrumb], body };
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guideFAQ(g).map(([q, a]) => ({
+      '@type': 'Question', name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+  return { title, description, image, url, jsonld: [jsonld, breadcrumb, faqLd], body };
 }
 
 
@@ -799,3 +859,12 @@ module.exports = async function seoMeta(req, res, next) {
 module.exports._staticPage = staticPage;
 module.exports._regionMeta = regionMeta;
 module.exports._blogMeta = blogMeta;
+// Exported for the tests. These build the prose and the questions on every
+// guide and tour page out of the row's own fields; a silent failure here falls
+// back to the un-rendered page, so the thin version would come back without
+// anything going red. Calling them in a test is the only check that catches it.
+module.exports._guideFacts = guideFacts;
+module.exports._guideFAQ = guideFAQ;
+module.exports._tourFacts = tourFacts;
+module.exports._tourFAQ = tourFAQ;
+module.exports._padDescription = padDescription;
