@@ -61,7 +61,7 @@
       grid.innerHTML = acts.map(a => `
         <div class="col-md-6 col-lg-4">
           <div class="activity-card" data-act-click="gdNav" data-href="${esc(a.link || '/search.html')}">
-            ${a.image ? `<div class="activity-img" style="background-image:${window.gdCssUrl(a.image)}"></div>` : '<div class="activity-img" style="background:linear-gradient(135deg,#0f1c3e,#0f7b6c)"></div>'}
+            ${a.image ? `<div class="activity-img"${window.gdBg(a.image)}></div>` : '<div class="activity-img" style="background:linear-gradient(135deg,#0f1c3e,#0f7b6c)"></div>'}
             <div class="activity-body">
               ${a.badge ? `<div class="activity-badge">${esc(a.badge)}</div>` : ''}
               <h5 class="fw-800 mb-1">${esc(T(a.title_en, a.title_ar))}</h5>

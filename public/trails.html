@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=43">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -62,7 +62,7 @@
 
 <div id="footerMount"></div>
 
-<script src="/js/common-widgets.js?v=42"></script>
+<script src="/js/common-widgets.js?v=43"></script>
 <script>
 (async () => {
   const lang = (localStorage.getItem('gd_lang') || 'en').toLowerCase();
@@ -79,11 +79,17 @@
   const data = await fetch('/api/content/trails').then(r=>r.ok?r.json():null).then(j=>(j&&j.success&&j.data)?j.data:fetch('/data/trails.json').then(r=>r.json())).catch(()=>fetch('/data/trails.json').then(r=>r.json()));
   const grid = document.getElementById('tGrid');
   const dMap = {easy:{en:'Easy',ar:'سهل'}, moderate:{en:'Moderate',ar:'متوسط'}, hard:{en:'Hard',ar:'صعب'}};
-  function render(filter) {
+  function gdBg(u){
+  if (window.gdBg) return window.gdBg(u);
+  const s = String(u == null ? '' : u).trim();
+  if (!/^(https?:\/\/|\/)/i.test(s)) return '';
+  return ' style="background-image:url(\'' + s.replace(/\\/g,'%5C').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/[\r\n\t]/g,'') + '\')"';
+}
+function render(filter) {
     const list = filter==='all'? data.trails : data.trails.filter(t => t.difficulty===filter);
     grid.innerHTML = list.map(t => `
       <article class="t-card">
-        <div class="img${t.image?'':' no-img'}" style="background-image:${window.gdCssUrl ? window.gdCssUrl(t.image) : ''}">
+        <div class="img${t.image?'':' no-img'}"${gdBg(t.image)}>
           ${t.image?'':'<span class="ph-mark"><i class="bi bi-signpost-2" aria-hidden="true"></i></span>'}
           <span class="diff-badge diff-${t.difficulty}">${isAr?dMap[t.difficulty].ar:dMap[t.difficulty].en}</span>
         </div>

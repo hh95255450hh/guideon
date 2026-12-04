@@ -127,3 +127,47 @@ test('a team cover image is validated before it is stored', () => {
   assert.match(src, /coverImage:\s*safeImageUrl\(b\.coverImage\)/);
   assert.match(src, /gallery:[\s\S]{0,80}\.map\(safeImageUrl\)\.filter\(Boolean\)/);
 });
+
+test('a card with no image gets no style attribute, not an empty one', () => {
+  // Routing these through gdCssUrl made the declaration unconditional, so a
+  // post or trail with no cover rendered style="background-image:" — which
+  // the browser parses and throws away. Harmless to look at, wrong to ship,
+  // and it was my own regression from the fix above.
+  const files = [];
+  for (const dir of ['public', 'public/js']) {
+    for (const f of fs.readdirSync(path.join(root, dir))) {
+      if (/\.(html|js)$/.test(f)) files.push(dir + '/' + f);
+    }
+  }
+  const offenders = [];
+  for (const f of files) {
+    read(f).split(/\r?\n/).forEach((line, i) => {
+      // background-image: followed by an interpolation that ends the
+      // declaration — nothing between it and the closing quote or semicolon.
+      if (/^\s*(\/\/|\*)/.test(line)) return;      // a comment may quote one
+      if (/background-image:\s*(;|")/.test(line)) {
+        offenders.push(`${f}:${i + 1}  ${line.trim().slice(0, 100)}`);
+      }
+    });
+  }
+  assert.deepStrictEqual(offenders, [],
+    'these emit an empty background-image declaration:\n' + offenders.join('\n'));
+});
+
+test('gdBg returns a whole attribute, or nothing at all', () => {
+  const src = read('public/js/common-widgets.js');
+  const safe = /window\.gdSafeUrl = function[\s\S]*?\n  \};/.exec(src);
+  const css = /window\.gdCssUrl = function[\s\S]*?\n  \};/.exec(src);
+  const bg = /window\.gdBg = function[\s\S]*?\n  \};/.exec(src);
+  assert.ok(bg, 'gdBg is gone');
+  const window = {};
+  // eslint-disable-next-line no-new-func
+  new Function('window', [safe[0], css[0], bg[0]].join('\n'))(window);
+
+  assert.strictEqual(window.gdBg('/a.webp'), ' style="background-image:url(\'/a.webp\')"');
+  for (const none of ['', null, undefined, 'javascript:alert(1)', 'data:text/html,x']) {
+    assert.strictEqual(window.gdBg(none), '', `emitted an attribute for ${none}`);
+  }
+  // It starts with a space, so it can sit straight after a class attribute.
+  assert.match(window.gdBg('/a.webp'), /^ style=/);
+});

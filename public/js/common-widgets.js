@@ -45,6 +45,15 @@
       .replace(/[\r\n\t]/g, '') + "')";
   };
 
+  // For the common case where the background image IS the whole style
+  // attribute: returns ` style="background-image:url('…')"` or an empty
+  // string, so a card with no image gets no attribute instead of a dangling
+  // `style="background-image:"` that the browser parses and discards.
+  window.gdBg = function (u) {
+    const css = window.gdCssUrl(u);
+    return css ? ' style="background-image:' + css + '"' : '';
+  };
+
   // ─── Shared session cache ────────────────────────────────────────────
   // Multiple scripts (navbar, notifications, verify banner) all need to
   // know if the user is signed in. Without coordination they each fire

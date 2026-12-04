@@ -3,7 +3,7 @@
 <head>
 <!-- Delegated handlers; this page ships no inline ones. -->
 <script src="/js/gd-actions.js?v=2"></script>
-<link rel="preload" as="script" href="/js/common-widgets.js?v=42">
+<link rel="preload" as="script" href="/js/common-widgets.js?v=43">
 <link rel="stylesheet" href="/css/gd-instant.css?v=1">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1157,7 +1157,7 @@ async function loadFeatured() {
       return `
       <div class="swiper-slide">
         <div class="guide-card guide-card-wrap h-100">
-          <div class="guide-card-header" style="background-image:linear-gradient(rgba(15,28,62,.25),rgba(15,28,62,.45)),${window.gdCssUrl(g.photo)};background-size:cover;background-position:center">
+          <div class="guide-card-header" ${window.gdCssUrl(g.photo) ? `style="background-image:linear-gradient(rgba(15,28,62,.25),rgba(15,28,62,.45)),${window.gdCssUrl(g.photo)};background-size:cover;background-position:center"` : ''}>
             ${getBadge(g)}
             <button class="wishlist-btn ${wishlisted ? 'saved' : ''}" data-id="${g.id}" data-act-click="toggleWishlist__a0" data-a0="${g.id}" title="${I18N.t('saved_guides')}">
               <span class="heart-icon">${wishlisted ? '♥' : '♡'}</span>
@@ -1229,7 +1229,7 @@ async function loadFeaturedCompanies() {
       return `
       <div class="swiper-slide">
         <div class="guide-card guide-card-wrap h-100">
-          <div class="guide-card-header" style="background-image:linear-gradient(rgba(15,28,62,.3),rgba(15,28,62,.55)),${window.gdCssUrl(cover)};background-size:cover;background-position:center">
+          <div class="guide-card-header" ${window.gdCssUrl(cover) ? `style="background-image:linear-gradient(rgba(15,28,62,.3),rgba(15,28,62,.55)),${window.gdCssUrl(cover)};background-size:cover;background-position:center"` : ''}>
             ${c.isVerified ? `<span class="verified-badge" style="position:absolute;top:14px;left:14px;background:rgba(34,197,94,.92);color:#fff;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700">✓ ${I18N.t('status_verified') || 'موثّقة'}</span>` : ''}
             ${c.photo
               ? `<div class="big-avatar" style="background-image:${window.gdCssUrl(c.photo)};background-size:cover;background-position:center;color:transparent;border:3px solid #fff;border-radius:14px"></div>`
@@ -1289,7 +1289,7 @@ async function loadFeaturedTeams() {
       return `
       <div class="swiper-slide">
         <div class="guide-card guide-card-wrap h-100">
-          <div class="guide-card-header" style="background-image:linear-gradient(rgba(15,28,62,.3),rgba(15,28,62,.55)),${window.gdCssUrl(t.photo)};background-size:cover;background-position:center">
+          <div class="guide-card-header" ${window.gdCssUrl(t.photo) ? `style="background-image:linear-gradient(rgba(15,28,62,.3),rgba(15,28,62,.55)),${window.gdCssUrl(t.photo)};background-size:cover;background-position:center"` : ''}>
             ${t.isVerified ? `<span class="verified-badge" style="position:absolute;top:14px;left:14px;background:rgba(34,197,94,.92);color:#fff;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700">✓ موثّق</span>` : ''}
             ${t.photo
               ? `<div class="big-avatar" style="background-image:${window.gdCssUrl(t.photo)};background-size:cover;background-position:center;color:transparent;border:3px solid #fff;border-radius:14px"></div>`
@@ -1348,7 +1348,7 @@ async function loadPopularTours() {
       return `
       <div class="swiper-slide">
         <div class="tour-card h-100" data-act-click="gdNav" data-href="/tour-package.html?id=${t.id}" style="cursor:pointer">
-          <div class="tour-img" style="background-image:linear-gradient(rgba(15,28,62,.15),rgba(15,28,62,.4)),${window.gdCssUrl(img)}">
+          <div class="tour-img" ${window.gdCssUrl(img) ? `style="background-image:linear-gradient(rgba(15,28,62,.15),rgba(15,28,62,.4)),${window.gdCssUrl(img)}"` : ''}>
             ${bookings > 0 ? `<span class="tour-book-chip"><i class="bi bi-fire" aria-hidden="true"></i> ${bookings} ${bookLbl}</span>` : ''}
           </div>
           <div class="tour-body">
@@ -1422,7 +1422,7 @@ loadFeaturedTeams();
 loadPopularTours();
 </script>
 <script src="/js/pwa.js?v=17" defer></script>
-<script src="/js/common-widgets.js?v=42"></script>
+<script src="/js/common-widgets.js?v=43"></script>
 <script src="/js/upgrade.js?v=3"></script>
 </body>
 </html>
