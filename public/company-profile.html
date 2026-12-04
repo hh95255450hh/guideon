@@ -186,6 +186,10 @@ function getYouTubeEmbed(url) {
     if (u.hostname.includes('youtube.com')) id = u.searchParams.get('v');
     else if (u.hostname === 'youtu.be') id = u.pathname.slice(1);
   } catch {}
+  // A YouTube id is exactly 11 characters of [A-Za-z0-9_-]. Anything else is
+  // not an id: searchParams.get() decodes percent-encoding, so without this
+  // check a crafted ?v= closed the src attribute and injected markup.
+  if (!/^[\w-]{11}$/.test(String(id || ''))) return null;
   return id ? `https://www.youtube.com/embed/${id}` : null;
 }
 

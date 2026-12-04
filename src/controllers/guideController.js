@@ -305,9 +305,22 @@ exports.updateProfile = async (req, res) => {
     const { bio, phone, pricePerDay, languages, specialisations, destinations, maxConcurrentTours } = req.body;
 
     const changes = {};
-    if (bio !== undefined)        changes.bio = bio;
-    if (phone !== undefined)      changes.phone = phone;
-    if (pricePerDay !== undefined) changes.pricePerDay = parseFloat(pricePerDay);
+    // This is the second profile-update path (PUT /api/guides/me/profile) and
+    // it bounded nothing: the bio and phone went in at whatever length was
+    // sent, and pricePerDay went through a bare parseFloat — so a negative
+    // price, 1e308, or NaN (which the driver stores as null) all landed in the
+    // column that the non-package booking total is computed from.
+    const text = (v, max) => (v == null ? '' : String(v).slice(0, max));
+    if (bio !== undefined)        changes.bio = text(bio, 4000);
+    if (phone !== undefined)      changes.phone = text(phone, 40);
+    if (pricePerDay !== undefined) {
+      const n = Number(pricePerDay);
+      if (!Number.isFinite(n) || n < 0 || n > 100000) {
+        return res.status(400).json({ success: false,
+          message: 'Daily rate must be between 0 and 100000 OMR. · السعر اليومي يجب أن يكون بين 0 و100000 ريال.' });
+      }
+      changes.pricePerDay = Math.round(n * 1000) / 1000;
+    }
     // Company concurrency capacity — how many tours it can run at the same time
     // (it has multiple guides). Only meaningful for companies; min 1.
     if (maxConcurrentTours !== undefined) changes.maxConcurrentTours = Math.max(1, parseInt(maxConcurrentTours) || 1);

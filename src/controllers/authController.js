@@ -514,10 +514,14 @@ exports.updateProfile = async (req, res) => {
       maxConcurrentTours,
     } = req.body;
     const changes = {};
-    if (fullName)                 changes.fullName = fullName;
-    if (phone !== undefined)      changes.phone = phone;
-    if (nationality)              changes.nationality = nationality;
-    if (preferredLanguage)        changes.preferredLanguage = preferredLanguage;
+    // The bounding helpers are declared below for the company fields; these
+    // four were left unbounded, which is the same oversized-row problem one
+    // scroll further up the same function.
+    const cap = (v, max) => String(v == null ? '' : v).slice(0, max);
+    if (fullName)                 changes.fullName = cap(fullName, 120);
+    if (phone !== undefined)      changes.phone = cap(phone, 40);
+    if (nationality)              changes.nationality = cap(nationality, 80);
+    if (preferredLanguage)        changes.preferredLanguage = cap(preferredLanguage, 40);
     // Company-specific fields
     // These went into the database exactly as sent, and the admin panel used to
     // render several of them as raw HTML — a provider could store a script in
@@ -537,7 +541,10 @@ exports.updateProfile = async (req, res) => {
     if (companyDestinations !== undefined)changes.companyDestinations = list(companyDestinations, 40, 80);
     if (companyDescription !== undefined) changes.companyDescription = text(companyDescription, 4000);
     if (packages !== undefined)           changes.packages = packages;
-    if (videoUrl !== undefined)           changes.videoUrl = videoUrl;
+    // videoFileUrl was scheme-checked below and videoUrl was not, though both
+    // end up in the markup of a public profile.
+    if (videoUrl !== undefined)           changes.videoUrl =
+      (typeof videoUrl === 'string' && /^https?:\/\//i.test(videoUrl)) ? videoUrl.slice(0, 600) : '';
     if (videoFileUrl !== undefined)       changes.videoFileUrl = (typeof videoFileUrl === 'string' && /^https?:\/\//.test(videoFileUrl)) ? videoFileUrl : '';
     // Company concurrency capacity: how many tours it can run simultaneously
     // (it has multiple guides). Empty/0 = unlimited; otherwise min 1.
