@@ -17,10 +17,14 @@ const TOUR_HTML = fs.readFileSync(path.join(ROOT, 'public', 'tour-package.html')
  */
 
 function bodyOf(fnName) {
-  const start = SEO.indexOf(`async function ${fnName}(`);
+  // Not every helper is async — tourFacts and tourFAQ are plain functions —
+  // so look for either form and stop at whichever declaration comes next.
+  let start = SEO.indexOf(`async function ${fnName}(`);
+  if (start === -1) start = SEO.indexOf(`function ${fnName}(`);
   assert.ok(start > -1, `${fnName} must exist`);
-  const next = SEO.indexOf('async function ', start + 10);
-  return SEO.slice(start, next === -1 ? undefined : next);
+  const ends = [SEO.indexOf('\nasync function ', start + 10),
+    SEO.indexOf('\nfunction ', start + 10)].filter(i => i > -1);
+  return SEO.slice(start, ends.length ? Math.min(...ends) : undefined);
 }
 
 test('guide profiles: the meta function server-renders a body', () => {
@@ -65,8 +69,32 @@ test('seo bodies: every injected value is escaped', () => {
     const injected = [...fn.matchAll(/\['[a-zA-Z]+',\s*([^\]]+)\]/g)].map(m => m[1].trim());
     assert.ok(injected.length, `${fnName} injects nothing`);
     for (const v of injected) {
-      assert.ok(/esc\(|summary/.test(v),
+      // `summary`, `tourFacts(p)` and `faqHtml` are builders that escape at
+      // source; the assertions below check each one's own interpolations, so
+      // the guard is not loosened by naming them here.
+      assert.ok(/esc\(|summary|tourFacts\(|faqHtml/.test(v),
         `${fnName}: ${v} goes into HTML without esc()`);
+    }
+  }
+
+  // tourFacts and tourFAQ build the tour page's prose and its questions out
+  // of provider-supplied fields, so every interpolation in them must escape.
+  // Numbers are already coerced with Number()/parseFloat and cannot carry
+  // markup, and `kind` is one of two hard-coded words, so those are allowed
+  // by name. Anything else has to pass through esc().
+  const NUM = /^\$?\{?\s*(?:price|child|max|days|kind|d|h|m)(?:\.toFixed\(3\))?\s*\}?$/;
+  for (const fnName of ['tourFacts', 'tourFAQ']) {
+    const fn = bodyOf(fnName);
+    assert.ok(fn.length > 100, `${fnName} is missing`);
+    for (const m of fn.matchAll(/\$\{([^{}]+)\}/g)) {
+      const e = m[1].trim();
+      if (NUM.test(e)) continue;
+      // A condition that only ever yields hard-coded strings carries no user
+      // data: `p.pricing_mode === 'x' ? ', charged per person' : ''`.
+      const branches = e.split('?')[1];
+      if (branches && /^\s*(?:'[^']*'|"[^"]*")\s*:\s*(?:'[^']*'|"[^"]*")\s*$/.test(branches)) continue;
+      assert.match(e, /esc\(|\.map\(esc\)|sentences\.join|qa\.map/,
+        `${fnName}: unescaped interpolation: ${e}`);
     }
   }
   // and the summary itself builds every interpolation through esc()

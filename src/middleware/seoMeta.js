@@ -143,7 +143,7 @@ async function guideMeta(id) {
   ].filter(Boolean);
   const summary =
     '<div class="container py-4" style="max-width:720px">' +
-      `<h1 style="font-size:1.6rem;font-weight:800">${esc(g.fullName)}</h1>` +
+      `<p style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">${esc(g.fullName)}</p>` +
       `<p style="line-height:1.8">${esc(bioText.slice(0, 600))}</p>` +
       (facts.length ? `<p>${facts.join(' · ')}</p>` : '') +
       '<p><a href="/search.html">All guides in Oman</a></p>' +
@@ -155,6 +155,78 @@ async function guideMeta(id) {
     ['pBio',           esc(bioText.slice(0, 600))],
   ];
   return { title, description, image, url, jsonld: [jsonld, breadcrumb], body };
+}
+
+
+// A tour page's own sections (highlights, inclusions, itinerary) are all
+// d-none until the page script runs, so what a crawler actually read was the
+// title and the description: 160-220 words across every tour. These two build
+// the same facts as prose from the package row itself — no invented numbers,
+// and a field that is missing simply contributes no sentence.
+function tourDuration(p) {
+  const d = Number(p.duration_days) || 0;
+  const h = Number(p.duration_hours) || 0;
+  const m = Number(p.duration_minutes) || 0;
+  if (d > 1) return `${d} days`;
+  if (d === 1) return 'a full day';
+  if (h && m) return `${h} hours ${m} minutes`;
+  if (h) return `${h} hour${h > 1 ? 's' : ''}`;
+  if (m) return `${m} minutes`;
+  return '';
+}
+function tourFacts(p) {
+  const price = parseFloat(p.price_adult ?? p.priceAdult ?? p.price) || 0;
+  const child = parseFloat(p.price_child ?? p.child_price) || 0;
+  const where = p.destination || p.region || 'Oman';
+  const dur = tourDuration(p);
+  const max = Number(p.max_group_size) || 0;
+  const langs = (Array.isArray(p.languages) ? p.languages : []).filter(Boolean).slice(0, 5);
+  const inc = (Array.isArray(p.includes) ? p.includes : []).filter(Boolean).slice(0, 8);
+  const exc = (Array.isArray(p.excludes) ? p.excludes : []).filter(Boolean).slice(0, 6);
+  const hi = (Array.isArray(p.highlights) ? p.highlights : []).filter(Boolean).slice(0, 8);
+  const days = Array.isArray(p.itinerary) ? p.itinerary.length : 0;
+  const kind = p.providerType === 'company' ? 'tourism company' : 'licensed guide';
+
+  const sentences = [];
+  sentences.push(
+    `This tour runs in ${esc(where)}${dur ? ` and lasts ${esc(dur)}` : ''}`
+    + `${max ? `, for groups of up to ${max} people` : ''}. `
+    + `It is operated by a ${kind} registered on Guideon`
+    + `${p.difficulty ? `, and is rated ${esc(String(p.difficulty))} in difficulty` : ''}.`);
+  if (price > 0) {
+    sentences.push(`The adult price is ${price.toFixed(3)} OMR`
+      + `${child > 0 ? `, and ${child.toFixed(3)} OMR per child` : ''}`
+      + `${p.pricing_mode === 'per_person' ? ', charged per person' : ''}. `
+      + `Payment is taken on Guideon and the guide is paid after the tour.`);
+  }
+  if (days > 1) sentences.push(`The itinerary is set out over ${days} days.`);
+  if (langs.length) sentences.push(`It is guided in ${langs.map(esc).join(', ')}.`);
+  if (hi.length) sentences.push(`Highlights include ${hi.map(esc).join('; ')}.`);
+  if (inc.length) sentences.push(`The price includes ${inc.map(esc).join('; ')}.`);
+  if (exc.length) sentences.push(`Not included: ${exc.map(esc).join('; ')}.`);
+  if (p.meeting_point || p.meetingPoint) {
+    sentences.push(`You meet your guide at ${esc(String(p.meeting_point || p.meetingPoint)).slice(0, 160)}.`);
+  }
+  if (p.cancellation_policy) {
+    sentences.push(`Cancellation: ${esc(String(p.cancellation_policy)).slice(0, 200)}.`);
+  }
+  return '<h2>About this tour in brief</h2><p style="line-height:1.9">'
+    + sentences.join(' ') + '</p>';
+}
+function tourFAQ(p) {
+  const price = parseFloat(p.price_adult ?? p.priceAdult ?? p.price) || 0;
+  const where = p.destination || p.region || 'Oman';
+  const dur = tourDuration(p);
+  const max = Number(p.max_group_size) || 0;
+  const qa = [];
+  if (price > 0) qa.push([`How much does ${esc(p.title)} cost?`,
+    `${price.toFixed(3)} OMR per adult, booked and paid on Guideon.`]);
+  if (dur) qa.push([`How long does this tour take?`, `About ${esc(dur)}.`]);
+  if (max) qa.push([`How many people can join?`, `Up to ${max} in one booking.`]);
+  qa.push([`Where does the tour take place?`, `In ${esc(where)}, Oman.`]);
+  qa.push([`Is the guide licensed?`,
+    `Yes — every provider on Guideon is verified against a Ministry of Heritage and Tourism licence before they can publish a tour.`]);
+  return qa;
 }
 
 async function tourMeta(id) {
@@ -193,11 +265,23 @@ async function tourMeta(id) {
   const descText = (p.description && p.description.trim())
     ? p.description.trim()
     : description;
+  const faqs = tourFAQ(p);
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([q, a]) => ({
+      '@type': 'Question', name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+  const faqHtml = '<h2>Common questions</h2>'
+    + faqs.map(([q, a]) => `<details class="seo-faq"><summary>${q}</summary><p>${a}</p></details>`).join('');
   const body = [
     ['pkgTitle',       esc(p.title)],
     ['pkgDescription', esc(descText.slice(0, 800))],
+    ['pkgFacts',       tourFacts(p) + faqHtml],
   ];
-  return { title, description, image, url, jsonld: [jsonld, breadcrumb], body };
+  return { title, description, image, url, jsonld: [jsonld, breadcrumb, faqLd], body };
 }
 
 async function companyMeta(id) {
@@ -241,7 +325,7 @@ async function companyMeta(id) {
   const desc = String(c.companyDescription || description || '');
   const summary =
     '<div class="container py-4" style="max-width:720px">' +
-      `<h1 style="font-size:1.6rem;font-weight:800">${esc(name)}</h1>` +
+      `<p style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">${esc(name)}</p>` +
       `<p style="line-height:1.8">${esc(desc.slice(0, 600))}</p>` +
       (dests.length ? `<p>${esc(dests.slice(0, 6).join('، '))}</p>` : '') +
       '<p><a href="/search.html?type=company">All tourism companies in Oman</a></p>' +
