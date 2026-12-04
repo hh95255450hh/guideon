@@ -4,6 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 const SupabaseDB = require('../models/SupabaseDB');
 const email = require('../services/emailService');
 const audit = require('../services/auditService');
+const { forgetSuspension } = require('../middleware/auth');
 const idx   = require('../services/indexNowPing');
 const { ROLES, PERMISSIONS, getEffectivePermissions } = require('../config/permissions');
 
@@ -1183,6 +1184,9 @@ exports.suspendUser = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
     if (blockPrivilegedTarget(user, req, res)) return;
     await users.update(id, { isSuspended: true, isVerified: false });
+    // Take effect on their open session right away, not when the auth
+    // middleware's one-minute cache next expires.
+    forgetSuspension(id);
     audit.logAction(req, { action: 'suspendUser', targetType: 'user', targetId: id, details: { name: user.fullName, reason: req.body?.reason } });
     res.json({ success: true, message: `${user.fullName}'s account has been suspended.` });
   } catch (err) {
@@ -1197,6 +1201,7 @@ exports.unsuspendUser = async (req, res) => {
     if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
     if (blockPrivilegedTarget(user, req, res)) return;
     await users.update(id, { isSuspended: false });
+    forgetSuspension(id);
     audit.logAction(req, { action: 'unsuspendUser', targetType: 'user', targetId: id, details: { name: user.fullName } });
     res.json({ success: true, message: `${user.fullName}'s account has been reactivated.` });
   } catch (err) {

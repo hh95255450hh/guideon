@@ -24,6 +24,13 @@ const LIMITS = {
   // Lowered from 2000: searches now resolve locally for free, so model calls
   // are the trip planner and long questions — 800 a day is a known, small bill.
   globalPerDay: () => num(process.env.AI_DAILY_GLOBAL, 800),
+  // The public chat widget answers in ~500 tokens on the fast tier, so a turn
+  // costs a fraction of a trip plan. It gets its own, more generous bucket —
+  // a visitor asking the bot six questions must not burn the trip planner's
+  // allowance — but it is charged against the SAME global ceiling, which is
+  // the only limit that actually bounds the bill.
+  chatAnonPerDay: () => num(process.env.AI_DAILY_CHAT_PER_IP, 30),
+  chatUserPerDay: () => num(process.env.AI_DAILY_CHAT_PER_USER, 120),
 };
 
 // Oman is UTC+4 with no daylight saving.
@@ -53,7 +60,8 @@ function sizeError(req) {
 
 // Spends one model call from the visitor's and the platform's daily quota.
 // Returns null when allowed, or the response to send when not.
-function charge(req) {
+function charge(req, opts) {
+  const bucket = (opts && opts.bucket) || 'ai';
   const now = Date.now();
   rollover(now);
 
@@ -64,8 +72,10 @@ function charge(req) {
   }
 
   const userId = req.session && req.session.userId;
-  const key = userId ? `u:${userId}` : `ip:${req.ip}`;
-  const limit = userId ? LIMITS.userPerDay() : LIMITS.anonPerDay();
+  const key = `${bucket}:${userId ? `u:${userId}` : `ip:${req.ip}`}`;
+  const limit = bucket === 'chat'
+    ? (userId ? LIMITS.chatUserPerDay() : LIMITS.chatAnonPerDay())
+    : (userId ? LIMITS.userPerDay() : LIMITS.anonPerDay());
   const used = state.perKey.get(key) || 0;
   if (used >= limit) {
     return { status: 429, body: { success: false,

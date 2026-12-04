@@ -73,7 +73,7 @@ exports.tripPlan = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Describe your trip. — صف رحلتك.' });
     }
 
-    const fold = v => String(v == null ? '' : v).toLowerCase().replace(/s+/g, ' ').trim();
+    const fold = v => String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
     const cacheKey = [request, days, interests, budget, lang === 'ar' ? 'ar' : 'en'].map(fold).join('|');
     const hit = planCache.get(cacheKey);
     if (hit && Date.now() - hit.at < PLAN_TTL_MS) return res.json({ success: true, plan: hit.plan, cached: true });

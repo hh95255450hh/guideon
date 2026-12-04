@@ -1,5 +1,6 @@
 ﻿const OpenAI = require('openai');
 const { getPlatformContext } = require('../services/platformContext');
+const { charge } = require('../middleware/aiGuard');
 
 // Lazy-init so a missing key at startup doesn't crash the server
 let _openai = null;
@@ -305,6 +306,14 @@ const chat = async (req, res, next) => {
       return res.json({ success: true, data: { reply, usage: null } });
     }
 
+    // A model call spends from the visitor's daily chat allowance and from the
+    // platform-wide ceiling. Over the limit, the local knowledge base answers
+    // for free rather than the widget going dead.
+    const over = charge(req, { bucket: 'chat' });
+    if (over) {
+      return res.json({ success: true, data: { reply: localReply(history), usage: null } });
+    }
+
     const liveData = await getPlatformContext();
     const completion = await getOpenAI().chat.completions.create({
       model:       aiModel(),
@@ -315,17 +324,20 @@ const chat = async (req, res, next) => {
       ],
     });
 
-    const reply = completion.choices[0].message.content.trim();
-    const usage = completion.usage;
+    // A provider can return an empty choices array or omit usage; neither is
+    // an error worth a 500 to the visitor, so fall back to the local answer.
+    const reply = String(completion?.choices?.[0]?.message?.content || '').trim()
+      || localReply(history);
+    const usage = completion?.usage || {};
 
     res.json({
       success: true,
       data: {
         reply,
         usage: {
-          prompt_tokens:     usage.prompt_tokens,
-          completion_tokens: usage.completion_tokens,
-          total_tokens:      usage.total_tokens,
+          prompt_tokens:     usage.prompt_tokens || 0,
+          completion_tokens: usage.completion_tokens || 0,
+          total_tokens:      usage.total_tokens || 0,
         },
       },
     });
@@ -354,6 +366,11 @@ const chatStream = async (req, res) => {
     }
   }
 
+  // Decide — and spend the quota — BEFORE the headers go out, so an
+  // over-quota visitor still gets a streamed local answer instead of a
+  // half-written response.
+  const useModel = isApiKeyConfigured() && !charge(req, { bucket: 'chat' });
+
   // Plain-text streaming. no-transform prevents the compression middleware
   // from buffering, so chunks reach the browser immediately.
   res.writeHead(200, {
@@ -362,8 +379,9 @@ const chatStream = async (req, res) => {
     'X-Accel-Buffering': 'no',
   });
 
-  // No API key → stream the local knowledge-base answer in small slices.
-  if (!isApiKeyConfigured()) {
+  // No API key, or out of quota → stream the local knowledge-base answer in
+  // small slices.
+  if (!useModel) {
     const reply = localReply(history);
     const words = reply.split(/(\s+)/);
     let i = 0;
