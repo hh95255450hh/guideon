@@ -81,7 +81,7 @@ const T = {
     verified: '✓ Verified', newGuide: 'New', viewProfile: 'View profile', perDay: 'OMR/day',
     exploreMore: 'Explore more of Oman', guidesIn: n => `Guides in ${n}`, catTours: n => `${n} tours`,
     onboarding: n => `We're onboarding guides for ${n} right now.`,
-    browseAll: 'Browse all Oman guides', searchFilter: n => `🔍 Search & filter ${n} guides`,
+    browseAll: 'Browse all Oman guides', searchFilter: n => `<i class="bi bi-search" aria-hidden="true"></i> Search & filter ${n} guides`,
     otherLang: 'العربية', from: 'from',
     companies: 'Tourism Companies', companiesIn: n => `Tourism companies in ${n}`,
     viewCompany: 'View company', allCompanies: 'All tourism companies in Oman',
@@ -92,7 +92,7 @@ const T = {
     verified: '✓ موثّق', newGuide: 'جديد', viewProfile: 'عرض الملف', perDay: 'ر.ع/اليوم',
     exploreMore: 'اكتشف المزيد من عُمان', guidesIn: n => `مرشدو ${n}`, catTours: n => `رحلات ${n}`,
     onboarding: n => `نعمل حاليًا على ضمّ مرشدين في ${n}.`,
-    browseAll: 'تصفّح كل مرشدي عُمان', searchFilter: n => `🔍 ابحث وفلتر مرشدي ${n}`,
+    browseAll: 'تصفّح كل مرشدي عُمان', searchFilter: n => `<i class="bi bi-search" aria-hidden="true"></i> ابحث وفلتر مرشدي ${n}`,
     otherLang: 'English', from: 'من',
     companies: 'شركات السياحة', companiesIn: n => `شركات السياحة في ${n}`,
     viewCompany: 'عرض الشركة', allCompanies: 'جميع شركات السياحة في عُمان',
@@ -116,13 +116,19 @@ const GEO = {
 // engines that robots.txt explicitly welcomes).
 function destinationFAQ(place, lang) {
   const nm = lang === 'ar' ? place.ar : place.en;
+  // Khareef is a Dhofar phenomenon. Saying so on the Ibri page was wrong.
+  // Declared AFTER nm: a const read before its declaration is a ReferenceError
+  // at call time, which would 500 every place page while the module still
+  // loads cleanly.
+  const isDhofar = /salalah|dhofar|صلالة|ظفار|مرباط|طيوق|مغسيل/i.test(
+    [place && place.en, place && place.ar, place && place.region, nm].filter(Boolean).join(' '));
   if (lang === 'ar') return [
-    { q:`ما أفضل وقت لزيارة ${nm}؟`, a:`الأشهر الأبرد من أكتوبر إلى أبريل مثالية لاستكشاف ${nm} وأنشطتها الخارجية. وتتميّز صلالة باستثناء موسم الخريف الأخضر من يونيو إلى سبتمبر.` },
+    { q:`ما أفضل وقت لزيارة ${nm}؟`, a:`الأشهر الأبرد من أكتوبر إلى أبريل مثالية لاستكشاف ${nm} وأنشطتها الخارجية.${isDhofar ? ` وتتميّز ${nm} بموسم الخريف الأخضر من يونيو إلى سبتمبر، وهو أكثر مواسمها إقبالاً.` : ``}` },
     { q:`هل أحتاج مرشدًا مرخّصًا في ${nm}؟`, a:`يمكنك الاستكشاف بنفسك، لكنّ مرشدًا محليًا مرخّصًا يضيف الأمان والوصول إلى الأماكن والسياق الثقافي. يعرض Guideon مرشدين موثّقين في ${nm}، بعضهم مرخّص من الوزارة.` },
     { q:`كيف أحجز مرشدًا في ${nm}؟`, a:`تصفّح المرشدين الموثّقين في هذه الصفحة، قارن حسب التقييم واللغة والسعر، اطلب رحلة مخصّصة لتحصل على عرض سعر، ثم احجز بأمان عبر Guideon.` },
   ];
   return [
-    { q:`When is the best time to visit ${nm}?`, a:`The cooler months from October to April are ideal for exploring ${nm} and its outdoor activities. Salalah is the exception, prized for its green khareef monsoon season from June to September.` },
+    { q:`When is the best time to visit ${nm}?`, a:`The cooler months from October to April are ideal for exploring ${nm} and its outdoor activities.${isDhofar ? ` ${nm} is the exception: its green khareef monsoon runs from June to September and is its busiest season.` : ``}` },
     { q:`Do I need a licensed guide in ${nm}?`, a:`You can explore on your own, but a licensed local guide adds safety, access and cultural context. Guideon lists verified guides for ${nm}, including Ministry-licensed professionals.` },
     { q:`How do I book a guide in ${nm}?`, a:`Browse the verified guides on this page, compare them by rating, language and price, request a custom trip to get a price offer, then book securely through Guideon.` },
   ];
@@ -160,6 +166,7 @@ function shell({ lang, title, description, canonical, altUrl, h1, intro, bodyHtm
 <meta name="twitter:image" content="${esc(image || APP_URL + '/logo.png')}">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="/css/bootstrap.min.css">
+<link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
 <link rel="stylesheet" href="/css/style.css?v=${ASSET_V.style}">
 <style>
   .seo-hero{background:linear-gradient(135deg,#0a5c50,#0f7b6c);color:#fff;padding:54px 20px 44px;text-align:center}
@@ -218,7 +225,7 @@ function guideCard(g, lang) {
   const specs = (g.specialisations || []).slice(0, 3)
     .map(s => `<span class="chip">${esc(s)}</span>`).join('');
   const rating = Number(g.rating) || 0;
-  const ratingHtml = rating ? `⭐ ${rating.toFixed(1)}` : t.newGuide;
+  const ratingHtml = rating ? `<i class="bi bi-star-fill" aria-hidden="true" style="color:#f0b429"></i> ${rating.toFixed(1)}` : t.newGuide;
   return `<div class="col-12 col-sm-6 col-lg-4">
     <a href="/guide-profile.html?id=${esc(g.id)}" style="text-decoration:none;color:inherit">
       <div class="gcard">
@@ -253,7 +260,7 @@ function companyCard(c, lang) {
             <h3>${esc(name)}</h3>
             ${c.isVerified ? `<span class="vbadge">${t.verified}</span>` : ''}
           </div>
-          <div class="text-muted small mb-2">${rating ? `⭐ ${rating.toFixed(1)}` : t.newGuide}</div>
+          <div class="text-muted small mb-2">${rating ? `<i class="bi bi-star-fill" aria-hidden="true" style="color:#f0b429"></i> ${rating.toFixed(1)}` : t.newGuide}</div>
           ${desc ? `<p class="text-muted small mb-2">${esc(desc)}</p>` : ''}
           <span class="btn btn-sm btn-teal mt-auto w-100">${t.viewCompany}</span>
         </div>
@@ -950,3 +957,7 @@ module.exports = router;
 // seoMeta server-renders the same providers into search/explore, and sharing
 // this loader means one 5-minute cache for the whole site rather than two.
 module.exports.verifiedProviders = verifiedProviders;
+// Exported for the tests. destinationFAQ reads `nm` inside a const declared
+// below it at one point, which the module loading cleanly did not catch — it
+// would have thrown on the first request instead. Calling it in a test does.
+module.exports.destinationFAQ = destinationFAQ;
