@@ -490,6 +490,31 @@ function loadJson(name, key) {
 // Site-relative media paths → absolute URLs (structured data and og:image need them).
 const abs = u => !u ? '' : /^https?:\/\//i.test(u) ? u : APP_URL + (u.startsWith('/') ? u : '/' + u);
 
+
+// The quiet governorates stayed thin even after every site name went in:
+// Al Wusta reached the crawler as 184 words. These answers come from the
+// region's own row in regions.json — the recorded site count, the types
+// actually present, and the best_time the file states. Nothing is asserted
+// that the data does not say.
+function regionFAQ(r, name, landmarks, parts) {
+  const qa = [];
+  const best = r.best_time_en || '';
+  if (best) qa.push([`When is the best time to visit ${esc(name)}?`,
+    `${esc(best)} — that is the window recorded for this governorate, when the heat is manageable for walking and driving.`]);
+  if (landmarks.length) qa.push([`How many places are there to see in ${esc(name)}?`,
+    `${landmarks.length} site${landmarks.length === 1 ? ' is' : 's are'} recorded here${parts.length ? `: ${parts.map(esc).join(', ')}` : ''}.`]);
+  const named = landmarks.slice(0, 5)
+    .filter(l => l && (l.name_en || l.name_ar))
+    .map(l => esc(l.name_en || l.name_ar));
+  if (named.length) qa.push([`What should I see first in ${esc(name)}?`,
+    `${named.join(', ')} are the best known.`]);
+  qa.push([`Do I need a guide in ${esc(name)}?`,
+    `You can drive it yourself, but a local guide knows which sites are open, which tracks need a 4x4 and what you are looking at. Guideon lists verified guides who cover ${esc(name)}.`]);
+  qa.push([`How do I book a guide for ${esc(name)}?`,
+    `Search Guideon for guides covering ${esc(name)}, compare them by language, rating and day rate, request a trip to get a price offer, then book and pay on Guideon.`]);
+  return qa;
+}
+
 async function regionMeta(id) {
   if (!_regions) _regions = loadJson('regions.json', 'regions');
   const r = _regions.find(x => x.id === id || x.slug === id);
@@ -572,6 +597,7 @@ async function regionMeta(id) {
   // Both names for every site. The site is bilingual and a visitor reads the
   // Arabic one off a road sign, so it belongs on the page and not only in the
   // JSON-LD alternateName.
+  const faqs = regionFAQ(r, name, landmarks, parts);
   const chip = (en, ar) => `<span class="chip">${esc(en)}${ar && ar !== en ? ` · ${esc(ar)}` : ""}</span>`;
   const body = [
     ['rName', esc(name)],
@@ -593,8 +619,20 @@ async function regionMeta(id) {
     ['rSites', esc(`${landmarks.length || r.sites || 0} sites of interest`)],
     ['rTime', esc(r.best_time_en ? `Best time: ${r.best_time_en}` : '')],
     ['rIntro2', esc(mix)],
+    ['rFaq', '<h2>Common questions</h2>' + faqs
+      .map(([q, a]) => `<details class="seo-faq"><summary>${q}</summary><p>${a}</p></details>`).join('')],
   ];
-  return { title, description, image, url, jsonld: [jsonld, breadcrumb], ogType: 'website', body };
+  return {
+    title, description, image, url, ogType: 'website', body,
+    jsonld: [jsonld, breadcrumb, {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map(([q, a]) => ({
+        '@type': 'Question', name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    }],
+  };
 }
 async function blogMeta(id) {
   if (!_posts) _posts = loadJson('blog.json', 'posts');
@@ -978,3 +1016,5 @@ module.exports._injectBody = injectBody;
 
 module.exports._companyProfileFacts = companyProfileFacts;
 module.exports._companyProfileFAQ = companyProfileFAQ;
+
+module.exports._regionFAQ = regionFAQ;

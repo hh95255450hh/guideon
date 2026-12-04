@@ -264,3 +264,42 @@ test('a company name with markup in it cannot reach the page as markup', () => {
     .map(x => x.join(' ')).join(' ');
   assert.ok(!q.includes('<img'), `unescaped markup: ${q}`);
 });
+
+// ── region pages ──────────────────────────────────────────────────────────
+test('every region page answers its questions from its own row', async () => {
+  // The quiet governorates stayed thin even after every site name went in:
+  // Al Wusta reached the crawler as 184 words. The answers must come from
+  // regions.json — a region with no recorded best_time must not be given one.
+  const ids = ['buraimi', 'wusta', 'batinah-north', 'muscat'];
+  for (const id of ids) {
+    const m = await seo._regionMeta(id);
+    assert.ok(m, `${id} has no meta`);
+    const faq = m.body.find(b => b[0] === 'rFaq');
+    assert.ok(faq && faq[1].length > 200, `${id} has no questions`);
+    assert.ok(!/undefined|NaN|\[object/.test(faq[1]), `${id}: placeholder leaked`);
+    // The FAQPage must be emitted alongside the TouristDestination schema.
+    assert.ok(m.jsonld.some(j => j && j['@type'] === 'FAQPage'), `${id}: no FAQPage`);
+  }
+});
+
+test('regionFAQ states nothing a thin region row does not hold', () => {
+  const bare = { name_en: 'Nowhere' };
+  const qa = seo._regionFAQ(bare, 'Nowhere', [], []);
+  assert.ok(!qa.some(([q]) => /best time/i.test(q)),
+    'a region with no best_time must not be asked when to visit');
+  assert.ok(!qa.some(([q]) => /how many places/i.test(q)),
+    'a region with no landmarks must not be given a site count');
+  assert.ok(qa.length >= 2, 'the booking questions always apply');
+  for (const [q, a] of qa) {
+    assert.ok(q.endsWith('?'), `not a question: ${q}`);
+    assert.ok(!/undefined|NaN/.test(q + a), `placeholder leaked: ${a}`);
+  }
+});
+
+test('a region name with markup in it cannot reach the page as markup', () => {
+  const nasty = '<img src=x onerror=alert(1)>';
+  const qa = seo._regionFAQ({ best_time_en: nasty }, nasty,
+    [{ name_en: nasty }], [nasty]);
+  const all = qa.map(x => x.join(' ')).join(' ');
+  assert.ok(!all.includes('<img'), `unescaped markup: ${all}`);
+});
