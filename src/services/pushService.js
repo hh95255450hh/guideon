@@ -53,10 +53,18 @@ async function saveSubscription(userId, subscription, userAgent) {
 }
 
 /** Remove a subscription by endpoint (used on unsubscribe / 410 cleanup). */
-async function removeByEndpoint(endpoint) {
+// `ownerId`, when given, scopes the delete to that user's own subscription.
+// The unsubscribe endpoint passes it: without it, any signed-in account that
+// held another user's endpoint string could unsubscribe that user's device
+// from push. Internal callers (a subscription the browser has expired, found
+// mid-send) pass nothing and may remove it whoever it belongs to.
+async function removeByEndpoint(endpoint, ownerId) {
   try {
+    if (typeof endpoint !== 'string' || !endpoint) return;
     const row = await subs.findByField('endpoint', endpoint);
-    if (row) await subs.delete(row.id);
+    if (!row) return;
+    if (ownerId && row.userId !== ownerId) return;
+    await subs.delete(row.id);
   } catch (_) {}
 }
 

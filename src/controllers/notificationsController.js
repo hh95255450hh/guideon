@@ -24,8 +24,10 @@ exports.subscribe = async (req, res) => {
 // POST /api/notifications/unsubscribe  { endpoint }
 exports.unsubscribe = async (req, res) => {
   try {
+    if (!req.session.userId) return res.status(401).json({ success: false });
     const { endpoint } = req.body || {};
-    if (endpoint) await push.removeByEndpoint(endpoint);
+    // Scoped to the caller's own subscription — see removeByEndpoint.
+    if (endpoint) await push.removeByEndpoint(endpoint, req.session.userId);
     res.json({ success: true });
   } catch (e) {
     res.json({ success: true });
