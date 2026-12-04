@@ -146,3 +146,25 @@ test('a provider name with markup in it cannot reach the page as markup', () => 
   const t = seo._tourFacts({ ...FULL_TOUR, meeting_point: nasty, destination: nasty });
   assert.ok(!t.includes('<img'), `unescaped markup in the tour facts: ${t}`);
 });
+
+test('a short description is padded in the language it was written in', () => {
+  // The first live check of padDescription produced one description in two
+  // languages: "مرشد سياحي في ولايه نزوى … Book أشرف …, a verified local tour
+  // guide in نزوى on Guideon". It reads as broken to exactly the reader it is
+  // aimed at, and Google shows it to them verbatim.
+  const seoMod = require('../src/middleware/seoMeta');
+  const AR = /[\u0600-\u06FF]/;
+  const src = require('fs').readFileSync(
+    require('path').join(__dirname, '..', 'src', 'middleware', 'seoMeta.js'), 'utf8');
+  // Every place that pads a provider-written description goes through
+  // describe(own, ar, en), which picks the tail by script.
+  assert.match(src, /function describe\(own, ar, en\)/);
+  const pads = [...src.matchAll(/(?<!function )padDescription\(/g)].length;
+  assert.strictEqual(pads, 1,
+    'padDescription should be called once, by describe() — otherwise a call site can pick the wrong language');
+  for (const name of ['g.bio', 'c.companyDescription', 'p.description']) {
+    assert.ok(src.includes(`describe(${name}`), `${name} is not padded through describe()`);
+  }
+  // And the helper itself picks by script.
+  assert.ok(AR.test(seoMod._padDescription('نص قصير', 'نهاية عربية')));
+});

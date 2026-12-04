@@ -106,6 +106,12 @@ function padDescription(own, tail) {
   const joined = text ? `${text} ${tail}` : tail;
   return joined.slice(0, 200);
 }
+// Pick the padding that matches the script the provider wrote in. An Arabic
+// description topped up with an English sentence reads as broken to exactly
+// the reader it is aimed at.
+function describe(own, ar, en) {
+  return padDescription(own, /[\u0600-\u06FF]/.test(String(own || '')) ? ar : en);
+}
 function guideFacts(g) {
   const dests  = (Array.isArray(g.destinations) ? g.destinations : []).filter(Boolean).slice(0, 6);
   const langs  = (Array.isArray(g.languages) ? g.languages : []).filter(Boolean).slice(0, 6);
@@ -115,7 +121,7 @@ function guideFacts(g) {
   const revs   = Number(g.totalReviews) || 0;
   const books  = Number(g.totalBookings) || 0;
   const out = [];
-  out.push(`${esc(g.fullName || 'This guide')} is ${g.isVerified ? 'a verified guide on' : 'listed on'} Guideon`
+  out.push(`${esc(String(g.fullName || 'This guide').trim())} is ${g.isVerified ? 'a verified guide on' : 'listed on'} Guideon`
     + `${g.isMinistryLicensed ? ', and holds a Ministry of Heritage and Tourism licence' : ''}`
     + `${dests.length ? `, guiding in ${dests.map(esc).join(', ')}` : ' in Oman'}.`);
   if (specs.length) out.push(`Their focus is ${specs.map(esc).join(', ')}.`);
@@ -132,7 +138,7 @@ function guideFAQ(g) {
   const dests = (Array.isArray(g.destinations) ? g.destinations : []).filter(Boolean);
   const langs = (Array.isArray(g.languages) ? g.languages : []).filter(Boolean);
   const price = Number(g.pricePerDay) || 0;
-  const nm = esc(g.fullName || 'this guide');
+  const nm = esc(String(g.fullName || 'this guide').trim());
   const qa = [];
   if (dests.length) qa.push([`Where does ${nm} guide?`, `In ${dests.slice(0, 6).map(esc).join(', ')}.`]);
   if (langs.length) qa.push([`Which languages does ${nm} speak?`, `${langs.slice(0, 6).map(esc).join(', ')}.`]);
@@ -149,9 +155,12 @@ async function guideMeta(id) {
   if (!g || g.userType !== 'guide') return null;
   const dests = Array.isArray(g.destinations) ? g.destinations.filter(Boolean) : [];
   const where = dests.length ? ` in ${dests.slice(0, 3).join(', ')}` : ' in Oman';
-  const title = `${g.fullName} — Tour Guide${where} | Guideon`;
-  const description = padDescription(g.bio,
-    `Book ${g.fullName}, a verified local tour guide${where} on Guideon — view reviews, languages, day rate and availability.`);
+  const name = String(g.fullName || '').trim();
+  const title = `${name} — Tour Guide${where} | Guideon`;
+  const arWhere = dests.length ? ` في ${dests.slice(0, 3).join('، ')}` : ' في عُمان';
+  const description = describe(g.bio,
+    `احجز ${name}، مرشدًا محليًا موثّقًا${arWhere} عبر Guideon — التقييمات واللغات وسعر اليوم والمواعيد المتاحة.`,
+    `Book ${name}, a verified local tour guide${where} on Guideon — view reviews, languages, day rate and availability.`);
   const image = g.photo || `${APP_URL}/logo.png`;
   const url = `${APP_URL}/guide-profile.html?id=${id}`;
   const jsonld = {
@@ -302,9 +311,9 @@ async function tourMeta(id) {
   const p = await packages.findById(id);
   if (!p) return null;
   const title = `${p.title} — Tour in Oman | Guideon`;
-  const description = (p.description && p.description.trim())
-    ? p.description.trim().slice(0, 200)
-    : `Book "${p.title}", a curated tour in ${tourWhere(p)} on Guideon.`;
+  const description = describe(p.description,
+    `احجز «${p.title}»، رحلة في ${tourWhere(p)} عبر Guideon — المدّة والسعر ونقطة الانطلاق في هذه الصفحة.`,
+    `Book "${p.title}", a curated tour in ${tourWhere(p)} on Guideon — duration, price and meeting point on this page.`);
   const image = (Array.isArray(p.images) && p.images[0]) || p.coverImage || `${APP_URL}/logo.png`;
   const url = `${APP_URL}/tour-package.html?id=${id}`;
   const price = parseFloat(p.price_adult ?? p.priceAdult ?? p.price) || 0;
@@ -360,9 +369,10 @@ async function companyMeta(id) {
   const dests = Array.isArray(c.companyDestinations) ? c.companyDestinations.filter(Boolean) : [];
   const where = dests.length ? ` in ${dests.slice(0, 3).join(', ')}` : ' in Oman';
   const title = `${name} — Tourism Company${where} | Guideon`;
-  const description = (c.companyDescription && c.companyDescription.trim())
-    ? c.companyDescription.trim().slice(0, 200)
-    : `${name}, a registered Omani tourism company${where}. View tours, reviews and book on Guideon.`;
+  const arWhereC = dests.length ? ` في ${dests.slice(0, 3).join('، ')}` : ' في عُمان';
+  const description = describe(c.companyDescription,
+    `${name}، شركة سياحة عُمانية مسجّلة${arWhereC}. استعرض الرحلات والتقييمات واحجز عبر Guideon.`,
+    `${name}, a registered Omani tourism company${where}. View tours, reviews and book on Guideon.`);
   const image = c.photo || `${APP_URL}/logo.png`;
   const url = `${APP_URL}/company-profile.html?id=${id}`;
   const jsonld = {
