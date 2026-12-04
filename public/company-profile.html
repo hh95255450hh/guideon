@@ -190,7 +190,7 @@ function getYouTubeEmbed(url) {
 }
 
 function render(packages) {
-  document.title = (COMPANY.companyName || 'Company') + ' — Guideon';
+  if (!document.querySelector('meta[name="x-seo-title"]')) document.title = (COMPANY.companyName || 'Company') + ' — Guideon'; /* gdServerTitle: keep the server-rendered title when there is one */
   document.getElementById('cName').textContent = COMPANY.companyName || COMPANY.fullName || '—';
   if (COMPANY.photo) {
     document.getElementById('cAvatar').innerHTML = `<img src="${window.gdSafeUrl(COMPANY.photo)}" alt="logo">`;

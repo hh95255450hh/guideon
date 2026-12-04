@@ -274,7 +274,7 @@ async function loadPackage() {
 
 function renderPackage() {
   const p = PACKAGE;
-  document.title = p.title + ' — Guideon';
+  if (!document.querySelector('meta[name="x-seo-title"]')) document.title = p.title + ' — Guideon'; /* gdServerTitle: keep the server-rendered title when there is one */
   document.getElementById('pkgTitle').textContent       = p.title;
   document.getElementById('pkgCategory').textContent    = p.category || 'Tour';
   document.getElementById('pkgDifficulty').textContent  = (p.difficulty || 'moderate').charAt(0).toUpperCase() + (p.difficulty || 'moderate').slice(1);

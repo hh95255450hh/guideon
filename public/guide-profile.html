@@ -636,7 +636,7 @@ function showError() {
 // ═══════════════════════════════════════════════════════════
 function renderAll() {
   const g = GUIDE;
-  document.title = g.fullName + ' — Guideon';
+  if (!document.querySelector('meta[name="x-seo-title"]')) document.title = g.fullName + ' — Guideon'; /* gdServerTitle: keep the server-rendered title when there is one */
 
   // Avatar — gdSafeUrl rejects javascript:/data: schemes, gdEsc escapes
   // any HTML special chars in the guide's display name (XSS hardening).

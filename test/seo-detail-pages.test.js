@@ -189,3 +189,21 @@ test('every heading container named by a body actually matches', () => {
     assert.ok(re.test(html), `#${id} in ${file} must be matchable or the h1 ships empty`);
   }
 });
+
+test('the detail pages do not overwrite the server-rendered title', () => {
+  // Every one of these set document.title to a shorter title of its own —
+  // "Name — Guideon" instead of "Name — Tour Guide in Nizwa | Guideon".
+  // Google renders the page, so the client's title is the indexed one: the
+  // server-rendered title was thrown away a moment after it arrived, on
+  // exactly the pages it was written for.
+  assert.match(SEO, /<meta name="x-seo-title" content="1">/,
+    'seoMeta must mark the pages whose title it rendered');
+  for (const page of ['tour-package.html', 'guide-profile.html',
+    'company-profile.html', 'region.html']) {
+    const s = fs.readFileSync(path.join(ROOT, 'public', page), 'utf8');
+    for (const m of s.matchAll(/^.*\bdocument\.title\s*=.*$/gm)) {
+      assert.match(m[0], /x-seo-title/,
+        `${page} overwrites the title unconditionally: ${m[0].trim().slice(0, 90)}`);
+    }
+  }
+});

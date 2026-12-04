@@ -207,7 +207,7 @@
   };
   const meta = t => TYPE[t] || { ar:'مواقع', en:'Places', one:{ar:'موقع',en:'Place'}, glyph:'<i class="bi bi-geo-alt-fill" aria-hidden="true"></i>', c1:'#0f1c3e', c2:'#2a3f6b' };
 
-  document.title = (isAr?r.name_ar:r.name_en) + ' — Guideon';
+  if (!document.querySelector('meta[name="x-seo-title"]')) document.title = (isAr?r.name_ar:r.name_en) + ' — Guideon'; /* gdServerTitle: keep the server-rendered title when there is one */
 
   const heroEl = document.getElementById('rHero');
   onCine(api => api.setWord(String(r.name_en || '').replace(/^Als+/i, '').toUpperCase()));

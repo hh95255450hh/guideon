@@ -43,7 +43,14 @@ function metaBlock({ title, description, image, url, jsonld, ogType = 'profile' 
         .map(o => `\n<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`)
         .join('')
     : '';
+  // A marker the page script checks before it rewrites document.title.
+  // All four detail pages replaced this title with a shorter one of their
+  // own — "Name — Guideon" instead of "Name — Tour Guide in Nizwa | Guideon"
+  // — and Google renders the page, so the client-side title is the one it
+  // indexes. The server-rendered title was being thrown away on exactly the
+  // pages it was written for.
   return `<title>${t}</title>
+<meta name="x-seo-title" content="1">
 <meta name="description" content="${d}">
 <link rel="canonical" href="${u}">
 <meta property="og:site_name" content="Guideon">
