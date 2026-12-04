@@ -131,7 +131,29 @@ test('company profiles: the summary is not hidden behind d-none either', () => {
   assert.match(fn, /\['loadingState', summary\]/);
   const summary = fn.slice(fn.indexOf('const summary'), fn.indexOf('const body'));
   for (const m of summary.matchAll(/\$\{([^}]+)\}/g)) {
-    assert.match(m[1], /esc\(/, `unescaped interpolation: ${m[1]}`);
+    // companyProfileFacts/FAQ escape at source, and `q`/`a` are the pair
+    // destructured out of the already-escaped FAQ list.
+    if (/^[qa]$/.test(m[1].trim())) continue;
+    assert.match(m[1], /esc\(|companyProfileFacts\(|companyProfileFAQ\(/,
+      `unescaped interpolation: ${m[1]}`);
+  }
+});
+
+test('the company builders escape every interpolation of their own', () => {
+  for (const fnName of ['companyProfileFacts', 'companyProfileFAQ']) {
+    const fn = bodyOf(fnName);
+    assert.ok(fn.length > 100, `${fnName} is missing`);
+    for (const m of fn.matchAll(/\$\{([^{}]+)\}/g)) {
+      const e = m[1].trim();
+      // Counts are coerced with Number() and cannot carry markup.
+      if (/^(?:rate|revs|books|pkgs|founded)(?:\.toFixed\(1\))?$/.test(e)) continue;
+      if (/^[a-z_$][\w$]*$/i.test(e)
+          && new RegExp(`const\\s+${e}\\s*=[^;]*esc\\(`).test(fn)) continue;
+      const branches = e.split('?')[1];
+      if (branches && /^\s*(?:'[^']*'|"[^"]*")\s*:\s*(?:'[^']*'|"[^"]*")\s*$/.test(branches)) continue;
+      assert.match(e, /esc\(|\.map\(esc\)|out\.join|qa\.map/,
+        `${fnName}: unescaped interpolation: ${e}`);
+    }
   }
 });
 

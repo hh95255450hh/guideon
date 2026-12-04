@@ -210,3 +210,57 @@ test('injectBody is not confused by a void tag inside the container', () => {
   const html = '<div id="c"><img src="a.png"><div><br></div></div>';
   assert.strictEqual(inject(html, [['c', 'Z']]), '<div id="c">Z</div>');
 });
+
+// ── company profiles ──────────────────────────────────────────────────────
+const FULL_CO = {
+  companyName: 'دروب عمان للسياحة',
+  companyDescription: 'شركة سياحة عُمانية تقدّم رحلات يومية ومخصّصة.',
+  companyDestinations: ['مسقط', 'نزوى'],
+  companyServices: ['رحلات يومية', 'نقل'],
+  companyRegNo: '664465',
+  foundedYear: 2019,
+  isVerified: true,
+  rating: 4.6,
+  totalReviews: 5,
+  totalBookings: 9,
+  packages: [{}, {}, {}],
+};
+const BARE_CO = { companyName: 'A Company With Nothing Filled In' };
+
+test('companyProfileFacts states only what the company row holds', () => {
+  const full = seo._companyProfileFacts(FULL_CO);
+  assert.match(full, /commercial number 664465/);
+  assert.match(full, /operating since 2019/);
+  assert.match(full, /3 tours are published/);
+  assert.match(full, /4\.6 out of 5 across 5 reviews/);
+
+  const bare = seo._companyProfileFacts(BARE_CO);
+  assert.ok(bare.length > 80, `too short: ${bare}`);
+  assert.ok(!/commercial number/.test(bare), 'a registration number appeared from nowhere');
+  assert.ok(!/operating since/.test(bare), 'a founding year appeared from nowhere');
+  assert.ok(!/out of 5/.test(bare), 'a rating appeared from nowhere');
+  for (const s of [full, bare]) {
+    assert.ok(!/undefined|NaN|\[object/.test(s), `placeholder leaked: ${s}`);
+  }
+});
+
+test('companyProfileFAQ asks nothing the row cannot answer', () => {
+  const bare = seo._companyProfileFAQ(BARE_CO);
+  assert.ok(!bare.some(([q]) => /registered company/.test(q)),
+    'a company with no registration number must not be asked about one');
+  assert.ok(bare.length >= 2);
+  for (const [q, a] of [...bare, ...seo._companyProfileFAQ(FULL_CO)]) {
+    assert.ok(q.endsWith('?'), `not a question: ${q}`);
+    assert.ok(a.trim().length > 5, `empty answer to ${q}`);
+    assert.ok(!/undefined|NaN/.test(q + a), `placeholder leaked: ${a}`);
+  }
+});
+
+test('a company name with markup in it cannot reach the page as markup', () => {
+  const nasty = '<img src=x onerror=alert(1)>';
+  const s = seo._companyProfileFacts({ ...FULL_CO, companyName: nasty, companyRegNo: nasty });
+  assert.ok(!s.includes('<img'), `unescaped markup: ${s}`);
+  const q = seo._companyProfileFAQ({ ...FULL_CO, companyName: nasty })
+    .map(x => x.join(' ')).join(' ');
+  assert.ok(!q.includes('<img'), `unescaped markup: ${q}`);
+});

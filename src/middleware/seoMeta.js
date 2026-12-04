@@ -369,6 +369,48 @@ async function tourMeta(id) {
   return { title, description, image, url, jsonld: [jsonld, breadcrumb, faqLd], body };
 }
 
+
+// Company profiles got the facts treatment last and were still the thinnest
+// pages on the site — one is 127 words. Same rule as the guides: everything
+// comes from the company's own row, and an empty field contributes no clause.
+function companyProfileFacts(c) {
+  const name   = esc(String(c.companyName || c.fullName || 'This company').trim());
+  const dests  = (Array.isArray(c.companyDestinations) ? c.companyDestinations : []).filter(Boolean).slice(0, 8);
+  const svcs   = (Array.isArray(c.companyServices) ? c.companyServices : []).filter(Boolean).slice(0, 8);
+  const rate   = Number(c.rating) || 0;
+  const revs   = Number(c.totalReviews) || 0;
+  const books  = Number(c.totalBookings) || 0;
+  const pkgs   = Array.isArray(c.packages) ? c.packages.length : 0;
+  const founded = Number(c.foundedYear) || 0;
+  const out = [];
+  out.push(`${name} is ${c.isVerified ? 'a verified' : 'a'} tourism company on Guideon`
+    + `${c.companyRegNo ? `, registered in Oman under commercial number ${esc(String(c.companyRegNo))}` : ' registered in Oman'}`
+    + `${founded ? `, operating since ${founded}` : ''}`
+    + `${dests.length ? `, and works across ${dests.map(esc).join(', ')}` : ''}.`);
+  if (svcs.length) out.push(`It offers ${svcs.map(esc).join(', ')}.`);
+  if (pkgs) out.push(`${pkgs} tour${pkgs > 1 ? 's are' : ' is'} published on this profile, each with its own price, duration and meeting point.`);
+  if (rate > 0 && revs > 0) out.push(`Travellers rate the company ${rate.toFixed(1)} out of 5 across ${revs} review${revs > 1 ? 's' : ''}.`);
+  else out.push('No reviews have been left yet — this company is new to the platform.');
+  if (books > 0) out.push(`${books} booking${books > 1 ? 's have' : ' has'} been completed through Guideon.`);
+  out.push('Bookings are made and paid on Guideon, and the company is paid after the tour.');
+  return out.join(' ');
+}
+function companyProfileFAQ(c) {
+  const name  = esc(String(c.companyName || c.fullName || 'this company').trim());
+  const dests = (Array.isArray(c.companyDestinations) ? c.companyDestinations : []).filter(Boolean);
+  const svcs  = (Array.isArray(c.companyServices) ? c.companyServices : []).filter(Boolean);
+  const qa = [];
+  if (dests.length) qa.push([`Where does ${name} operate?`, `In ${dests.slice(0, 8).map(esc).join(', ')}.`]);
+  if (svcs.length) qa.push([`What does ${name} offer?`, `${svcs.slice(0, 8).map(esc).join(', ')}.`]);
+  if (c.companyRegNo) qa.push([`Is ${name} a registered company?`,
+    `Yes — it is registered in Oman under commercial number ${esc(String(c.companyRegNo))}, checked by Guideon before the profile was published.`]);
+  qa.push([`How do I book with ${name}?`,
+    `Pick a tour on this page or request a custom trip, agree the price offer, then book and pay through Guideon.`]);
+  qa.push([`Who do I deal with on the day?`,
+    `The company assigns one of its own guides, and you can message them on Guideon before the tour.`]);
+  return qa;
+}
+
 async function companyMeta(id) {
   const c = await users.findById(id);
   if (!c || c.userType !== 'company') return null;
@@ -414,6 +456,9 @@ async function companyMeta(id) {
       `<p style="font-size:1.6rem;font-weight:800;margin-bottom:.5rem">${esc(name)}</p>` +
       `<p style="line-height:1.8">${esc(desc.slice(0, 600))}</p>` +
       (dests.length ? `<p>${esc(dests.slice(0, 6).join('، '))}</p>` : '') +
+      `<h2>About this company</h2><p style="line-height:1.9">${companyProfileFacts(c)}</p>` +
+      '<h2>Common questions</h2>' +
+      companyProfileFAQ(c).map(([q, a]) => `<details class="seo-faq"><summary>${q}</summary><p>${a}</p></details>`).join('') +
       '<p><a href="/search.html?type=company">All tourism companies in Oman</a></p>' +
     '</div>';
   const body = [
@@ -423,7 +468,15 @@ async function companyMeta(id) {
     ['cServices', svcs.map(s => `<span class="co-tag">${esc(s)}</span>`).join('')],
     ['cDestinations', dests.map(d => `<span class="co-tag co-dest-tag">${esc(d)}</span>`).join('')],
   ];
-  return { title, description, image, url, jsonld: [jsonld, breadcrumb], body };
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: companyProfileFAQ(c).map(([q, a]) => ({
+      '@type': 'Question', name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+  return { title, description, image, url, jsonld: [jsonld, breadcrumb, faqLd], body };
 }
 
 // Region + blog-post pages are static HTML that render one shared title/desc for
@@ -922,3 +975,6 @@ module.exports._tourFacts = tourFacts;
 module.exports._tourFAQ = tourFAQ;
 module.exports._padDescription = padDescription;
 module.exports._injectBody = injectBody;
+
+module.exports._companyProfileFacts = companyProfileFacts;
+module.exports._companyProfileFAQ = companyProfileFAQ;
