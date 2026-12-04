@@ -682,6 +682,20 @@ let GUIDE = null;
 let ALL_BOOKINGS = [];
 let AVAILABILITY = [];
 
+
+// Escape user content before it reaches innerHTML, and bound URLs to safe
+// schemes before they reach src/href. common-widgets.js loads at the end of
+// the page, so these fall back to their own copy rather than to a no-op.
+function gdE(s){
+  if (window.gdEsc) return window.gdEsc(s);
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function gdU(u){
+  if (window.gdSafeUrl) return window.gdSafeUrl(u);
+  const s = String(u == null ? '' : u).trim();
+  return /^(https?:\/\/|\/)/i.test(s) ? gdE(s) : '';
+}
+
 function toast(msg, type = '') {
   const el = document.createElement('div');
   el.className = 'toast-msg' + (type ? ' ' + type : '');
@@ -763,7 +777,7 @@ function renderGuideHeader() {
   document.getElementById('navName').textContent = GUIDE.fullName.split(' ')[0];
   const av = document.getElementById('guideAvatar');
   if (GUIDE.photo) {
-    av.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${GUIDE.photo}" style="width:100%;height:100%;object-fit:cover">`;
+    av.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${gdU(GUIDE.photo)}" style="width:100%;height:100%;object-fit:cover">`;
   } else {
     av.textContent = initials(GUIDE.fullName);
   }
@@ -784,7 +798,7 @@ async function uploadPhoto(input) {
     if (d.success) {
       GUIDE.photo = d.photo;
       const av = document.getElementById('guideAvatar');
-      av.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${d.photo}" style="width:100%;height:100%;object-fit:cover">`;
+      av.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${gdU(d.photo)}" style="width:100%;height:100%;object-fit:cover">`;
       toast(I18N.t('photo_change') + ' ✓', 'success');
     } else { toast(d.message, 'error'); }
   } catch { toast('Upload failed.', 'error'); }
@@ -884,11 +898,11 @@ async function loadMyTours() {
         <div class="d-flex justify-content-between align-items-start gap-2">
           <div class="flex-grow-1">
             <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-              <strong>${t.title}</strong>
+              <strong>${gdE(t.title)}</strong>
               ${t.isPublished ? '<span class="badge bg-success" style="font-size:.65rem">PUBLISHED</span>' : '<span class="badge bg-secondary" style="font-size:.65rem">DRAFT</span>'}
-              ${hasOffer ? `<span class="badge bg-warning text-dark" style="font-size:.65rem"><i class="bi bi-gift-fill" aria-hidden="true"></i> ${t.discountPercent}% OFF ${t.offerLabel ? '— '+t.offerLabel : ''}</span>` : ''}
+              ${hasOffer ? `<span class="badge bg-warning text-dark" style="font-size:.65rem"><i class="bi bi-gift-fill" aria-hidden="true"></i> ${t.discountPercent}% OFF ${t.offerLabel ? '— '+gdE(t.offerLabel) : ''}</span>` : ''}
             </div>
-            <div class="small text-muted"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${t.destination || '—'} · <i class="bi bi-stopwatch" aria-hidden="true"></i> ${fmtDuration(t)} · <i class="bi bi-people" aria-hidden="true"></i> max ${t.max_group_size}</div>
+            <div class="small text-muted"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${gdE(t.destination || '—')} · <i class="bi bi-stopwatch" aria-hidden="true"></i> ${fmtDuration(t)} · <i class="bi bi-people" aria-hidden="true"></i> max ${t.max_group_size}</div>
             <div class="small mt-1">
               ${hasOffer
                 ? `<span style="text-decoration:line-through;color:#999">${t.price_adult} OMR</span> <strong class="text-teal">${finalPrice} OMR</strong>${I18N.t('per_2_people') || 'for 2 people'}`
@@ -898,7 +912,7 @@ async function loadMyTours() {
           </div>
           <div class="d-flex flex-column gap-1">
             <button class="btn btn-sm btn-outline-secondary" data-act-click="editTour__a0" data-a0="${t.id}"><i class="bi bi-pencil" aria-hidden="true"></i> ${I18N.t('edit_btn') || 'Edit'}</button>
-            <button class="btn btn-sm btn-outline-danger" data-act-click="deleteTour_row" data-id="${t.id}" data-title="${t.title || ''}"><i class="bi bi-trash" aria-hidden="true"></i> ${I18N.t('delete_btn') || 'Delete'}</button>
+            <button class="btn btn-sm btn-outline-danger" data-act-click="deleteTour_row" data-id="${t.id}" data-title="${gdE(t.title || '')}"><i class="bi bi-trash" aria-hidden="true"></i> ${I18N.t('delete_btn') || 'Delete'}</button>
           </div>
         </div>
       </div>`;
@@ -927,10 +941,10 @@ function renderVariants() {
   el.innerHTML = TOUR_VARIANTS.length ? TOUR_VARIANTS.map((v, i) =>`
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="row g-2">
-        <div class="col-md-3"><input class="form-control form-control-sm" placeholder="${T('var_name_ph','Name (Standard/Premium/VIP)')}" value="${v.name||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="name"></div>
-        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('var_desc_ph',"What's included")}" value="${v.description||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="description"></div>
-        <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="${T('var_base_ph','Base 2-pax OMR')}" value="${v.priceAdult||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="priceAdult" data-cast="number"></div>
-        <div class="col-md-1"><input type="number" class="form-control form-control-sm" placeholder="${T('var_extra_ph','+Person')}" value="${v.priceChild||''}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="priceChild" data-cast="number"></div>
+        <div class="col-md-3"><input class="form-control form-control-sm" placeholder="${T('var_name_ph','Name (Standard/Premium/VIP)')}" value="${gdE(v.name||'')}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="name"></div>
+        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('var_desc_ph',"What's included")}" value="${gdE(v.description||'')}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="description"></div>
+        <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="${T('var_base_ph','Base 2-pax OMR')}" value="${gdE(v.priceAdult||'')}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="priceAdult" data-cast="number"></div>
+        <div class="col-md-1"><input type="number" class="form-control form-control-sm" placeholder="${T('var_extra_ph','+Person')}" value="${gdE(v.priceChild||'')}" data-act-change="gdSetField" data-target="TOUR_VARIANTS" data-i="${i}" data-field="priceChild" data-cast="number"></div>
         <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" data-act-click="removeVariant__a0" data-a0="${i}">✕</button></div>
       </div>
     </div>`).join('') : `<div class="text-muted small">${T('no_variants','No variants yet. Tourists will see only the base price.')}</div>`;
@@ -944,8 +958,8 @@ function renderAddons() {
   el.innerHTML = TOUR_ADDONS.length ? TOUR_ADDONS.map((a, i) =>`
     <div class="border rounded p-3 mb-2" style="background:#f8f9fa">
       <div class="row g-2">
-        <div class="col-md-4"><input class="form-control form-control-sm" placeholder="${T('addon_name_ph','Name (Hotel pickup)')}" value="${a.name||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="name"></div>
-        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('addon_desc_ph','Description')}" value="${a.description||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="description"></div>
+        <div class="col-md-4"><input class="form-control form-control-sm" placeholder="${T('addon_name_ph','Name (Hotel pickup)')}" value="${gdE(a.name||'')}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="name"></div>
+        <div class="col-md-5"><input class="form-control form-control-sm" placeholder="${T('addon_desc_ph','Description')}" value="${gdE(a.description||'')}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="description"></div>
         <div class="col-md-2"><input type="number" class="form-control form-control-sm" placeholder="OMR" value="${a.price||''}" data-act-change="gdSetField" data-target="TOUR_ADDONS" data-i="${i}" data-field="price" data-cast="number"></div>
         <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger w-100" data-act-click="removeAddon__a0" data-a0="${i}">✕</button></div>
       </div>
@@ -985,8 +999,8 @@ function renderItinerary() {
       <div class="d-flex gap-2 align-items-start">
         <div class="badge" style="background:var(--teal);color:#fff;padding:8px 12px">${T('day_lbl','Day')} ${i+1}</div>
         <div class="flex-grow-1">
-          <input class="form-control form-control-sm mb-1" placeholder="${T('day_title_ph','Day title')}" value="${d.title||''}" data-act-change="gdSetField" data-target="TOUR_ITINERARY" data-i="${i}" data-field="title">
-          <textarea class="form-control form-control-sm" rows="2" placeholder="${T('day_activities_ph','Activities for this day...')}" data-act-change="gdSetField" data-target="TOUR_ITINERARY" data-i="${i}" data-field="description">${d.description||''}</textarea>
+          <input class="form-control form-control-sm mb-1" placeholder="${T('day_title_ph','Day title')}" value="${gdE(d.title||'')}" data-act-change="gdSetField" data-target="TOUR_ITINERARY" data-i="${i}" data-field="title">
+          <textarea class="form-control form-control-sm" rows="2" placeholder="${T('day_activities_ph','Activities for this day...')}" data-act-change="gdSetField" data-target="TOUR_ITINERARY" data-i="${i}" data-field="description">${gdE(d.description||'')}</textarea>
         </div>
         <button type="button" class="btn btn-sm btn-outline-danger" data-act-click="removeItineraryDay__a0" data-a0="${i}">✕</button>
       </div>
@@ -1425,7 +1439,7 @@ async function loadEarnings() {
     }
     body.innerHTML = d.ledger.map(row =>`
       <tr>
-        <td class="small" style="font-family:monospace">${row.invoiceNo}</td>
+        <td class="small" style="font-family:monospace">${gdE(row.invoiceNo)}</td>
         <td class="small">${new Date(row.date).toLocaleDateString('en-GB')}</td>
         <td class="small acc-dest" title="${window.gdEsc ? gdEsc(row.destination || '') : ''}">${window.gdEsc ? gdEsc(String(row.destination || '—').slice(0, 50)) : String(row.destination || '—').slice(0, 50)}</td>
         <td class="text-end">${_f3(row.gross)}</td>
@@ -1547,16 +1561,16 @@ function bookingCard(b, actions = '', displayAmount) {
   const statusLabel = I18N.t('status_' + b.status) || b.status;
   const amount = displayAmount != null ? displayAmount : b.totalAmount;
   return `
-  <div class="booking-card ${b.status}">
+  <div class="booking-card ${gdE(b.status)}">
     <div class="d-flex justify-content-between align-items-start mb-1">
       <div>
-        <div class="fw-700"><i class="bi bi-person" aria-hidden="true"></i> ${b.touristName}</div>
-        <div class="small text-muted">${b.touristEmail}</div>
+        <div class="fw-700"><i class="bi bi-person" aria-hidden="true"></i> ${gdE(b.touristName)}</div>
+        <div class="small text-muted">${gdE(b.touristEmail)}</div>
       </div>
-      <span class="status-badge status-${b.status}">${statusLabel}</span>
+      <span class="status-badge status-${gdE(b.status)}">${statusLabel}</span>
     </div>
-    <div class="small text-muted mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> ${formatDate(b.tourDate)} &nbsp;·&nbsp; ${durationLabel} &nbsp;·&nbsp; <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${b.destination} &nbsp;·&nbsp; ${b.participants} ${pLabel}</div>
-    ${b.specialRequests ? `<div class="small text-muted mb-2"><i class="bi bi-chat-dots" aria-hidden="true"></i> "${b.specialRequests}"</div>` : ''}
+    <div class="small text-muted mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> ${formatDate(b.tourDate)} &nbsp;·&nbsp; ${durationLabel} &nbsp;·&nbsp; <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${gdE(b.destination)} &nbsp;·&nbsp; ${b.participants} ${pLabel}</div>
+    ${b.specialRequests ? `<div class="small text-muted mb-2"><i class="bi bi-chat-dots" aria-hidden="true"></i> "${gdE(b.specialRequests)}"</div>` : ''}
     <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
       <div class="fw-700" style="color:var(--teal)">${amount ? 'OMR ' + amount : ''}</div>
       <div class="d-flex gap-2">${actions}</div>
@@ -1589,16 +1603,16 @@ function renderPending(list) {
     }
     // Custom trip request → guide proposes a price.
     return `
-      <div class="booking-card ${b.status}">
+      <div class="booking-card ${gdE(b.status)}">
         <div class="d-flex justify-content-between align-items-start mb-1">
           <div>
-            <div class="fw-700"><i class="bi bi-person" aria-hidden="true"></i> ${b.touristName}</div>
-            <div class="small text-muted">${b.touristEmail}</div>
+            <div class="fw-700"><i class="bi bi-person" aria-hidden="true"></i> ${gdE(b.touristName)}</div>
+            <div class="small text-muted">${gdE(b.touristEmail)}</div>
           </div>
-          <span class="status-badge status-${b.status}">${I18N.t('status_' + b.status) || b.status}</span>
+          <span class="status-badge status-${gdE(b.status)}">${I18N.t('status_' + b.status) || b.status}</span>
         </div>
-        <div class="small text-muted mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> ${formatDate(b.tourDate)} &nbsp;·&nbsp; <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${b.destination} &nbsp;·&nbsp; ${b.participants} ${b.participants >1 ? I18N.t('persons_lbl') : I18N.t('person_lbl')}</div>
-        ${b.specialRequests ? `<div class="small text-muted mb-2"><i class="bi bi-chat-dots" aria-hidden="true"></i> "${b.specialRequests}"</div>` : ''}
+        <div class="small text-muted mb-1"><i class="bi bi-calendar-event" aria-hidden="true"></i> ${formatDate(b.tourDate)} &nbsp;·&nbsp; <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${gdE(b.destination)} &nbsp;·&nbsp; ${b.participants} ${b.participants >1 ? I18N.t('persons_lbl') : I18N.t('person_lbl')}</div>
+        ${b.specialRequests ? `<div class="small text-muted mb-2"><i class="bi bi-chat-dots" aria-hidden="true"></i> "${gdE(b.specialRequests)}"</div>` : ''}
         <div class="border-top pt-2 mt-2">
           <label class="form-label small fw-600 mb-1">${I18N.t('set_price_lbl') || '<i class="bi bi-cash-coin" aria-hidden="true"></i> حدّد سعر الرحلة (OMR)'}</label>
           <div class="d-flex gap-2">
@@ -1777,7 +1791,7 @@ function renderSlots() {
     const dateLabel = new Date(date + 'T00:00:00').toLocaleDateString('ar-OM', { weekday:'short', day:'numeric', month:'short' });
     const rows = slots.map(s =>`
       <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0">
-        <span class="small fw-600">${s.startTime} – ${s.endTime} <span class="text-muted">(${fmtDuration(s.durationMin)})</span></span>
+        <span class="small fw-600">${gdE(s.startTime)} – ${gdE(s.endTime)} <span class="text-muted">(${fmtDuration(s.durationMin)})</span></span>
         <span style="display:flex;align-items:center;gap:8px">
           <span class="small fw-700" style="color:var(--teal)">OMR ${s.price}</span>
           <button data-act-click="removeSlot__a0" data-a0="${s.id}" style="background:none;border:none;color:#e55;font-size:1rem;cursor:pointer;padding:0">✕</button>
@@ -1823,8 +1837,8 @@ async function loadTripRequests() {
       <div class="trip-request-card">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
-            <span class="trip-badge me-2">${t.destination}</span>
-            ${t.specialisation ? `<span class="spec-badge">${t.specialisation}</span>` : ''}
+            <span class="trip-badge me-2">${gdE(t.destination)}</span>
+            ${t.specialisation ? `<span class="spec-badge">${gdE(t.specialisation)}</span>` : ''}
           </div>
           <span class="open-badge">${I18N.t('trip_status_open')}</span>
         </div>
@@ -1832,13 +1846,13 @@ async function loadTripRequests() {
           <i class="bi bi-calendar-event" aria-hidden="true"></i> ${new Date(t.startDate+'T00:00:00').toLocaleDateString(locale,{day:'numeric',month:'short',year:'numeric'})}
           ${t.endDate ? ' → ' + new Date(t.endDate+'T00:00:00').toLocaleDateString(locale,{day:'numeric',month:'short'}) : ''}
           · <i class="bi bi-people" aria-hidden="true"></i> ${t.groupSize} ${I18N.t('persons_lbl')}
-          ${t.language ? ` · <i class="bi bi-globe2" aria-hidden="true"></i> ${t.language}` : ''}
+          ${t.language ? ` · <i class="bi bi-globe2" aria-hidden="true"></i> ${gdE(t.language)}` : ''}
           ${t.budget ? ` · <i class="bi bi-cash-coin" aria-hidden="true"></i> ${I18N.t('omr_day')} ${t.budget}` : ''}
         </div>
-        ${t.notes ? `<div class="small text-muted border-top pt-2 mt-2">${t.notes}</div>` : ''}
+        ${t.notes ? `<div class="small text-muted border-top pt-2 mt-2">${gdE(t.notes)}</div>` : ''}
         <div class="border-top pt-2 mt-2 d-flex gap-2 flex-wrap">
-          <button class="btn btn-sm btn-verify" data-act-click="contactTourist_row" data-id="${t.touristId}" data-name="${t.touristName}"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${I18N.t('contact_tourist')}: ${t.touristName}</button>
-          <a href="mailto:${t.touristEmail}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-envelope" aria-hidden="true"></i></a>
+          <button class="btn btn-sm btn-verify" data-act-click="contactTourist_row" data-id="${gdE(t.touristId)}" data-name="${gdE(t.touristName)}"><i class="bi bi-chat-dots" aria-hidden="true"></i> ${I18N.t('contact_tourist')}: ${gdE(t.touristName)}</button>
+          <a href="mailto:${gdE(t.touristEmail)}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-envelope" aria-hidden="true"></i></a>
         </div>
       </div>`).join('');
   } catch {}
@@ -2068,8 +2082,8 @@ function renderAssets() {
     <div style="background:#fff;border:1px solid ${ASSET_EDITING_ID===a.id?'#0f7b6c':'#d0ede8'};border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start">
       <div style="font-size:2.2rem;line-height:1">${ASSET_ICONS[a.type]||'<i class="bi bi-stars" aria-hidden="true"></i> '}</div>
       <div style="flex:1">
-        <div class="fw-700 mb-1">${ASSET_LABELS[a.type]||a.type} — ${a.title}</div>
-        ${a.description ? `<div class="small text-muted mb-2">${a.description}</div>` : ''}
+        <div class="fw-700 mb-1">${ASSET_LABELS[a.type]||a.type} — ${gdE(a.title)}</div>
+        ${a.description ? `<div class="small text-muted mb-2">${gdE(a.description)}</div>` : ''}
         ${a.photos && a.photos.length ? `
           <div class="d-flex gap-2 flex-wrap">
             ${a.photos.map(u=>`<img alt="" src="${u}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:2px solid #e0e0e0">`).join('')}

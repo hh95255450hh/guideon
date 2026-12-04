@@ -836,7 +836,7 @@ async function loadActivity() {
       const linkedText = (actorLink && safeActor && safeText.includes(safeActor))
         ? safeText.replace(safeActor, actorLink) : safeText;
       html += `<div class="tl-item">
-        <div class="tl-line"><div class="tl-dot tl-c-${ev.type}">${ev.icon||'•'}</div>${last?'':'<div class="tl-stem"></div>'}</div>
+        <div class="tl-line"><div class="tl-dot tl-c-${gdEsc(ev.type)}">${ev.icon||'•'}</div>${last?'':'<div class="tl-stem"></div>'}</div>
         <div class="tl-body"><div class="tl-text">${linkedText}</div><div class="tl-meta">${timeFor(ev.at)} · ${actorLink || safeActor}</div></div>
       </div>`;
     });
@@ -889,7 +889,7 @@ async function loadStaff() {
       const rd = await rr.json();
       rd.roles.forEach(r =>{ STAFF_ROLES[r.key] = r; });
       document.getElementById('rolesGuide').innerHTML = rd.roles.map(r =>
-        `<div class="mb-1"><strong>${r.label}:</strong> <span class="text-muted">${r.description}</span> <span class="badge bg-light text-dark ms-1" style="font-size:.65rem">${r.permissions.length} perms</span></div>`
+        `<div class="mb-1"><strong>${gdEsc(r.label)}:</strong> <span class="text-muted">${gdEsc(r.description)}</span> <span class="badge bg-light text-dark ms-1" style="font-size:.65rem">${r.permissions.length} perms</span></div>`
       ).join('');
     }
 
@@ -1058,8 +1058,8 @@ async function loadAudit() {
     tbody.innerHTML = entries.map(e =>`
       <tr>
         <td class="small text-nowrap">${new Date(e.createdAt).toLocaleString()}</td>
-        <td>${e.adminName || e.adminId}</td>
-        <td><code class="small">${e.action}</code></td>
+        <td>${gdEsc(e.adminName || e.adminId)}</td>
+        <td><code class="small">${gdEsc(e.action)}</code></td>
         <td class="small">${gdEsc(e.targetType || '')} ${e.targetId ? '<br><code style="font-size:.7rem">'+gdEsc(e.targetId)+'</code>' : ''}</td>
         <!-- details carries user-supplied values (e.g. a provider's own name);
              JSON.stringify escapes quotes for JS, NOT < and >for HTML. -->
@@ -1120,7 +1120,7 @@ async function loadAdmins() {
         <td>${new Date(a.createdAt).toLocaleDateString()}</td>
         <td>
           ${a.id === me ? '<span class="badge bg-secondary">You</span>' :
-            `<button class="btn btn-sm btn-outline-danger" data-act-click="deleteAdmin_row" data-id="${a.id}" data-name="${a.fullName}">Delete</button>`}
+            `<button class="btn btn-sm btn-outline-danger" data-act-click="deleteAdmin_row" data-id="${a.id}" data-name="${gdEsc(a.fullName)}">Delete</button>`}
         </td>
       </tr>
     `).join('') || '<tr><td colspan="5" class="text-center text-muted py-4">No admins.</td></tr>';
@@ -1295,7 +1295,7 @@ async function loadPending() {
       html += guides.map(g =>`
         <div class="pend-card">
           <div class="d-flex align-items-start gap-3">
-            <div class="avatar guide-avatar">${initials(g.fullName)}</div>
+            <div class="avatar guide-avatar">${gdEsc(initials(g.fullName))}</div>
             <div style="flex:1;min-width:0">
               <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                 <span class="fw-800">${window.gdEsc(g.fullName)}</span>
@@ -1364,7 +1364,7 @@ async function loadPending() {
               <div class="small text-muted mb-2">${t.fullName ? esc(t.fullName) + ' · ' : ''}${esc(t.email)}${t.phone ? ' · ' + esc(t.phone) : ''}</div>
               <div class="row g-2 small">
                 ${t.teamCategory ? `<div class="col-auto"><strong>${I18N.t('category') || 'التصنيف'}:</strong>${gdEsc(t.teamCategory)}</div>` : ''}
-                ${t.teamGovernorate ? `<div class="col-auto"><strong>${I18N.t('governorate') || 'المحافظة'}:</strong>${t.teamGovernorate}</div>` : ''}
+                ${t.teamGovernorate ? `<div class="col-auto"><strong>${I18N.t('governorate') || 'المحافظة'}:</strong>${gdEsc(t.teamGovernorate)}</div>` : ''}
                 ${t.membersCount ? `<div class="col-auto"><strong>${I18N.t('members') || 'الأعضاء'}:</strong>${t.membersCount}</div>` : ''}
               </div>
               ${t.teamDescription ? `<div class="small text-muted mt-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${gdEsc(t.teamDescription)}</div>` : ''}
@@ -1449,9 +1449,9 @@ function renderGuides() {
         <div class="gd-actions">
           ${!g.isVerified && !g.isSuspended ? `<button class="btn-approve" data-act-click="verifyGuide__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('approve_btn')}</button>` : ''}
           <button class="gd-iconbtn gd-iconbtn--primary" data-act-click="openEditUser__a0_a1" data-a0="${g.id}" data-a1="guide" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-          <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${g.id}" data-name="${g.fullName}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+          <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${g.id}" data-name="${gdEsc(g.fullName)}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
           ${!g.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}"></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${g.id}" data-a1="${jattr(g.fullName)}">${I18N.t('reactivate_btn')}</button>`}
-          <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${g.id}" data-name="${g.fullName}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${g.id}" data-name="${gdEsc(g.fullName)}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </div>
       </td>
     </tr>`).join('')
@@ -1522,9 +1522,9 @@ function renderCompanies() {
         <div class="gd-actions">
           ${!c.isVerified && !c.isSuspended ? `<button class="btn-approve" data-act-click="verifyCompany__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('approve_btn')}</button>` : ''}
           <button class="gd-iconbtn gd-iconbtn--primary" data-act-click="openEditUser__a0_a1" data-a0="${c.id}" data-a1="company" title="${I18N.t('edit_btn')||'تعديل'}" aria-label="${I18N.t('edit_btn')||'تعديل'}"><i class="bi bi-pencil" aria-hidden="true"></i></button>
-          <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${c.id}" data-name="${c.companyName||c.fullName}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+          <button class="gd-iconbtn" data-act-click="messageUser_row" data-id="${c.id}" data-name="${gdEsc(c.companyName||c.fullName)}" title="${I18N.t('message_btn')||'Message'}" aria-label="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
           ${!c.isSuspended ? `<button class="gd-iconbtn gd-iconbtn--danger" data-act-click="suspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}" title="${I18N.t('suspend_btn')||'تعليق'}" aria-label="${I18N.t('suspend_btn')||'تعليق'}"></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${jattr(c.id)}" data-a1="${jattr(c.companyName||c.fullName)}">${I18N.t('reactivate_btn')}</button>`}
-          <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${c.id}" data-name="${c.companyName||c.fullName}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          <button class="gd-iconbtn gd-iconbtn--danger" data-act-click="deleteUser_row" data-id="${c.id}" data-name="${gdEsc(c.companyName||c.fullName)}" title="Delete" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </div>
       </td>
     </tr>`).join('')
@@ -1561,7 +1561,7 @@ function renderTeams() {
         <a class="small" href="/team-profile.html?id=${t.id}" target="_blank" style="color:var(--teal)">عرض الصفحة <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
       </td>
       <td class="small">${TEAM_CAT[t.teamCategory] || gdEsc(t.teamCategory) || '—'}</td>
-      <td class="small">${t.teamGovernorate || '—'}${t.membersCount ? `<br><span class="text-muted">${t.membersCount} عضو</span>` : ''}</td>
+      <td class="small">${gdEsc(t.teamGovernorate || '—')}${t.membersCount ? `<br><span class="text-muted">${t.membersCount} عضو</span>` : ''}</td>
       <td>${contactLinks(t)}</td>
       <td class="small">${fdate(t.createdAt)}</td>
       <td>
@@ -1571,9 +1571,9 @@ function renderTeams() {
       </td>
       <td class="d-flex gap-1 flex-wrap py-2">
         ${!t.isVerified && !t.isSuspended ? `<button class="btn-approve" data-act-click="verifyTeam__a0_a1" data-a0="${jattr(t.id)}" data-a1="${jattr(t.teamName||t.fullName||'')}">توثيق ✓</button>` : ''}
-        <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${t.teamName||t.fullName}" title="مراسلة"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
-        ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}"><i class="bi bi-slash-circle-fill" aria-hidden="true"></i></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser_row" data-id="${t.id}" data-name="${(t.teamName||t.fullName||'')}">تفعيل</button>`}
-        <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${t.teamName||t.fullName}" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${gdEsc(t.teamName||t.fullName)}" title="مراسلة"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+        ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser_row" data-id="${t.id}" data-name="${gdEsc((t.teamName||t.fullName||''))}"><i class="bi bi-slash-circle-fill" aria-hidden="true"></i></button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser_row" data-id="${t.id}" data-name="${gdEsc((t.teamName||t.fullName||''))}">تفعيل</button>`}
+        <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${gdEsc(t.teamName||t.fullName)}" title="حذف"><i class="bi bi-trash" aria-hidden="true"></i></button>
       </td>
     </tr>`).join('')
   : `<tr><td colspan="7" class="text-center text-muted py-4">لا فرق بعد.</td></tr>`;
@@ -1597,13 +1597,13 @@ async function loadTourists() {
       <tr id="tourist-row-${window.gdEsc(String(t.id))}">
         <td class="fw-700">${window.gdEsc(t.fullName)}</td>
         <td>${contactLinks(t)}</td>
-        <td>${t.nationality||'—'}</td>
+        <td>${gdEsc(t.nationality||'—')}</td>
         <td class="small">${fdate(t.createdAt)}</td>
         <td>${t.isSuspended ? `<span class="chip chip-suspended">${I18N.t('status_suspended')}</span>` : `<span class="chip chip-verified">${I18N.t('status_active')}</span>`}</td>
         <td>
-          <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${t.fullName}" title="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
+          <button class="btn btn-sm btn-outline-teal py-0 px-2" data-act-click="messageUser_row" data-id="${t.id}" data-name="${gdEsc(t.fullName)}" title="${I18N.t('message_btn')||'Message'}"><i class="bi bi-chat-dots" aria-hidden="true"></i></button>
           ${!t.isSuspended ? `<button class="btn-suspend-sm" data-act-click="suspendUser__a0_a1" data-a0="${t.id}" data-a1="${jattr(t.fullName)}">${I18N.t('suspend_btn')}</button>` : `<button class="btn-unsuspend-sm" data-act-click="unsuspendUser__a0_a1" data-a0="${t.id}" data-a1="${jattr(t.fullName)}">${I18N.t('reactivate_btn')}</button>`}
-          <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${t.fullName}" title="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+          <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${gdEsc(t.fullName)}" title="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </td>
       </tr>`).join('') || `<tr><td colspan="6" class="text-center text-muted py-4">${I18N.t('no_tourists_found')}</td></tr>`;
   } catch {}
@@ -1725,7 +1725,7 @@ function openEditUser(id, type) {
   const u = src.find(x =>String(x.id) === String(id));
   if (!u) { alert('User not found'); return; }
   EDIT_TARGET = { id, type };
-  const esc = window.gdEsc || (s =>s);
+  const esc = window.gdEsc || (s =>String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
   const rows = editFieldsFor(type).map(f =>{
     const val = u[f.k];
     const id2 = 'ef_' + f.k;
@@ -1792,7 +1792,7 @@ async function loadEditPkgs(uid) {
     document.getElementById('pkgCount').textContent = list.length + ' رحلة';
     if (!list.length) { box.innerHTML = '<div class="text-muted small py-2">لا توجد رحلات لهذا المزوّد.</div>'; return; }
     box.innerHTML = list.map(p =>{
-      const esc = window.gdEsc || (s =>s);
+      const esc = window.gdEsc || (s =>String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
       return `<div class="border rounded p-2 mb-2" data-pkg="${p.id}">
         <input class="form-control form-control-sm mb-1" data-k="title" value="${esc(p.title || '')}" placeholder="عنوان الرحلة">
         <div class="row g-1">
@@ -2041,8 +2041,8 @@ async function adminLoadConvos(){
           const preview=(c.lastMessage.content||'<i class="bi bi-paperclip" aria-hidden="true"></i> attachment').slice(0,55);
           const unread=c.unread>0?`<span class="badge bg-danger ms-1">${c.unread}</span>`:'';
           const dot=c.online?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-inline-end:4px"></span>':'';
-          return `<button class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2" data-act-click="adminOpenThread_row" data-id="${c.otherId}" data-name="${c.otherName}">
-            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px;height:38px;background:#e2f0ee;color:#0f7b6c;font-weight:700">${(c.otherName||'?').charAt(0).toUpperCase()}</div>
+          return `<button class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2" data-act-click="adminOpenThread_row" data-id="${gdEsc(c.otherId)}" data-name="${gdEsc(c.otherName)}">
+            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px;height:38px;background:#e2f0ee;color:#0f7b6c;font-weight:700">${gdEsc((c.otherName||'?').charAt(0).toUpperCase())}</div>
             <div class="flex-grow-1 text-start" style="min-width:0">
               <div class="d-flex justify-content-between"><span class="fw-600 small">${dot}${admEsc(c.otherName)}${unread}</span><span class="text-muted" style="font-size:.72rem">${admTime(c.lastMessage.createdAt)}</span></div>
               <div class="text-muted text-truncate" style="font-size:.8rem">${admEsc(preview)}</div>
@@ -2058,7 +2058,7 @@ function adminUpdateBadge(n){const b=document.getElementById('adminMsgBadge');if
 function waNum(p){ let n=String(p||'').replace(/[^0-9]/g,''); if(n.length===8) n='968'+n; return n; }
 function contactLinks(u){
   const email = u.email ? `<div class="small mb-1"><a href="mailto:${esc(u.email)}" style="color:#0f7b6c;text-decoration:none"><i class="bi bi-envelope" aria-hidden="true"></i> ${esc(u.email)}</a></div>` : '';
-  const phone = u.phone ? `<div class="small mb-1"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:${esc(u.phone)}" style="color:#444;text-decoration:none">${esc(u.phone)}</a>· <a href="https://wa.me/${waNum(u.phone)}" target="_blank" style="color:#25D366;text-decoration:none;font-weight:600">WhatsApp</a>· <a href="sms:${u.phone}" style="color:#444;text-decoration:none">SMS</a></div>` : '';
+  const phone = u.phone ? `<div class="small mb-1"><i class="bi bi-telephone" aria-hidden="true"></i> <a href="tel:${esc(u.phone)}" style="color:#444;text-decoration:none">${esc(u.phone)}</a>· <a href="https://wa.me/${waNum(u.phone)}" target="_blank" style="color:#25D366;text-decoration:none;font-weight:600">WhatsApp</a>· <a href="sms:${esc(u.phone)}" style="color:#444;text-decoration:none">SMS</a></div>` : '';
   return email + phone;
 }
 // Open a direct conversation with any user straight from their table row.
@@ -2242,7 +2242,7 @@ function cmRender() {
       </div>
       <div class="row g-2 align-items-start">
         <div class="col-md-3 text-center">
-          <img alt="" src="${img||'/logo.png'}" id="cmImg_${idx}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;background:#eee" data-act-error="gdFallbackImage" data-fallback="/logo.png">
+          <img alt="" src="${gdSafeUrl(img)||'/logo.png'}" id="cmImg_${idx}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;background:#eee" data-act-error="gdFallbackImage" data-fallback="/logo.png">
           <input type="file" accept="image/*" id="cmFile_${idx}" style="display:none" data-act-change="cmUpload__a0_this" data-a0="${idx}">
           <button class="btn btn-sm btn-outline-teal w-100 mt-2" data-act-click="gdClickTarget" data-target-id="cmFile_${idx}"><i class="bi bi-camera" aria-hidden="true"></i> رفع صورة</button>
           <input class="form-control form-control-sm mt-1" placeholder="أو الصق رابط صورة" value="${String(img).replace(/"/g,'&quot;')}" data-idx="${idx}" data-k="${schema.img}" data-t="text" data-act-input="previewCmImage" data-target-id="cmImg_${idx}">

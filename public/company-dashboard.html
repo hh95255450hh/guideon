@@ -748,7 +748,7 @@ function render() {
   // Company logo/photo
   const logoEl = document.getElementById('companyLogo');
   if (COMPANY.photo) {
-    logoEl.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${COMPANY.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
+    logoEl.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${coUrl(COMPANY.photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
   } else {
     logoEl.textContent = '';
   }
@@ -766,20 +766,20 @@ function renderPackages() {
     <div class="service-card mb-3">
       <div class="d-flex gap-3 align-items-start">
         ${pkg.cover_image
-          ? `<img alt="" src="${pkg.cover_image}" style="width:90px;height:90px;object-fit:cover;border-radius:10px;flex-shrink:0">`
+          ? `<img alt="" src="${coUrl(pkg.cover_image)}" style="width:90px;height:90px;object-fit:cover;border-radius:10px;flex-shrink:0">`
           : `<div style="width:90px;height:90px;background:#eef0f4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0"><i class="bi bi-box-seam" aria-hidden="true"></i></div>`}
         <div style="flex:1">
           <div class="d-flex justify-content-between align-items-start">
             <div style="flex:1">
-              <div class="fw-800 mb-1">${pkg.name}</div>
-              <div class="small text-muted mb-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${pkg.destination || '—'} ${pkg.duration ? '· <i class="bi bi-stopwatch" aria-hidden="true"></i> ' + pkg.duration : ''}</div>
+              <div class="fw-800 mb-1">${coEsc(pkg.name)}</div>
+              <div class="small text-muted mb-2"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> ${coEsc(pkg.destination || '—')} ${pkg.duration ? '· <i class="bi bi-stopwatch" aria-hidden="true"></i> ' + pkg.duration : ''}</div>
             </div>
             <div style="text-align:left;flex-shrink:0;margin-left:10px">
               <div class="fw-800" style="color:var(--teal);font-size:1.1rem">${pkg.price ? 'OMR ' + parseFloat(pkg.price).toFixed(0) : '—'}</div>
             </div>
           </div>
-          ${pkg.description ? `<div class="small text-muted mb-2" style="line-height:1.5">${pkg.description.slice(0,140)}${pkg.description.length>140?'…':''}</div>` : ''}
-          ${pkg.includes ? `<div class="small mb-2"><span style="color:#0f7b6c;font-weight:600">يشمل:</span>${pkg.includes}</div>` : ''}
+          ${pkg.description ? `<div class="small text-muted mb-2" style="line-height:1.5">${coEsc(pkg.description.slice(0,140))}${pkg.description.length>140?'…':''}</div>` : ''}
+          ${pkg.includes ? `<div class="small mb-2"><span style="color:#0f7b6c;font-weight:600">يشمل:</span>${coEsc(pkg.includes)}</div>` : ''}
           ${(pkg.images||[]).length >1 ? `<div class="small text-muted mb-2"><i class="bi bi-camera-fill" aria-hidden="true"></i> ${pkg.images.length} صور</div>` : ''}
           <div class="d-flex gap-2">
             <button class="btn btn-sm btn-outline-secondary" data-act-click="editPackage__a0" data-a0="${pkg.id}"><i class="bi bi-pencil" aria-hidden="true"></i> تعديل</button>
@@ -880,11 +880,11 @@ function renderPkgVariants() {
         </div>
         <div class="col-md-3">
           <label class="form-label small mb-1">سعر للشخص (OMR)</label>
-          <input type="number" min="1" step="0.5" class="form-control form-control-sm" value="${v.priceAdult||''}" data-act-input="gdSetField" data-target="PKG_VARIANTS" data-i="${i}" data-field="priceAdult" data-cast="number">
+          <input type="number" min="1" step="0.5" class="form-control form-control-sm" value="${coEsc(v.priceAdult||'')}" data-act-input="gdSetField" data-target="PKG_VARIANTS" data-i="${i}" data-field="priceAdult" data-cast="number">
         </div>
         <div class="col-md-3">
           <label class="form-label small mb-1">شخص إضافي (OMR)</label>
-          <input type="number" min="0" step="0.5" class="form-control form-control-sm" value="${v.priceChild||''}" data-act-input="gdSetField" data-target="PKG_VARIANTS" data-i="${i}" data-field="priceChild" data-cast="number">
+          <input type="number" min="0" step="0.5" class="form-control form-control-sm" value="${coEsc(v.priceChild||'')}" data-act-input="gdSetField" data-target="PKG_VARIANTS" data-i="${i}" data-field="priceChild" data-cast="number">
         </div>
         <div class="col-md-2 text-end">
           <label class="form-check form-check-inline small" style="margin:0">
@@ -1212,7 +1212,7 @@ async function uploadCompanyPhoto(input) {
     if (d.success) {
       COMPANY.photo = d.photo;
       const logoEl = document.getElementById('companyLogo');
-      logoEl.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${d.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
+      logoEl.innerHTML = `<img alt="" loading="lazy" decoding="async" src="${coUrl(d.photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:14px">`;
       showToast(I18N.t('photo_change') + ' ✓', 'success');
     } else { showToast(d.message, 'danger'); }
   } catch { showToast('Upload failed.', 'danger'); }
@@ -1365,6 +1365,16 @@ function coBkDate(d){
 function coEsc(s){
   if (window.gdEsc) return window.gdEsc(s);
   return String(s == null ? '' : s).replace(/[&<>"']/g, c =>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+
+// Escape user content before it reaches innerHTML, and bound URLs to safe
+// schemes before they reach src/href. common-widgets.js loads at the end of
+// the page, so these fall back to their own copy rather than to a no-op.
+function coUrl(u){
+  if (window.gdSafeUrl) return window.gdSafeUrl(u);
+  const s = String(u == null ? '' : u).trim();
+  return /^(https?:\/\/|\/)/i.test(s) ? coEsc(s) : '';
 }
 
 function coRenderBookings(){
