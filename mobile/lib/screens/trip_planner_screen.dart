@@ -106,7 +106,9 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('خطّط رحلتك ✨')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        // Edge-to-edge: nothing sits between the list and the gesture bar.
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
         children: [
           const Text(
             'صِف رحلتك، وسيبني لك الذكاء الاصطناعي برنامجاً يوميّاً كاملاً مع أفضل المرشدين المرخّصين.',

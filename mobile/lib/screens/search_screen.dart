@@ -189,7 +189,9 @@ class _SearchScreenState extends State<SearchScreen> {
     return RefreshIndicator(
       onRefresh: _load, color: GdColors.teal,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        // Edge-to-edge: the last result must clear the gesture bar.
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
         itemCount: _guides.length,
         itemBuilder: (_, i) => GuideCard(
           guide: _guides[i],

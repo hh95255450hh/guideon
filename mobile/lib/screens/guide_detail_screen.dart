@@ -72,7 +72,9 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(g.fullName)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        // Edge-to-edge: nothing sits between the list and the gesture bar.
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
         children: [
           Center(
             child: ClipRRect(

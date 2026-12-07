@@ -51,7 +51,9 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('تسجيل الدخول')),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        // Edge-to-edge: keep the last field clear of the gesture bar.
+        padding: EdgeInsets.fromLTRB(
+            24, 24, 24, 24 + MediaQuery.of(context).padding.bottom),
         children: [
           const SizedBox(height: 12),
           const Icon(Icons.travel_explore, size: 56, color: GdColors.teal),

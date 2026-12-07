@@ -1,4 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Edge-to-edge: the status bar is transparent app-wide, so its icons have to
+/// be told to go light over our dark teal/navy AppBars — otherwise the clock
+/// and battery render dark-on-dark and vanish. `*ContrastEnforced: false`
+/// keeps Android 10+ from painting its own scrim behind the gesture bar.
+const _barsOverDarkAppBar = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light, // Android
+  statusBarBrightness: Brightness.dark, // iOS
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarContrastEnforced: false,
+  systemStatusBarContrastEnforced: false,
+);
 
 /// Guideon brand colors — mirror the web's CSS tokens (teal + navy + gold).
 class GdColors {
@@ -61,6 +76,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle: _barsOverDarkAppBar,
         titleTextStyle: TextStyle(
             fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
       ),
@@ -135,6 +151,7 @@ class AppTheme {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle: _barsOverDarkAppBar,
         titleTextStyle: TextStyle(
             fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
       ),

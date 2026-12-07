@@ -102,15 +102,23 @@ class _HomeShellState extends State<HomeShell> {
         if (!didPop) _handleBack();
       },
       child: Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          for (var i = 0; i < _tabUrls.length; i++)
-            if (_visited.contains(i))
-              WebTab(url: _tabUrls[i], onReady: (c) => _controllers[i] = c)
-            else
-              const SizedBox.shrink(),
-        ],
+      // Edge-to-edge: the window now reaches the status bar, so the web view
+      // has to be inset itself or guideon.om's header slides underneath the
+      // clock. `bottom: false` because the bottom nav below carries its own
+      // SafeArea — insetting twice would leave a white strip above it.
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        bottom: false,
+        child: IndexedStack(
+          index: _index,
+          children: [
+            for (var i = 0; i < _tabUrls.length; i++)
+              if (_visited.contains(i))
+                WebTab(url: _tabUrls[i], onReady: (c) => _controllers[i] = c)
+              else
+                const SizedBox.shrink(),
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

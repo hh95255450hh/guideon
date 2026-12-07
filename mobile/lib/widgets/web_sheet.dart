@@ -150,7 +150,13 @@ class _WebSheetState extends State<WebSheet> {
             if (context.mounted) Navigator.of(context).pop();
           }
         },
-        child: WebViewWidget(controller: _ctrl),
+        // Edge-to-edge: the AppBar covers the status bar, but nothing covers
+        // the gesture bar — without this the page's own footer and any fixed
+        // "pay" button sit underneath it.
+        child: SafeArea(
+          top: false,
+          child: WebViewWidget(controller: _ctrl),
+        ),
       ),
     );
   }

@@ -42,9 +42,27 @@ Future<void> main() async {
     };
 
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+    // ── Edge-to-edge (Android 15 / API 35) ────────────────────────────────
+    // Android 15 draws every app behind the status and navigation bars and
+    // ignores any attempt to colour them; an app that does not opt in gets a
+    // compatibility letterbox, and Play Console flags it ("the edge-to-edge
+    // feature may not be enabled for all your users"). Opting in explicitly
+    // makes the behaviour identical on Android 10–14 as well, so there is one
+    // layout to reason about instead of two: every screen pads itself from
+    // MediaQuery insets (SafeArea / AppBar) rather than trusting the window
+    // to have been inset for it.
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.dark,   // Android
+      statusBarBrightness: Brightness.light,      // iOS
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      // Android 10+ otherwise paints a translucent scrim behind the gesture
+      // bar, which reads as a grey band across our white bottom nav.
+      systemNavigationBarContrastEnforced: false,
+      systemStatusBarContrastEnforced: false,
     ));
 
     await Api.instance.init();

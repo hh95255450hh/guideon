@@ -98,7 +98,11 @@ class _BookingsScreenState extends State<BookingsScreen>
               )
             : null,
       ),
-      body: !auth.isLoggedIn ? _guest() : _content(isGuide),
+      // Edge-to-edge: the AppBar covers the status bar, the gesture bar is ours.
+      body: SafeArea(
+        top: false,
+        child: !auth.isLoggedIn ? _guest() : _content(isGuide),
+      ),
     );
   }
 

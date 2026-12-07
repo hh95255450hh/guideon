@@ -16,7 +16,11 @@ class AccountScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: GdColors.sand,
       appBar: AppBar(title: const Text('حسابي')),
-      body: auth.isLoggedIn ? _loggedIn(context, auth) : _guest(context),
+      // Edge-to-edge: the AppBar covers the status bar, the gesture bar is ours.
+      body: SafeArea(
+        top: false,
+        child: auth.isLoggedIn ? _loggedIn(context, auth) : _guest(context),
+      ),
     );
   }
 
