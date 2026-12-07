@@ -58,8 +58,15 @@ workflows:
         script: cd mobile && flutter packages pub get
       - name: Generate icons & splash
         script: cd mobile && dart run flutter_launcher_icons && dart run flutter_native_splash:create
+      # The offset is 140, not 100. Play production already holds versionCode
+      # 139 (1.1.0, July 2026), and Play refuses a bundle whose code it has
+      # seen before. This Codemagic project shows no build history at all, so
+      # PROJECT_BUILD_NUMBER restarts at 0 — the old +100 would have produced
+      # 100 and been rejected at upload. 140 is safe whether the counter is 0
+      # or kept: it can only ever land above 139, and it stays monotonic.
+      # Raise this floor again if a build is ever uploaded from elsewhere.
       - name: Build AAB
-        script: cd mobile && flutter build appbundle --release --build-number=$(($PROJECT_BUILD_NUMBER + 100))
+        script: cd mobile && flutter build appbundle --release --build-number=$(($PROJECT_BUILD_NUMBER + 140))
     artifacts:
       - mobile/build/app/outputs/bundle/release/*.aab
     # publishing:
