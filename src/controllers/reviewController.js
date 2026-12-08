@@ -104,7 +104,21 @@ exports.submitReview = async (req, res) => {
       touristPhoto: tourist?.photo || null,
       createdAt: new Date().toISOString(),
     };
-    await insertReviewSafe(review);
+    try {
+      await insertReviewSafe(review);
+    } catch (e) {
+      // Migration 058 puts a unique index on reviews."bookingId". The check
+      // above is a read-then-write, so two requests that arrive together both
+      // see "no review yet"; the index is what actually stops the second one.
+      // Answer it the same way as the check does rather than with a 500 — and
+      // return before the rating is recomputed, so one opinion is never
+      // counted twice in the provider's average.
+      if (e?.code === '23505' || /duplicate key|unique/i.test(String(e?.message))) {
+        return res.status(409).json({ success: false,
+          message: 'You have already reviewed this booking. · لقد قيّمت هذا الحجز بالفعل.' });
+      }
+      throw e;
+    }
 
     const guideReviews = await reviews.findAllByField('guideId', booking.guideId);
     const avg = avgRating(guideReviews);
