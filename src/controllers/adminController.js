@@ -1119,9 +1119,12 @@ exports.allTourists = async (req, res) => {
 // anyone deciding it should. An admin dialog is not a reason to relax the
 // house rule, so the fields below are named explicitly and nothing else
 // leaves the server.
+// Checked against the live `users` table before being written down: every
+// name here is a real column. `lastLoginAt` is not one, and a field that is
+// always absent renders as a permanently empty row — worse than no row.
 const DETAIL_FIELDS = [
   'id', 'fullName', 'email', 'phone', 'nationality', 'photo', 'userType',
-  'isVerified', 'isSuspended', 'createdAt', 'lastLoginAt', 'preferredLanguage',
+  'isVerified', 'isSuspended', 'createdAt', 'preferredLanguage',
 ];
 
 exports.userDetail = async (req, res) => {
@@ -1161,12 +1164,30 @@ exports.userDetail = async (req, res) => {
         reviews:   (theirReviews || []).length,
         totalPaid: Math.round(totalPaid * 1000) / 1000,
       },
-      bookings: list.slice(0, 50).map(b => ({
-        id: b.id, destination: b.destination, tourDate: b.tourDate,
-        status: b.status, isPaid: b.isPaid === true,
-        totalAmount: b.totalAmount, createdAt: b.createdAt,
-        guideName: b.guideName || null, touristName: b.touristName || null,
-      })),
+      bookings: await (async () => {
+        const page = list.slice(0, 50);
+        // `bookings` has no guideName/touristName column — allBookings builds
+        // those by joining users, and reading them off the raw row would have
+        // left the dialog's counterparty column blank on every line. Resolve
+        // the other side of each booking in ONE query, not one per row.
+        const otherIds = [...new Set(page
+          .map(b => (isProvider ? b.touristId : b.guideId))
+          .filter(Boolean))];
+        const rows = otherIds.length ? await users.findByIds(otherIds) : [];
+        const byId = Object.fromEntries((rows || []).map(u => [u.id, u]));
+        return page.map(b => {
+          const other = byId[isProvider ? b.touristId : b.guideId];
+          return {
+            id: b.id, destination: b.destination, tourDate: b.tourDate,
+            status: b.status, isPaid: b.isPaid === true,
+            totalAmount: b.totalAmount, createdAt: b.createdAt,
+            // Only the counterparty's name: this dialog does not need their
+            // contact details, and not sending them is cheaper than trusting
+            // the client not to show them.
+            otherName: other ? other.fullName : null,
+          };
+        });
+      })(),
       reviews: (theirReviews || []).slice(0, 20).map(r => ({
         reviewId: r.reviewId, rating: r.rating, comment: r.comment,
         createdAt: r.createdAt, bookingId: r.bookingId,

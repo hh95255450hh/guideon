@@ -51,6 +51,44 @@ test('the response is an explicit field list, not a whole row', () => {
     'the handler skipped publicUser — keep both layers');
 });
 
+test('the dialog names no column the database does not have', () => {
+  // Checked against production on 2026-12-21. A field that does not exist
+  // never throws — it renders as a permanently blank row or column, which
+  // reads as "this user has no such data" rather than as a mistake.
+  //   users    has no lastLoginAt
+  //   bookings has no guideName / touristName (allBookings builds those by
+  //            joining users; the raw rows carry only the ids)
+  const m = /const DETAIL_FIELDS = \[([\s\S]*?)\];/.exec(ctrl);
+  assert.ok(!/lastLoginAt/.test(m[1]), 'users has no lastLoginAt column');
+
+  const body = /exports\.userDetail = async \(req, res\) => \{[\s\S]*?\n\};/.exec(ctrl)[0];
+  assert.ok(!/b\.guideName|b\.touristName/.test(body),
+    'reading guideName/touristName off a raw booking row always yields undefined');
+  // The counterparty is resolved by joining users, in one query for the page.
+  assert.match(body, /users\.findByIds\(otherIds\)/);
+  assert.match(body, /otherName: other \? other\.fullName : null/);
+
+  const render = /function _udRender\(d\)\{[\s\S]*?\n\}/.exec(admin)[0];
+  assert.match(render, /E\(b\.otherName \|\| '—'\)/);
+  assert.ok(!/u\.lastLoginAt/.test(render), 'the dialog still renders lastLoginAt');
+});
+
+test('resolving booking counterparties does not fan out per row', () => {
+  // Scope by the next export rather than by a `\n};` match: the handler
+  // contains nested closures that close with `};` too.
+  const start = ctrl.indexOf('exports.userDetail');
+  const end   = ctrl.indexOf('exports.allCompanies');
+  assert.ok(start > 0 && end > start, 'userDetail moved — rescope this test');
+  const region = ctrl.slice(start, end);
+  // Exactly one findById: the subject of the dialog. Everyone else is loaded
+  // in one batched findByIds, like allBookings — a findById inside the map
+  // fanned out to hundreds of parallel calls at scale once before.
+  const singles = region.match(/users\.findById\(/g) || [];
+  assert.strictEqual(singles.length, 1,
+    `expected one findById (the user themselves), found ${singles.length}`);
+  assert.match(region, /users\.findByIds\(otherIds\)/);
+});
+
 test('only money that arrived is counted as paid', () => {
   const body = /exports\.userDetail = async \(req, res\) => \{[\s\S]*?\n\};/.exec(ctrl)[0];
   // A pending or cancelled booking carries a totalAmount too; summing those

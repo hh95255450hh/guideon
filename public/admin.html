@@ -1792,7 +1792,7 @@ function _udRender(d){
         return '<tr>'
           + '<td class="small">' + E(b.destination || '—') + '</td>'
           + '<td class="small">' + (b.tourDate ? fdate(b.tourDate) : '—') + '</td>'
-          + '<td class="small">' + E(b.guideName || b.touristName || '—') + '</td>'
+          + '<td class="small">' + E(b.otherName || '—') + '</td>'
           + '<td class="small text-nowrap">OMR ' + E(String(b.totalAmount == null ? '—' : b.totalAmount))
           + (b.isPaid ? ' <i class="bi bi-check-circle-fill text-success" title="مدفوع" aria-hidden="true"></i>' : '') + '</td>'
           + '<td><span class="chip ' + st[1] + '">' + E(st[0]) + '</span></td>'
@@ -1823,7 +1823,6 @@ function _udRender(d){
     +   kv('النوع', E(u.userType || '—'))
     +   kv('الحالة', chip)
     +   kv('مسجَّل منذ', u.createdAt ? fdate(u.createdAt) : '—')
-    +   kv('آخر دخول', u.lastLoginAt ? fdate(u.lastLoginAt) : '—')
     + '</div>'
     + '<div class="fw-700 mb-2" style="color:var(--teal,#0f7b6c)"><i class="bi bi-calendar-check" aria-hidden="true"></i> الحجوزات</div>'
     + '<div class="table-responsive mb-3"><table class="table table-sm align-middle mb-0"><tbody>' + bookingRows + '</tbody></table></div>'
