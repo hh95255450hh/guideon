@@ -70,6 +70,10 @@ router.patch('/companies/:id/verify', requirePermission('verify_companies'), adm
 router.patch('/users/:id/suspend',   requirePermission('suspend_users'), admin.suspendUser);
 router.patch('/users/:id/unsuspend', requirePermission('suspend_users'), admin.unsuspendUser);
 
+// Read-only profile dialog — the same power as seeing the user lists, so it
+// is gated by view_users, not by edit_users.
+router.get('/users/:id/detail',             requirePermission('view_users'),     admin.userDetail);
+
 // User editing
 router.get('/users/:id/packages',           requirePermission('edit_users'),     admin.userPackages);
 router.post('/users/:id/packages',          requirePermission('edit_users'),     admin.createUserPackage);

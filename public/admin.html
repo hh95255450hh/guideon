@@ -405,6 +405,23 @@ window.showToast = function (msg, type) {
     </div>
   </div>
 
+  <!-- Tourist / user detail dialog — tourists have no public profile page, so
+       this is the only place their full record can be read. -->
+  <div class="modal fade" id="userDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-person-vcard" aria-hidden="true"></i> <span id="userDetailTitle">تفاصيل المستخدم / User details</span></h5>
+          <button type="button" class="btn-close" data-act-click="closeUserDetail" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="userDetailBody" style="max-height:72vh;overflow-y:auto"></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-act-click="closeUserDetail" data-i18n="close_btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Edit guide / company profile modal -->
   <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -731,6 +748,8 @@ gdAction("filterGuides__a0_this", function (e, d) { filterGuides(d.a0, this); })
 gdAction("filterCompanies__a0_this", function (e, d) { filterCompanies(d.a0, this); });
 gdAction("filterTeams__a0_this", function (e, d) { filterTeams(d.a0, this); });
 gdAction("closeBookingDetail", function (e, d) { closeBookingDetail(); });
+gdAction("userDetail_row",     function (e, d) { e.preventDefault(); openUserDetail(d.id, d.name); });
+gdAction("closeUserDetail",    function (e, d) { closeUserDetail(); });
 gdAction("closeEditUser", function (e, d) { closeEditUser(); });
 gdAction("saveEditUser", function (e, d) { saveEditUser(); });
 gdAction("toggleStaffPerms", function (e, d) { toggleStaffPerms(); });
@@ -1618,7 +1637,7 @@ async function loadTourists() {
     const d = await r.json();
     document.getElementById('touristsTable').innerHTML = (d.tourists||[]).map(t=>`
       <tr id="tourist-row-${window.gdEsc(String(t.id))}">
-        <td class="fw-700">${window.gdEsc(t.fullName)}</td>
+        <td class="fw-700"><a href="#" data-act-click="userDetail_row" data-id="${window.gdEsc(String(t.id))}" data-name="${window.gdEsc(t.fullName)}" style="color:var(--teal,#0f7b6c);text-decoration:underline;cursor:pointer">${window.gdEsc(t.fullName)}</a></td>
         <td>${contactLinks(t)}</td>
         <td>${gdEsc(t.nationality||'—')}</td>
         <td class="small">${fdate(t.createdAt)}</td>
@@ -1704,6 +1723,113 @@ function viewBookingDetails(id) {
   else { modalEl.style.display='flex'; }
 }
 function closeBookingDetail(){ const m=document.getElementById('bookingDetailModal'); if(window.bootstrap&&bootstrap.Modal){const i=bootstrap.Modal.getInstance(m);if(i)i.hide();} m.style.display='none'; }
+
+// ── User detail dialog ────────────────────────────────────────
+// Guides and companies have a public profile to open; tourists do not, so
+// clicking their name here is the only way to see the whole record. Every
+// value below is rendered through gdEsc: all of it is user-supplied, and the
+// 2026-11-30 pentest found stored XSS in this very panel.
+function closeUserDetail(){
+  const m = document.getElementById('userDetailModal');
+  if (window.bootstrap && bootstrap.Modal) { const i = bootstrap.Modal.getInstance(m); if (i) i.hide(); }
+  m.style.display = 'none';
+}
+
+function _udOpen(){
+  const el = document.getElementById('userDetailModal');
+  if (window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(el).show();
+  else el.style.display = 'flex';
+}
+
+const UD_STATUS = {
+  completed: ['مكتمل', 'chip-verified'], confirmed: ['مؤكَّد', 'chip-verified'],
+  pending:   ['قيد الانتظار', 'chip-pending'], awaiting_payment: ['بانتظار الدفع', 'chip-pending'],
+  cancelled: ['ملغى', 'chip-suspended'], rejected: ['مرفوض', 'chip-suspended'],
+};
+
+async function openUserDetail(id, name){
+  document.getElementById('userDetailTitle').textContent = name || 'تفاصيل المستخدم';
+  document.getElementById('userDetailBody').innerHTML =
+    '<div class="text-center text-muted py-5"><i class="bi bi-hourglass-split" aria-hidden="true"></i> جارٍ التحميل…</div>';
+  _udOpen();
+  try {
+    const r = await fetch('/api/admin/users/' + encodeURIComponent(id) + '/detail', { credentials:'include' });
+    const d = await r.json();
+    if (!d.success) throw new Error(d.message || 'failed');
+    document.getElementById('userDetailBody').innerHTML = _udRender(d);
+  } catch (e) {
+    console.error('[admin] openUserDetail failed:', e);
+    document.getElementById('userDetailBody').innerHTML =
+      '<div class="text-center text-danger py-5">تعذّر تحميل تفاصيل المستخدم.'
+      + '<br><span class="text-muted small">Could not load this user\u2019s details.</span></div>';
+  }
+}
+
+function _udRender(d){
+  const u = d.user || {}, s = d.stats || {};
+  const E = window.gdEsc;
+  const kv = (k, v) => '<div class="d-flex justify-content-between py-1 border-bottom">'
+    + '<span class="text-muted small">' + k + '</span>'
+    + '<span class="small fw-600 text-end">' + (v || '—') + '</span></div>';
+  const stat = (n, label, icon) => '<div class="text-center px-2">'
+    + '<div class="fw-700" style="font-size:1.25rem;color:var(--teal,#0f7b6c)">' + n + '</div>'
+    + '<div class="text-muted small"><i class="bi bi-' + icon + '" aria-hidden="true"></i> ' + label + '</div></div>';
+
+  const mail  = u.email ? '<a href="mailto:' + E(u.email) + '">' + E(u.email) + '</a>' : '';
+  // tel: and wa.me take digits only — a crafted phone must not become markup
+  // or a second attribute.
+  const digits = String(u.phone || '').replace(/[^\d+]/g, '');
+  const phone = digits ? '<a href="tel:' + E(digits) + '">' + E(u.phone) + '</a>'
+    + ' · <a href="https://wa.me/' + E(digits.replace(/\D/g, '')) + '" target="_blank" rel="noopener" style="color:#25D366;font-weight:600">WhatsApp</a>' : '';
+
+  const chip = u.isSuspended
+    ? '<span class="chip chip-suspended">موقوف</span>'
+    : '<span class="chip chip-verified">نشط</span>';
+
+  const bookingRows = (d.bookings || []).length
+    ? (d.bookings).map(b => {
+        const st = UD_STATUS[b.status] || [b.status || '—', 'chip-pending'];
+        return '<tr>'
+          + '<td class="small">' + E(b.destination || '—') + '</td>'
+          + '<td class="small">' + (b.tourDate ? fdate(b.tourDate) : '—') + '</td>'
+          + '<td class="small">' + E(b.guideName || b.touristName || '—') + '</td>'
+          + '<td class="small text-nowrap">OMR ' + E(String(b.totalAmount == null ? '—' : b.totalAmount))
+          + (b.isPaid ? ' <i class="bi bi-check-circle-fill text-success" title="مدفوع" aria-hidden="true"></i>' : '') + '</td>'
+          + '<td><span class="chip ' + st[1] + '">' + E(st[0]) + '</span></td>'
+          + '</tr>';
+      }).join('')
+    : '<tr><td colspan="5" class="text-center text-muted py-3">لا حجوزات</td></tr>';
+
+  const reviewRows = (d.reviews || []).length
+    ? (d.reviews).map(r => '<div class="border-bottom py-2">'
+        + '<div class="small fw-600">' + E('★'.repeat(Math.max(0, Math.min(5, parseInt(r.rating) || 0))))
+        + ' <span class="text-muted">' + (r.createdAt ? fdate(r.createdAt) : '') + '</span></div>'
+        + '<div class="small text-muted">' + E(r.comment || '—') + '</div></div>').join('')
+    : '<div class="text-muted small py-2">لا مراجعات</div>';
+
+  return ''
+    + '<div class="d-flex flex-wrap justify-content-around py-3 mb-3" style="background:var(--sand,#f4f7fa);border-radius:12px">'
+    +   stat(s.bookings || 0, 'حجوزات', 'calendar-check')
+    +   stat(s.completed || 0, 'مكتملة', 'check2-circle')
+    +   stat(s.cancelled || 0, 'ملغاة', 'x-circle')
+    +   stat(s.reviews || 0, 'مراجعات', 'star')
+    +   stat('OMR ' + (s.totalPaid || 0), 'مدفوع', 'cash-coin')
+    + '</div>'
+    + '<div class="mb-3">'
+    +   kv('الاسم', E(u.fullName || '—'))
+    +   kv('البريد', mail)
+    +   kv('الهاتف', phone)
+    +   kv('الجنسية', E(u.nationality || '—'))
+    +   kv('النوع', E(u.userType || '—'))
+    +   kv('الحالة', chip)
+    +   kv('مسجَّل منذ', u.createdAt ? fdate(u.createdAt) : '—')
+    +   kv('آخر دخول', u.lastLoginAt ? fdate(u.lastLoginAt) : '—')
+    + '</div>'
+    + '<div class="fw-700 mb-2" style="color:var(--teal,#0f7b6c)"><i class="bi bi-calendar-check" aria-hidden="true"></i> الحجوزات</div>'
+    + '<div class="table-responsive mb-3"><table class="table table-sm align-middle mb-0"><tbody>' + bookingRows + '</tbody></table></div>'
+    + '<div class="fw-700 mb-2" style="color:var(--teal,#0f7b6c)"><i class="bi bi-star" aria-hidden="true"></i> المراجعات</div>'
+    + reviewRows;
+}
 
 // ── Admin edit of guide / company profiles ────────────────────
 // Field spec per user type. `t` = input type; csv arrays are joined for

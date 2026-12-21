@@ -1110,6 +1110,74 @@ exports.allTourists = async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ success: false, message: 'Server error.' }); }
 };
 
+// GET /api/admin/users/:id/detail — everything the admin panel's user dialog
+// shows about one account: the profile, their bookings, the reviews they
+// wrote, and a few totals.
+//
+// publicUser() already drops the auth secrets, but it is a deny-list over a
+// whole row: a column added to `users` later lands in this response without
+// anyone deciding it should. An admin dialog is not a reason to relax the
+// house rule, so the fields below are named explicitly and nothing else
+// leaves the server.
+const DETAIL_FIELDS = [
+  'id', 'fullName', 'email', 'phone', 'nationality', 'photo', 'userType',
+  'isVerified', 'isSuspended', 'createdAt', 'lastLoginAt', 'preferredLanguage',
+];
+
+exports.userDetail = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const user = await users.findById(id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found. · لم يتم العثور على المستخدم.' });
+
+    const safe = publicUser(user);
+    const profile = {};
+    for (const f of DETAIL_FIELDS) if (safe[f] !== undefined) profile[f] = safe[f];
+
+    // A tourist's bookings are keyed by touristId; a provider's by guideId.
+    // Reading the wrong one silently shows an empty history, so pick by type.
+    const isProvider = user.userType === 'guide' || user.userType === 'company';
+    const [theirBookings, theirReviews] = await Promise.all([
+      bookings.findAllByField(isProvider ? 'guideId' : 'touristId', id),
+      reviews.findAllByField(isProvider ? 'guideId' : 'touristId', id),
+    ]);
+
+    const list = (theirBookings || []).slice().sort(
+      (a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+    // Only money that actually arrived counts as spent. A pending or
+    // cancelled booking carries a totalAmount too, and adding those would
+    // report a figure the platform never received.
+    const paid = list.filter(b => b.isPaid === true);
+    const totalPaid = paid.reduce((s, b) => s + (parseFloat(b.totalAmount) || 0), 0);
+
+    res.json({
+      success: true,
+      user: profile,
+      stats: {
+        bookings:  list.length,
+        completed: list.filter(b => b.status === 'completed').length,
+        cancelled: list.filter(b => b.status === 'cancelled').length,
+        reviews:   (theirReviews || []).length,
+        totalPaid: Math.round(totalPaid * 1000) / 1000,
+      },
+      bookings: list.slice(0, 50).map(b => ({
+        id: b.id, destination: b.destination, tourDate: b.tourDate,
+        status: b.status, isPaid: b.isPaid === true,
+        totalAmount: b.totalAmount, createdAt: b.createdAt,
+        guideName: b.guideName || null, touristName: b.touristName || null,
+      })),
+      reviews: (theirReviews || []).slice(0, 20).map(r => ({
+        reviewId: r.reviewId, rating: r.rating, comment: r.comment,
+        createdAt: r.createdAt, bookingId: r.bookingId,
+      })),
+    });
+  } catch (err) {
+    console.error('[admin] userDetail failed:', err);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+};
+
 exports.allCompanies = async (req, res) => {
   try {
     const p = await userPage(req, { userType: 'company' });
