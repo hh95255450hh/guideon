@@ -781,11 +781,35 @@ function doLogout() {
 // ── Tab switch ───────────────────────────────────────────────
 let ACTIVE_TAB = 'pending';
 const TABS = ['activity','pending','guides','companies','teams','tourists','bookings','admins','staff','messages','chatmod','content','broadcast','analytics','audit','export'];
+// Every admin table ships a static "Loading…" row and replaces it once its
+// data arrives. Each loader used to end in `} catch {}`, so any failure —
+// an expired session, a 502, a render-time throw — left that placeholder on
+// screen for good. "Loading…" forever reads as "still working", not "this
+// broke": the same trap as a query that swallows its error and answers with
+// an empty list, which CLAUDE.md already warns about on the server side.
+function tableLoadFailed(tableId, cols, err) {
+  console.error('[admin] ' + tableId + ' failed to load:', err);
+  const el = document.getElementById(tableId);
+  if (!el) return;
+  el.innerHTML = '<tr><td colspan="' + cols + '" class="text-center text-danger py-4">'
+    + 'تعذّر تحميل البيانات. حدِّث الصفحة، وإن تكرّر فسجّل الخروج والدخول.'
+    + '<br><span class="text-muted small">Could not load this list. Refresh the page; if it persists, sign out and back in.</span>'
+    + '</td></tr>';
+}
+
+// `btn` is optional: pass it when the user clicked a tab, leave it out when
+// code opens a tab on their behalf. It used to be required and unguarded, and
+// callers looked the button up with `.admin-tab[onclick*="'tourists'"]` — a
+// selector that stopped matching anything when the tabs moved from inline
+// onclick to data-act-click for CSP. The lookup returned null, and the
+// `btn.classList` below threw BEFORE the loader at the bottom ever ran: the
+// panel switched and then sat on its static "Loading…" placeholder forever.
 function showTab(name, btn) {
   ACTIVE_TAB = name;
   TABS.forEach(t =>document.getElementById('tab-'+t).classList.toggle('d-none', t !== name));
   document.querySelectorAll('.admin-tab').forEach(b =>b.classList.remove('active'));
-  btn.classList.add('active');
+  const tabBtn = btn || document.querySelector('.admin-tab[data-a0="' + name + '"]');
+  if (tabBtn) tabBtn.classList.add('active');
   if      (name==='activity')  loadActivity();
   else if (name==='guides')    loadGuides();
   else if (name==='companies') loadCompanies();
@@ -861,8 +885,7 @@ function actorLinkHtml(ev) {
 
 // Tourists have no public profile — open the Tourists tab and highlight their row.
 function goToTourist(id) {
-  const btn = document.querySelector(".admin-tab[onclick*=\"'tourists'\"]");
-  showTab('tourists', btn);
+  showTab('tourists');
   let tries = 0;
   const t = setInterval(() =>{
     const row = document.getElementById('tourist-row-' + id);
@@ -1390,7 +1413,7 @@ async function loadGuides() {
     const d = await r.json();
     ALL_GUIDES = d.guides || [];
     renderGuides();
-  } catch {}
+  } catch (e) { tableLoadFailed('guidesTable', 8, e); }
 }
 function filterGuides(f, btn) {
   GUIDE_FILTER = f;
@@ -1467,7 +1490,7 @@ async function loadCompanies() {
     const d = await r.json();
     ALL_COMPANIES = d.companies || [];
     renderCompanies();
-  } catch {}
+  } catch (e) { tableLoadFailed('companiesTable', 8, e); }
 }
 function filterCompanies(f, btn) {
   COMPANY_FILTER = f;
@@ -1541,7 +1564,7 @@ async function loadTeams() {
     const d = await r.json();
     ALL_TEAMS = d.teams || [];
     renderTeams();
-  } catch {}
+  } catch (e) { tableLoadFailed('teamsTable', 7, e); }
 }
 function filterTeams(f, btn) {
   TEAM_FILTER = f;
@@ -1606,7 +1629,7 @@ async function loadTourists() {
           <button class="btn btn-sm btn-outline-danger py-0 px-2" data-act-click="deleteUser_row" data-id="${t.id}" data-name="${gdEsc(t.fullName)}" title="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
         </td>
       </tr>`).join('') || `<tr><td colspan="6" class="text-center text-muted py-4">${I18N.t('no_tourists_found')}</td></tr>`;
-  } catch {}
+  } catch (e) { tableLoadFailed('touristsTable', 6, e); }
 }
 
 // ── Bookings ──────────────────────────────────────────────────
@@ -1634,7 +1657,7 @@ async function loadAllBookings() {
           ${b.status==='completed'?`<span style="color:#0f7b6c;font-weight:700;font-size:13px;"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> ${I18N.t('trip_completed')||'تم إنهاء الرحلة'}</span>`:''}
         </td>
       </tr>`).join('') || `<tr><td colspan="8" class="text-center text-muted py-4">${I18N.t('no_bookings_found')}</td></tr>`;
-  } catch {}
+  } catch (e) { tableLoadFailed('bookingsTable', 8, e); }
 }
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2063,8 +2086,7 @@ function contactLinks(u){
 }
 // Open a direct conversation with any user straight from their table row.
 function messageUser(id,name){
-  const btn=document.querySelector('.admin-tab[onclick*="\'messages\'"]');
-  if(btn) showTab('messages',btn);
+  showTab('messages');
   // Wait for the messages tab + conversation list to render, then open the thread.
   setTimeout(()=>adminOpenThread(id,name),250);
 }
