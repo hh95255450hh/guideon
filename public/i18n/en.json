@@ -1153,5 +1153,12 @@
   "hp_remove_video": "Remove video",
   "hp_media_hint": "Image 1920×500px, or a short muted video (≤50 MB)",
   "hp_uploading": "Uploading video…",
-  "hp_video_uploaded": "Video uploaded"
+  "hp_video_uploaded": "Video uploaded",
+  "hiw_hb_title": "The Guideon Handbook",
+  "hiw_hb_desc": "A step-by-step guide to the platform, Arabic and English side by side on every page, with screenshots of each screen in both languages.",
+  "hiw_hb_full": "Complete handbook",
+  "hiw_hb_full_meta": "40 pages",
+  "hiw_hb_tourist": "For travellers",
+  "hiw_hb_provider": "For guides & companies",
+  "hiw_hb_note": "PDF · opens in a new tab · free to download and share."
 }
