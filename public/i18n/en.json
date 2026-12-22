@@ -1160,5 +1160,7 @@
   "hiw_hb_full_meta": "40 pages",
   "hiw_hb_tourist": "For travellers",
   "hiw_hb_provider": "For guides & companies",
-  "hiw_hb_note": "PDF · opens in a new tab · free to download and share."
+  "hiw_hb_note": "PDF · opens in a new tab · free to download and share.",
+  "hiw_hb_mobile": "For guides · phone edition",
+  "hiw_hb_mobile_meta": "Arabic"
 }
