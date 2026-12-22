@@ -25,9 +25,27 @@ const BOOKS = {
     arTitle: 'دليل السائح',             arSub: 'ابحث، احجز، استمتع — خطوة بخطوة',
     enTitle: 'Traveller\'s Handbook',   enSub: 'Search, book, enjoy — step by step' },
 };
+BOOKS.combined = { out: 'guideon-handbook-full.pdf',
+  arTitle: 'دليل Guideon الكامل',   arSub: 'للمزوّد وللسائح — في ملف واحد',
+  enTitle: 'The Complete Guideon Handbook', enSub: 'For providers and travellers — in one file',
+  // One cover and one table of contents rather than two books stapled
+  // together: a merged PDF with two covers reads as two documents that
+  // happen to share a file.
+  parts: [
+    { file: './content',
+      ar: 'الجزء الأول · للمرشد والشركة', en: 'Part One · For guides and companies',
+      arSub: 'تسجيل الرحلات وإدارة الحجوزات', enSub: 'Registering tours and managing bookings' },
+    { file: './content-tourist',
+      ar: 'الجزء الثاني · للسائح', en: 'Part Two · For travellers',
+      arSub: 'ابحث، احجز، استمتع', enSub: 'Search, book, enjoy' },
+  ] };
+
 const BOOK_KEY = process.argv.find(a => BOOKS[a]) || 'provider';
 const BOOK     = BOOKS[BOOK_KEY];
-const SECTIONS = require(BOOK.file);
+// A divider entry is a part title page, not a content section.
+const SECTIONS = BOOK.parts
+  ? BOOK.parts.flatMap(pt => [{ divider: pt }, ...require(pt.file)])
+  : require(BOOK.file);
 
 const HERE = __dirname;
 const ROOT = path.join(HERE, '..', '..');
@@ -101,6 +119,17 @@ function column(c, lang) {
 }
 
 function page(sec, i) {
+  if (sec.divider) {
+    const d = sec.divider;
+    return `<section class="pg part">
+      <div class="part-inner">
+        <div class="part-rule"></div>
+        <h2 dir="rtl">${esc(d.ar)}</h2><p dir="rtl">${esc(d.arSub)}</p>
+        <h2 dir="ltr">${esc(d.en)}</h2><p dir="ltr">${esc(d.enSub)}</p>
+        <div class="part-rule"></div>
+      </div>
+    </section>`;
+  }
   const img = shotFor(sec.shot, 'en');
   const imgAr = shotFor(sec.shot, 'ar');
   // Both languages exist for every shot, so show each column its own: an
@@ -121,10 +150,17 @@ function page(sec, i) {
 }
 
 function cover() {
-  const toc = SECTIONS.map((s, i) =>
-    `<tr><td class="n">${i + 1}</td><td dir="rtl">${esc(s.ar.h.replace(/^\d+\s·\s/, ''))}</td>
-         <td dir="ltr">${esc(s.en.h.replace(/^\d+\s·\s/, ''))}</td></tr>`).join('');
-  return `<section class="pg cover">
+  let n = 0;
+  const toc = SECTIONS.map(s => {
+    if (s.divider) return `<tr class="part-row"><td></td>
+      <td dir="rtl">${esc(s.divider.ar)}</td><td dir="ltr">${esc(s.divider.en)}</td></tr>`;
+    n++;
+    return `<tr><td class="n">${n}</td><td dir="rtl">${esc(s.ar.h.replace(/^\d+\s·\s/, ''))}</td>
+         <td dir="ltr">${esc(s.en.h.replace(/^\d+\s·\s/, ''))}</td></tr>`;
+  }).join('');
+  // Both parts' contents on one page needs tighter rows.
+  const dense = BOOK.parts ? ' dense' : '';
+  return `<section class="pg cover${dense}">
     ${LOGO ? `<img class="logo" src="${LOGO}">` : '<div class="wordmark">GUIDEON</div>'}
     <h1 dir="rtl">${BOOK.arTitle}<br><small>${BOOK.arSub}</small></h1>
     <h1 dir="ltr">${BOOK.enTitle}<br><small>${BOOK.enSub}</small></h1>
@@ -213,6 +249,24 @@ table.toc { width:86%; border-collapse:collapse; font-size:7.6pt; }
 table.toc td { padding:1.15mm 2mm; border-bottom:1px solid rgba(255,255,255,.14);
                color:#dce8f5; vertical-align:top; }
 table.toc td.n { width:7mm; color:#c9a84a; font-weight:800; }
+/* .pg is a column flexbox, so the title block needs margin:auto on both
+   ends to sit in the optical centre rather than drifting to the bottom. */
+.pg.part { background:linear-gradient(150deg,#0f1c3e,#0f7b6c); color:#fff;
+           text-align:center; justify-content:center; }
+.pg.part .part-inner { width:100%; margin:auto 0; }
+.pg.part h2 { color:#fff; font-size:15pt; margin:0 0 1.5mm; font-weight:800; }
+.pg.part p  { color:#a9d8d0; font-size:9pt; margin:0 0 9mm; }
+.pg.part p:last-of-type { margin-bottom:0; }
+.pg.part .part-rule { width:30mm; height:2px; background:#c9a84a; margin:0 auto 9mm; }
+.pg.part .part-rule:last-child { margin:9mm auto 0; }
+table.toc tr.part-row td { color:#c9a84a; font-weight:800; padding-top:3mm;
+  border-bottom:1px solid rgba(201,168,74,.5); }
+.cover.dense table.toc { font-size:6.5pt; }
+.cover.dense table.toc td { padding:.62mm 2mm; }
+.cover.dense .logo { height:16mm; margin-bottom:5mm; }
+.cover.dense h1 { font-size:14pt; margin-bottom:2mm; }
+.cover.dense { padding-top:14mm; }
+
 .cover-foot { position:absolute; bottom:11mm; left:0; right:0;
               font-size:7pt; color:#a9d8d0; line-height:1.7; }
 `;

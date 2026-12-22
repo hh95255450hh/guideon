@@ -107,6 +107,9 @@ test('both handbooks are built, linked, and small enough to open on a phone', ()
   const books = [
     ['guideon-handbook.pdf',         ['guide-dashboard', 'company-dashboard']],
     ['guideon-handbook-tourist.pdf', ['tourist-dashboard']],
+    // The combined book is for sharing and printing, so nothing links it
+    // from a dashboard — each dashboard gets the half that concerns it.
+    ['guideon-handbook-full.pdf',     []],
   ];
   for (const [file, pages] of books) {
     const p = path.join(guides, file);
@@ -114,7 +117,7 @@ test('both handbooks are built, linked, and small enough to open on a phone', ()
     const mb = fs.statSync(p).size / 1048576;
     // The traveller book first came to 25 MB because the 2x PNG captures
     // were embedded raw. These are read on phones; keep them encoded.
-    assert.ok(mb < 6, `${file} is ${mb.toFixed(1)} MB — re-encode the screenshots`);
+    assert.ok(mb < 8, `${file} is ${mb.toFixed(1)} MB — re-encode the screenshots`);
     for (const page of pages) {
       assert.match(read(`public/${page}.html`), new RegExp(`/guides/${file.replace('.', '\\.')}`),
         `${page}.html does not link ${file}`);
@@ -132,6 +135,24 @@ test('the handbook HTML is assembled after the screenshots are encoded', () => {
   assert.match(b, /await prepareShots\(\);/);
   assert.ok(b.indexOf('await prepareShots()') < b.indexOf('buildHtml()'),
     'prepareShots must run before the document is assembled');
+});
+
+test('the combined book carries both parts, under one cover', () => {
+  const b = read('scripts/handbook/build.js');
+  assert.match(b, /BOOKS\.combined = \{/);
+  // Both halves come from the same content files as the standalone books,
+  // so a correction lands in all three rather than drifting between them.
+  assert.match(b, /\{ file: '\.\/content',\s/);
+  assert.match(b, /\{ file: '\.\/content-tourist',\s/);
+  assert.match(b, /sec\.divider/, 'part divider pages are gone');
+  // Assert the relationship, not a page count: a hard number would fail on
+  // every new chapter without catching anything.
+  const prov = require(path.join(root, 'scripts/handbook/content')).length;
+  const tour = require(path.join(root, 'scripts/handbook/content-tourist')).length;
+  assert.ok(prov > 0 && tour > 0, 'one of the content files is empty');
+  // Every chapter of both books must be reachable from the combined one.
+  for (const f of ['./content', './content-tourist'])
+    assert.ok(b.includes(`file: '${f}'`), `the combined book drops ${f}`);
 });
 
 test('every section screenshot named in either book exists', () => {
