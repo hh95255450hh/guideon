@@ -199,3 +199,13 @@ I18N.ready = new Promise((res) => { _markReady = res; });
 document.addEventListener('DOMContentLoaded', () => {
   Promise.resolve(I18N.init()).finally(() => _markReady());
 });
+
+// A top-level `const` in a classic script lives in script scope, NOT on
+// window — so `window.I18N` was undefined everywhere, and every guard written
+// as `if (window.I18N && window.I18N.ready) await window.I18N.ready;` was
+// silently falsy and awaited nothing. guide-profile.html and
+// tour-package.html both carry that guard against the exact bug the ready
+// promise was added for ("the guide profile badges showed
+// 'mot_pending_short' in Arabic"), and neither was actually protected.
+// Publishing the object fixes all of them at once.
+window.I18N = I18N;
