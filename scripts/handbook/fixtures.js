@@ -68,7 +68,14 @@ const PACKAGES = [
     isPublished: true, isFeatured: false,
     discountPercent: 0,
     rating: 4.9, totalReviews: 12, totalBookings: 31,
-    images: [], cover_image: '',
+    images: ['/img/landmarks/dakhiliyah-nizwa-fort.webp',
+             '/img/landmarks/dakhiliyah-nizwa-souq.webp'],
+    cover_image: '/img/landmarks/dakhiliyah-nizwa-fort.webp',
+    highlights: ['Guided walk inside the fort', 'The old souq at its busiest', 'Omani coffee and dates'],
+    itinerary: [{ time: '09:00', activity: 'Meet at the fort gate' },
+                { time: '09:30', activity: 'Fort tour and the round tower' },
+                { time: '11:00', activity: 'Traditional souq' },
+                { time: '12:30', activity: 'Omani coffee, then finish' }],
     createdAt: '2026-04-10T07:00:00.000Z',
   },
   {
@@ -91,10 +98,14 @@ const PACKAGES = [
     isPublished: false, isFeatured: false,   // shows the Draft chip
     discountPercent: 10, offerLabel: 'Early bird',
     rating: 0, totalReviews: 0, totalBookings: 0,
-    images: [], cover_image: '',
+    images: ['/img/landmarks/dakhiliyah-jebel-akhdar-sayq.webp'],
+    cover_image: '/img/landmarks/dakhiliyah-jebel-akhdar-sayq.webp',
+    highlights: ['Sunset over the terraces', 'Rose-water village walk'],
     createdAt: '2026-11-28T07:00:00.000Z',
   },
 ];
+
+const PUBLIC_PACKAGES = PACKAGES.filter(p => p.isPublished);
 
 const BOOKINGS = [
   {
@@ -179,7 +190,11 @@ const ANALYTICS = {
 const ROUTES = {
   '/api/auth/me':                 { success: true, user: GUIDE },
   '/api/packages/mine':           { success: true, packages: PACKAGES },
-  '/api/packages':                { success: true, packages: PACKAGES },
+  '/api/packages':                { success: true, packages: PUBLIC_PACKAGES },
+  '/api/guides':                  { success: true, guides: [GUIDE], total: 1 },
+  '/api/trips/mine':              { success: true, trips: [] },
+  '/api/trips':                   { success: true, trips: [] },
+  '/api/views':                   { success: true },
   '/api/bookings/guide':          { success: true, bookings: BOOKINGS },
   '/api/bookings/mine':           { success: true, bookings: BOOKINGS },
   '/api/guides/me/earnings':      EARNINGS,
@@ -204,10 +219,23 @@ const ROUTES = {
 let ROLE = 'guide';
 function setRole(r) { ROLE = r; }
 
+// Routes carrying an id in the path. A prefix match alone would answer
+// /api/packages/pkg-001 with the LIST shape and the page would render an
+// empty tour, so these are matched before the prefix table.
+const BY_ID = [
+  [/^\/api\/packages\/[^/]+$/,      () => ({ success: true, package: PUBLIC_PACKAGES[0], pkg: PUBLIC_PACKAGES[0] })],
+  [/^\/api\/guides\/[^/]+$/,        () => ({ success: true, guide: GUIDE, user: GUIDE })],
+  [/^\/api\/reviews\/package\/.+$/, () => ({ success: true, reviews: REVIEWS })],
+  [/^\/api\/ai\/reviews-summary\/.+$/, () => ({ success: true,
+     summary: 'Travellers consistently praise the depth of the history and the punctuality.' })],
+  [/^\/api\/messages\/thread\/.+$/, () => ({ success: true, messages: [] })],
+];
+
 function fixtureFor(pathname) {
   if (pathname.startsWith('/api/auth/me')) {
     return { success: true, user: ROLE === 'tourist' ? TOURIST : GUIDE };
   }
+  for (const [re, fn] of BY_ID) if (re.test(pathname)) return fn();
   const hit = Object.keys(ROUTES)
     .filter(k => pathname.startsWith(k))
     .sort((a, b) => b.length - a.length)[0];

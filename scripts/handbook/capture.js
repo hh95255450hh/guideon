@@ -187,6 +187,16 @@ function plan(base, lang) {
     // The tourist's side, so a provider knows what their customer sees.
     shot('tourist-dashboard', '/tourist-dashboard.html', { delay: 1800, role: 'tourist' }),
 
+    // ── The traveller's path, for the tourist handbook ──
+    shot('guide-profile', '/guide-profile.html?id=gd-sample-01', { delay: 2200, role: 'tourist' }),
+    shot('tour-page',     '/tour-package.html?id=pkg-sample-001', { delay: 2400, role: 'tourist' }),
+    shot('tour-page-full','/tour-package.html?id=pkg-sample-001', { delay: 2400, role: 'tourist', full: true }),
+    shot('plan-trip',     '/plan-trip.html',     { delay: 1800, role: 'tourist' }),
+    // The wishlist reads its ids from localStorage, not from an endpoint.
+    shot('wishlist',      '/wishlist.html',      { delay: 1800, role: 'tourist',
+      pre: () => localStorage.setItem('gd_wishlist', JSON.stringify(['gd-sample-01'])) }),
+    shot('how-it-works-top', '/how-it-works.html', { delay: 1200 }),
+
     // Phone, for the mobile-app chapter.
     shot('home-mobile',    '/',             { mobile: true, delay: 1500 }),
     shot('explore-mobile', '/explore.html', { mobile: true, delay: 2200 }),

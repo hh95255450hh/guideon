@@ -101,3 +101,48 @@ test('the handbook screenshots come from the real pages, not redrawn mockups', (
   assert.match(fx, /function setRole\(r\)/);
   assert.match(cap, /role: 'tourist'/);
 });
+
+test('both handbooks are built, linked, and small enough to open on a phone', () => {
+  const guides = path.join(root, 'public', 'guides');
+  const books = [
+    ['guideon-handbook.pdf',         ['guide-dashboard', 'company-dashboard']],
+    ['guideon-handbook-tourist.pdf', ['tourist-dashboard']],
+  ];
+  for (const [file, pages] of books) {
+    const p = path.join(guides, file);
+    assert.ok(fs.existsSync(p), `${file} is missing — run scripts/handbook/build.js`);
+    const mb = fs.statSync(p).size / 1048576;
+    // The traveller book first came to 25 MB because the 2x PNG captures
+    // were embedded raw. These are read on phones; keep them encoded.
+    assert.ok(mb < 6, `${file} is ${mb.toFixed(1)} MB — re-encode the screenshots`);
+    for (const page of pages) {
+      assert.match(read(`public/${page}.html`), new RegExp(`/guides/${file.replace('.', '\\.')}`),
+        `${page}.html does not link ${file}`);
+    }
+  }
+});
+
+test('the handbook HTML is assembled after the screenshots are encoded', () => {
+  // The document used to be built at module load, before the encoder had
+  // filled its cache, so every shotFor() returned '' and a book shipped
+  // with no pictures at all — while still reporting a plausible size.
+  const b = read('scripts/handbook/build.js');
+  assert.match(b, /const buildHtml = \(\) =>/,
+    'the document is a top-level constant again; it will be built before prepareShots()');
+  assert.match(b, /await prepareShots\(\);/);
+  assert.ok(b.indexOf('await prepareShots()') < b.indexOf('buildHtml()'),
+    'prepareShots must run before the document is assembled');
+});
+
+test('every section screenshot named in either book exists', () => {
+  const shots = path.join(root, 'scripts', 'handbook', 'shots');
+  for (const book of ['content', 'content-tourist']) {
+    for (const sec of require(path.join(root, 'scripts', 'handbook', book))) {
+      if (!sec.shot) continue;
+      for (const lang of ['ar', 'en']) {
+        assert.ok(fs.existsSync(path.join(shots, `${sec.shot}-${lang}.png`)),
+          `${book}: section "${sec.id}" wants ${sec.shot}-${lang}.png, which is not captured`);
+      }
+    }
+  }
+});

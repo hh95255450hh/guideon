@@ -14,12 +14,25 @@
 const fs   = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
-const SECTIONS  = require('./content');
+const sharp     = require('sharp');
+// Two books share this renderer: the provider handbook and the traveller
+// one. Keeping one renderer means a layout fix lands in both.
+const BOOKS = {
+  provider: { file: './content',         out: 'guideon-handbook.pdf',
+    arTitle: 'دليل استخدام المنصّة',   arSub: 'تسجيل الرحلات خطوة بخطوة',
+    enTitle: 'Platform Handbook',       enSub: 'Registering tours, step by step' },
+  tourist:  { file: './content-tourist', out: 'guideon-handbook-tourist.pdf',
+    arTitle: 'دليل السائح',             arSub: 'ابحث، احجز، استمتع — خطوة بخطوة',
+    enTitle: 'Traveller\'s Handbook',   enSub: 'Search, book, enjoy — step by step' },
+};
+const BOOK_KEY = process.argv.find(a => BOOKS[a]) || 'provider';
+const BOOK     = BOOKS[BOOK_KEY];
+const SECTIONS = require(BOOK.file);
 
 const HERE = __dirname;
 const ROOT = path.join(HERE, '..', '..');
 const SHOTS = path.join(HERE, 'shots');
-const OUT   = path.join(ROOT, 'public', 'guides', 'guideon-handbook.pdf');
+const OUT   = path.join(ROOT, 'public', 'guides', BOOK.out);
 
 const b64 = (p, mime) => fs.existsSync(p)
   ? `data:${mime};base64,${fs.readFileSync(p).toString('base64')}` : '';
@@ -29,12 +42,32 @@ const ICON_FONT = b64(
   path.join(ROOT, 'public', 'vendor', 'bootstrap-icons', 'fonts', 'bootstrap-icons.woff2'),
   'font/woff2');
 
-/** A screenshot, preferring the language asked for, falling back to the other. */
+/**
+ * A screenshot, preferring the language asked for, falling back to the other.
+ *
+ * Embedded as JPEG, not PNG. The captures are 2x-scaled PNGs and the
+ * traveller book came to 25 MB that way — a file people are asked to open on
+ * a phone. 1500px wide at quality 80 is still far more detail than A4 can
+ * print, and the encoding is cached so a rebuild does not redo the work.
+ */
+const _encCache = new Map();
+async function prepareShots() {
+  const files = fs.existsSync(SHOTS) ? fs.readdirSync(SHOTS).filter(f => f.endsWith('.png')) : [];
+  for (const f of files) {
+    const buf = await sharp(path.join(SHOTS, f))
+      .resize({ width: 1500, withoutEnlargement: true })
+      .flatten({ background: '#ffffff' })      // screenshots can carry alpha
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toBuffer();
+    _encCache.set(f.replace(/\.png$/, ''), `data:image/jpeg;base64,${buf.toString('base64')}`);
+  }
+}
+
 function shotFor(name, lang) {
   if (!name) return '';
   for (const l of [lang, lang === 'ar' ? 'en' : 'ar']) {
-    const p = path.join(SHOTS, `${name}-${l}.png`);
-    if (fs.existsSync(p)) return b64(p, 'image/png');
+    const hit = _encCache.get(`${name}-${l}`);
+    if (hit) return hit;
   }
   return '';
 }
@@ -93,8 +126,8 @@ function cover() {
          <td dir="ltr">${esc(s.en.h.replace(/^\d+\s·\s/, ''))}</td></tr>`).join('');
   return `<section class="pg cover">
     ${LOGO ? `<img class="logo" src="${LOGO}">` : '<div class="wordmark">GUIDEON</div>'}
-    <h1 dir="rtl">دليل استخدام المنصّة<br><small>تسجيل الرحلات خطوة بخطوة</small></h1>
-    <h1 dir="ltr">Platform Handbook<br><small>Registering tours, step by step</small></h1>
+    <h1 dir="rtl">${BOOK.arTitle}<br><small>${BOOK.arSub}</small></h1>
+    <h1 dir="ltr">${BOOK.enTitle}<br><small>${BOOK.enSub}</small></h1>
     <div class="rule"></div>
     <table class="toc">${toc}</table>
     <div class="cover-foot">
@@ -184,21 +217,22 @@ table.toc td.n { width:7mm; color:#c9a84a; font-weight:800; }
               font-size:7pt; color:#a9d8d0; line-height:1.7; }
 `;
 
-const html = `<!DOCTYPE html><html lang="ar"><head><meta charset="UTF-8">
+const buildHtml = () => `<!DOCTYPE html><html lang="ar"><head><meta charset="UTF-8">
 <title>Guideon Handbook</title><style>${CSS}</style></head><body>
 ${cover()}
 ${SECTIONS.map(page).join('\n')}
 </body></html>`;
 
 (async () => {
+  await prepareShots();
   const missing = SECTIONS.filter(s => s.shot && !shotFor(s.shot, 'en'));
   if (missing.length) {
     console.log('missing screenshots (run capture.js first): ' +
       missing.map(s => s.shot).join(', '));
   }
 
-  const tmp = path.join(HERE, '_handbook.html');
-  fs.writeFileSync(tmp, html, 'utf8');
+  const tmp = path.join(HERE, `_handbook-${BOOK_KEY}.html`);
+  fs.writeFileSync(tmp, buildHtml(), 'utf8');
 
   const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
   const page_ = await browser.newPage();
@@ -210,7 +244,7 @@ ${SECTIONS.map(page).join('\n')}
   // without poppler, and shipping a handbook whose pages were never looked
   // at is how an overflowing column or a clipped screenshot reaches a reader.
   if (process.argv.includes('--preview')) {
-    const dir = path.join(HERE, 'preview');
+    const dir = path.join(HERE, 'preview', BOOK_KEY);
     fs.mkdirSync(dir, { recursive: true });
     const pages = await page_.$$('.pg');
     for (let i = 0; i < pages.length; i++) {
@@ -236,6 +270,6 @@ ${SECTIONS.map(page).join('\n')}
   await browser.close();
   fs.rmSync(tmp, { force: true });
 
-  console.log(`\nPDF: ${OUT}`);
+  console.log(`\n${BOOK_KEY} PDF: ${OUT}`);
   console.log(`pages: ${SECTIONS.length + 1}   size: ${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB`);
 })();
