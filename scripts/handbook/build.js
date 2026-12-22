@@ -40,6 +40,16 @@ BOOKS.combined = { out: 'guideon-handbook-full.pdf',
       arSub: 'ابحث، احجز، استمتع', enSub: 'Search, book, enjoy' },
   ] };
 
+// For WhatsApp. A4 with two columns is right for print and a laptop, but a
+// guide opens this on a phone, where 8pt in a half-width column means
+// pinching and sideways scrolling on every page. A tall narrow page is the
+// shape a phone actually is: one column, bigger type, and only the language
+// the reader has. One section is still one page, so the overflow check and
+// the preview keep working unchanged.
+BOOKS.guide_mobile = { file: './content', out: 'guideon-handbook-guide-mobile.pdf',
+  lang: 'ar', pageW: '108mm', pageH: '292mm',
+  arTitle: 'دليل المرشد', arSub: 'تسجيل الرحلات خطوة بخطوة' };
+
 const BOOK_KEY = process.argv.find(a => BOOKS[a]) || 'provider';
 const BOOK     = BOOKS[BOOK_KEY];
 // A divider entry is a part title page, not a content section.
@@ -130,6 +140,15 @@ function page(sec, i) {
       </div>
     </section>`;
   }
+  if (BOOK.lang) {
+    const only = shotFor(sec.shot, BOOK.lang);
+    return `<section class="pg">
+      <header class="ph"><span class="brand">GUIDEON</span><span class="pn">${i + 1}</span></header>
+      <div class="cols">${column(sec[BOOK.lang], BOOK.lang)}</div>
+      ${only ? `<div class="figs"><figure><img src="${only}"></figure></div>` : ''}
+      <footer class="pf"><span>guideon.om</span><span>شركة رؤية للفكر الرقمي</span></footer>
+    </section>`;
+  }
   const img = shotFor(sec.shot, 'en');
   const imgAr = shotFor(sec.shot, 'ar');
   // Both languages exist for every shot, so show each column its own: an
@@ -155,6 +174,8 @@ function cover() {
     if (s.divider) return `<tr class="part-row"><td></td>
       <td dir="rtl">${esc(s.divider.ar)}</td><td dir="ltr">${esc(s.divider.en)}</td></tr>`;
     n++;
+    if (BOOK.lang) return `<tr><td class="n">${n}</td><td dir="rtl" colspan="2">${
+      esc(s[BOOK.lang].h.replace(/^\d+\s·\s/, ''))}</td></tr>`;
     return `<tr><td class="n">${n}</td><td dir="rtl">${esc(s.ar.h.replace(/^\d+\s·\s/, ''))}</td>
          <td dir="ltr">${esc(s.en.h.replace(/^\d+\s·\s/, ''))}</td></tr>`;
   }).join('');
@@ -163,7 +184,7 @@ function cover() {
   return `<section class="pg cover${dense}">
     ${LOGO ? `<img class="logo" src="${LOGO}">` : '<div class="wordmark">GUIDEON</div>'}
     <h1 dir="rtl">${BOOK.arTitle}<br><small>${BOOK.arSub}</small></h1>
-    <h1 dir="ltr">${BOOK.enTitle}<br><small>${BOOK.enSub}</small></h1>
+    ${BOOK.lang ? '' : `<h1 dir="ltr">${BOOK.enTitle}<br><small>${BOOK.enSub}</small></h1>`}
     <div class="rule"></div>
     <table class="toc">${toc}</table>
     <div class="cover-foot">
@@ -179,12 +200,13 @@ const CSS = `
 .bi-lightbulb::before{content:"\\F46F";} .bi-info-circle::before{content:"\\F431";}
 .bi-exclamation-triangle::before{content:"\\F33A";}
 
-@page { size: A4; margin: 0; }
+@page { size: ${BOOK.pageW ? BOOK.pageW + ' ' + BOOK.pageH : 'A4'}; margin: 0; }
 * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html, body { margin:0; padding:0; background:#fff;
   font-family:'Segoe UI','Noto Sans Arabic',Tahoma,Arial,sans-serif; color:#15213d; }
 
-.pg { width:210mm; height:297mm; padding:13mm 12mm 10mm; position:relative;
+.pg { width:${BOOK.pageW || '210mm'}; height:${BOOK.pageH || '297mm'};
+      padding:${BOOK.pageW ? '10mm 8mm 9mm' : '13mm 12mm 10mm'}; position:relative;
       page-break-after:always; overflow:hidden; display:flex; flex-direction:column; }
 .pg:last-child { page-break-after:auto; }
 
@@ -269,6 +291,25 @@ table.toc tr.part-row td { color:#c9a84a; font-weight:800; padding-top:3mm;
 
 .cover-foot { position:absolute; bottom:11mm; left:0; right:0;
               font-size:7pt; color:#a9d8d0; line-height:1.7; }
+
+${BOOK.pageW ? `
+/* Phone edition: one column, larger type, screenshot full width.
+   These sizes are tuned against the overflow check, not guessed. */
+.col { font-size:9.6pt; line-height:1.62; }
+.col.ar { border-inline-end:none; padding-inline-end:0; }
+h2 { font-size:13pt; margin-bottom:3.5mm; }
+p, li { margin-bottom:3mm; }
+.cal { font-size:9pt; }
+ol.steps li { padding-inline-start:8.5mm; margin-bottom:3.2mm; }
+ol.steps li::before { width:6mm; height:6mm; font-size:8pt; }
+.figs figure { flex:1 1 100%; }
+.pf { bottom:5mm; left:8mm; right:8mm; font-size:6pt; }
+.ph { margin-bottom:5mm; }
+.cover h1 { font-size:17pt; }
+.cover .logo { height:20mm; }
+table.toc { font-size:9pt; }
+table.toc td { padding:1.3mm 2mm; }
+` : ''}
 `;
 
 const buildHtml = () => `<!DOCTYPE html><html lang="ar"><head><meta charset="UTF-8">
@@ -319,11 +360,16 @@ ${SECTIONS.map(page).join('\n')}
   }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  await page_.pdf({ path: OUT, format: 'A4', printBackground: true,
+  await page_.pdf({ path: OUT, printBackground: true,
+                    ...(BOOK.pageW ? { width: BOOK.pageW, height: BOOK.pageH } : { format: 'A4' }),
                     margin: { top: 0, bottom: 0, left: 0, right: 0 } });
   await browser.close();
   fs.rmSync(tmp, { force: true });
 
   console.log(`\n${BOOK_KEY} PDF: ${OUT}`);
-  console.log(`pages: ${SECTIONS.length + 1}   size: ${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB`);
+  const bytes = fs.readFileSync(OUT);
+  const pages = (bytes.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  console.log(`pages: ${pages}   size: ${(bytes.length / 1048576).toFixed(1)} MB`);
+  if (pages !== SECTIONS.length + 1)
+    console.log(`note: ${SECTIONS.length + 1} expected but ${pages} pages — something wrapped`);
 })();

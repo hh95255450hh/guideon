@@ -110,6 +110,7 @@ test('both handbooks are built, linked, and small enough to open on a phone', ()
     // The combined book is for sharing and printing, so nothing links it
     // from a dashboard — each dashboard gets the half that concerns it.
     ['guideon-handbook-full.pdf',     []],
+    ['guideon-handbook-guide-mobile.pdf', []],
   ];
   for (const [file, pages] of books) {
     const p = path.join(guides, file);
@@ -153,6 +154,28 @@ test('the combined book carries both parts, under one cover', () => {
   // Every chapter of both books must be reachable from the combined one.
   for (const f of ['./content', './content-tourist'])
     assert.ok(b.includes(`file: '${f}'`), `the combined book drops ${f}`);
+});
+
+test('the phone edition is one Arabic column on a phone-shaped page', () => {
+  const b = read('scripts/handbook/build.js');
+  assert.match(b, /BOOKS\.guide_mobile = \{/);
+  assert.match(b, /lang: 'ar'/, 'the phone edition must be single-language');
+  // A4 would defeat the point: the whole reason it exists is that a guide
+  // opens it on a phone and should not have to pinch.
+  assert.match(b, /pageW: '108mm'/);
+  assert.ok(!/pageW: '210mm'/.test(b), 'the phone page is A4-wide again');
+  // It renders from ./content, so a correction to the provider book reaches
+  // it too rather than leaving the WhatsApp copy stale.
+  assert.match(b, /BOOKS\.guide_mobile = \{ file: '\.\/content',/);
+  assert.match(b, /if \(BOOK\.lang\)/, 'the single-column branch is gone');
+});
+
+test('the page count is read from the PDF, not assumed', () => {
+  // It used to print SECTIONS.length + 1, which was true by construction and
+  // would have kept saying "20 pages" even if a page had silently wrapped.
+  const b = read('scripts/handbook/build.js');
+  assert.match(b, /Type\\s\*\\\/Page/, 'the page count is assumed again');
+  assert.ok(!/pages: \$\{SECTIONS\.length \+ 1\}/.test(b));
 });
 
 test('every section screenshot named in either book exists', () => {
