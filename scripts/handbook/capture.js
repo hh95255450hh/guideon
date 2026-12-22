@@ -75,7 +75,7 @@ const TIDY = `
 
 async function grab(browser, { name, url, width = 1280, height = 820, full = false,
                                wait, click, clicks, delay = 900, pre, mobile = false,
-                               lang = 'en', clip, role = 'guide' }) {
+                               lang = 'en', clip, role = 'guide', post, part }) {
   setRole(role);
   const page = await browser.newPage();
   try {
@@ -94,17 +94,25 @@ async function grab(browser, { name, url, width = 1280, height = 820, full = fal
       await page.evaluate(s => document.querySelector(s)?.click(), sel);
       await new Promise(r => setTimeout(r, 450));
     }
+    // post runs AFTER the clicks, which is the only time a modal exists.
+    if (post) { await page.evaluate(post); await new Promise(r => setTimeout(r, 350)); }
 
     await new Promise(r => setTimeout(r, delay));
     const file = path.join(OUT, name + '.png');
     // clip: shoot one element whole (the tour modal is taller than any
     // viewport, and fullPage on a page with a fixed modal captures the page
     // behind it instead).
-    const box = clip ? await page.evaluate(sel => {
+    let box = clip ? await page.evaluate(sel => {
       const el = document.querySelector(sel); if (!el) return null;
       const r = el.getBoundingClientRect();
       return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height };
     }, clip) : null;
+    // A form taller than a page is unreadable once scaled into a column, so
+    // a tall clip is taken in halves: part 1 is the top, part 2 the bottom.
+    if (box && part) {
+      const h = Math.ceil(box.height / 2);
+      box = { ...box, y: box.y + (part === 2 ? h : 0), height: h };
+    }
     await page.screenshot(box
       ? { path: file, clip: box, captureBeyondViewport: true }
       : { path: file, fullPage: full });
@@ -131,9 +139,28 @@ function plan(base, lang) {
   const P = p => base + p;
   const sfx = n => `${n}-${lang}`;
   const shot = (name, url, extra = {}) => ({ name: sfx(name), url: P(url), lang, ...extra });
-  const tourShot = (name, tab) => shot(name, '/guide-dashboard.html', {
+  // Bootstrap's modal is position:fixed. Capturing beyond the viewport does
+  // not repaint a fixed element, so the bottom of a tall modal came out as
+  // the dashboard showing through. Dropping it into normal flow and hiding
+  // everything else makes the whole form paint.
+  const flattenModal = () => {
+    const m = document.getElementById('tourModal');
+    if (!m) return;
+    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+    Object.assign(m.style, { position: 'static', overflow: 'visible', display: 'block' });
+    m.querySelectorAll('.modal-dialog, .modal-body').forEach(el =>
+      Object.assign(el.style, { maxHeight: 'none', overflow: 'visible', margin: '0' }));
+    // Hide only branches that do NOT contain the modal — #tourModal is not
+    // necessarily a direct child of body, and hiding its ancestor collapses it
+    // to zero width.
+    for (const c of [...document.body.children]) if (c !== m && !c.contains(m)) c.style.display = 'none';
+    Object.assign(document.body.style, { overflow: 'visible', padding: '0' });
+    document.body.classList.remove('modal-open');
+  };
+
+  const tourShot = (name, tab, part) => shot(name, '/guide-dashboard.html', {
     clicks: tab ? [OPEN, tourTab(tab)] : [OPEN],
-    clip: MODAL, delay: 1500,
+    clip: MODAL, delay: 1500, post: flattenModal, part,
   });
 
   return [
@@ -150,7 +177,8 @@ function plan(base, lang) {
     shot('guide-dashboard', '/guide-dashboard.html', { delay: 2000 }),
 
     // The Add-New-Tour form, one picture per tab, each clipped whole.
-    tourShot('tour-basics',   null),
+    tourShot('tour-basics-a', null, 1),
+    tourShot('tour-basics-b', null, 2),
     tourShot('tour-variants', 'variants'),
     tourShot('tour-addons',   'addons'),
     tourShot('tour-dates',    'dates'),

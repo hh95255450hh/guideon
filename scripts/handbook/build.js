@@ -1,0 +1,241 @@
+/**
+ * Builds the bilingual Guideon handbook as a PDF.
+ *
+ * Layout: every section is one A4 page carrying the Arabic column (RTL) and
+ * the English column (LTR) side by side, with the screenshot beneath both —
+ * so a reader of either language sees the same picture without flipping
+ * pages, and the two halves cannot drift apart as separate documents would.
+ *
+ * Screenshots come from capture.js, which photographs the real pages.
+ *
+ * Usage: node scripts/handbook/build.js
+ *   (run node scripts/handbook/capture.js first)
+ */
+const fs   = require('fs');
+const path = require('path');
+const puppeteer = require('puppeteer');
+const SECTIONS  = require('./content');
+
+const HERE = __dirname;
+const ROOT = path.join(HERE, '..', '..');
+const SHOTS = path.join(HERE, 'shots');
+const OUT   = path.join(ROOT, 'public', 'guides', 'guideon-handbook.pdf');
+
+const b64 = (p, mime) => fs.existsSync(p)
+  ? `data:${mime};base64,${fs.readFileSync(p).toString('base64')}` : '';
+
+const LOGO = b64(path.join(ROOT, 'public', 'logo.png'), 'image/png');
+const ICON_FONT = b64(
+  path.join(ROOT, 'public', 'vendor', 'bootstrap-icons', 'fonts', 'bootstrap-icons.woff2'),
+  'font/woff2');
+
+/** A screenshot, preferring the language asked for, falling back to the other. */
+function shotFor(name, lang) {
+  if (!name) return '';
+  for (const l of [lang, lang === 'ar' ? 'en' : 'ar']) {
+    const p = path.join(SHOTS, `${name}-${l}.png`);
+    if (fs.existsSync(p)) return b64(p, 'image/png');
+  }
+  return '';
+}
+
+const esc = s => String(s).replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;');
+/** Content is ours and carries deliberate <b>; escape only stray ampersands. */
+const rich = s => String(s).replace(/&(?!#?\w+;|lt;|gt;)/g, '&amp;');
+
+// ── blocks ───────────────────────────────────────────────────
+const ul = items => `<ul>${items.map(i => `<li>${rich(i)}</li>`).join('')}</ul>`;
+
+const kv = rows => `<table class="kv">${rows.map(([k, v]) =>
+  `<tr><th>${rich(k)}</th><td>${rich(v)}</td></tr>`).join('')}</table>`;
+
+const steps = rows => `<ol class="steps">${rows.map(([t, d]) =>
+  `<li><b>${rich(t)}</b><span>${rich(d)}</span></li>`).join('')}</ol>`;
+
+const callout = (kind, icon, text) =>
+  `<div class="cal ${kind}"><i class="bi bi-${icon}"></i><span>${rich(text)}</span></div>`;
+
+function column(c, lang) {
+  const parts = [`<h2>${esc(c.h)}</h2>`];
+  if (c.p)     parts.push(`<p>${rich(c.p)}</p>`);
+  if (c.steps) parts.push(steps(c.steps));
+  if (c.kv)    parts.push(kv(c.kv));
+  if (c.ul)    parts.push(ul(c.ul));
+  if (c.tip)   parts.push(callout('tip',  'lightbulb',           c.tip));
+  if (c.note)  parts.push(callout('note', 'info-circle',         c.note));
+  if (c.warn)  parts.push(callout('warn', 'exclamation-triangle', c.warn));
+  return `<div class="col ${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" lang="${lang}">${parts.join('')}</div>`;
+}
+
+function page(sec, i) {
+  const img = shotFor(sec.shot, 'en');
+  const imgAr = shotFor(sec.shot, 'ar');
+  // Both languages exist for every shot, so show each column its own: an
+  // Arabic reader following an English screenshot has to translate the UI in
+  // their head, which is exactly the work the handbook should remove.
+  const figure = img ? `
+    <div class="figs">
+      ${imgAr ? `<figure><img src="${imgAr}"><figcaption dir="rtl">الشاشة بالعربية</figcaption></figure>` : ''}
+      <figure><img src="${img}"><figcaption>The screen in English</figcaption></figure>
+    </div>` : '';
+
+  return `<section class="pg">
+    <header class="ph"><span class="brand">GUIDEON</span><span class="pn">${i + 1}</span></header>
+    <div class="cols">${column(sec.ar, 'ar')}${column(sec.en, 'en')}</div>
+    ${figure}
+    <footer class="pf"><span>guideon.om</span><span>شركة رؤية للفكر الرقمي · Vision for Digital Thought</span></footer>
+  </section>`;
+}
+
+function cover() {
+  const toc = SECTIONS.map((s, i) =>
+    `<tr><td class="n">${i + 1}</td><td dir="rtl">${esc(s.ar.h.replace(/^\d+\s·\s/, ''))}</td>
+         <td dir="ltr">${esc(s.en.h.replace(/^\d+\s·\s/, ''))}</td></tr>`).join('');
+  return `<section class="pg cover">
+    ${LOGO ? `<img class="logo" src="${LOGO}">` : '<div class="wordmark">GUIDEON</div>'}
+    <h1 dir="rtl">دليل استخدام المنصّة<br><small>تسجيل الرحلات خطوة بخطوة</small></h1>
+    <h1 dir="ltr">Platform Handbook<br><small>Registering tours, step by step</small></h1>
+    <div class="rule"></div>
+    <table class="toc">${toc}</table>
+    <div class="cover-foot">
+      <div>guideon.om · 22 December 2026 · ٢٢ ديسمبر ٢٠٢٦</div>
+      <div>شركة رؤية للفكر الرقمي · Vision for Digital Thought</div>
+    </div>
+  </section>`;
+}
+
+const CSS = `
+@font-face { font-family:'bi'; src:url('${ICON_FONT}') format('woff2'); font-display:block; }
+.bi::before { font-family:'bi'; font-style:normal; display:inline-block; }
+.bi-lightbulb::before{content:"\\F46F";} .bi-info-circle::before{content:"\\F431";}
+.bi-exclamation-triangle::before{content:"\\F33A";}
+
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin:0; padding:0; background:#fff;
+  font-family:'Segoe UI','Noto Sans Arabic',Tahoma,Arial,sans-serif; color:#15213d; }
+
+.pg { width:210mm; height:297mm; padding:13mm 12mm 10mm; position:relative;
+      page-break-after:always; overflow:hidden; display:flex; flex-direction:column; }
+.pg:last-child { page-break-after:auto; }
+
+.ph { display:flex; justify-content:space-between; align-items:center;
+      border-bottom:2px solid #0f7b6c; padding-bottom:2.5mm; margin-bottom:4mm; flex:0 0 auto; }
+.brand { font-weight:800; font-size:10pt; letter-spacing:2px; color:#0f1c3e; }
+.pn { font-size:9pt; color:#0f7b6c; font-weight:700; }
+
+.pf { position:absolute; bottom:6mm; left:12mm; right:12mm; display:flex;
+      justify-content:space-between; font-size:6.5pt; color:#93a1bb;
+      border-top:1px solid #e3e9f2; padding-top:2mm; }
+
+.cols { display:flex; gap:6mm; flex:0 0 auto; }
+.col  { flex:1 1 50%; min-width:0; font-size:8.1pt; line-height:1.5; }
+.col.ar { border-inline-end:1px solid #e9eef6; padding-inline-end:5mm; }
+
+h2 { font-size:11pt; color:#0f7b6c; margin:0 0 2.5mm; font-weight:800; line-height:1.25; }
+p  { margin:0 0 2.5mm; }
+.col b { color:#0f1c3e; }
+
+ul { margin:0 0 2.5mm; padding-inline-start:4.5mm; }
+li { margin-bottom:1.2mm; }
+
+ol.steps { margin:0 0 2.5mm; padding:0; list-style:none; counter-reset:s; }
+ol.steps li { counter-increment:s; position:relative; padding-inline-start:7mm; margin-bottom:2mm; }
+ol.steps li::before { content:counter(s); position:absolute; inset-inline-start:0; top:0.2mm;
+  width:5mm; height:5mm; border-radius:50%; background:#0f7b6c; color:#fff;
+  font-size:6.5pt; font-weight:800; display:flex; align-items:center; justify-content:center; }
+ol.steps b { display:block; }
+ol.steps span { color:#4a5878; }
+
+table.kv { width:100%; border-collapse:collapse; margin:0 0 2.5mm; }
+table.kv th, table.kv td { border-bottom:1px solid #eef2f8; padding:1.1mm 1.5mm;
+  text-align:start; vertical-align:top; font-size:7.6pt; }
+table.kv th { width:36%; font-weight:700; color:#0f1c3e; }
+table.kv td { color:#4a5878; }
+
+.cal { display:flex; gap:2mm; align-items:flex-start; border-radius:1.6mm;
+       padding:1.8mm 2.2mm; margin:0 0 2mm; font-size:7.4pt; line-height:1.45; }
+.cal i { font-size:8pt; flex:0 0 auto; margin-top:.2mm; }
+.cal.tip  { background:#e8f5f0; color:#0b5d52; }
+.cal.note { background:#eef3fb; color:#2b4474; }
+.cal.warn { background:#fdf2e9; color:#9a4b0b; }
+
+.figs { margin-top:auto; padding-top:3mm; display:flex; gap:4mm; align-items:flex-end;
+        justify-content:center; padding-bottom:8mm; }
+.figs figure { margin:0; flex:1 1 0; min-width:0; text-align:center; }
+.figs img { width:100%; max-height:118mm; object-fit:contain; object-position:bottom;
+            border:1px solid #dfe6f1; border-radius:1.6mm; }
+.figs figcaption { font-size:6.4pt; color:#93a1bb; margin-top:1.2mm; }
+
+/* Cover */
+.cover { justify-content:flex-start; align-items:center; text-align:center;
+         background:linear-gradient(160deg,#0f1c3e 0%,#13284f 55%,#0f7b6c 100%); color:#fff;
+         padding-top:24mm; }
+.cover .logo { height:22mm; margin-bottom:7mm; filter:brightness(0) invert(1); }
+.cover .wordmark { font-size:24pt; font-weight:900; letter-spacing:4px; margin-bottom:7mm; }
+.cover h1 { font-size:17pt; font-weight:800; margin:0 0 3mm; line-height:1.35; }
+.cover h1 small { font-size:9.5pt; font-weight:500; color:#a9d8d0; }
+.cover .rule { width:34mm; height:2px; background:#c9a84a; margin:5mm 0 6mm; }
+table.toc { width:86%; border-collapse:collapse; font-size:7.6pt; }
+table.toc td { padding:1.15mm 2mm; border-bottom:1px solid rgba(255,255,255,.14);
+               color:#dce8f5; vertical-align:top; }
+table.toc td.n { width:7mm; color:#c9a84a; font-weight:800; }
+.cover-foot { position:absolute; bottom:11mm; left:0; right:0;
+              font-size:7pt; color:#a9d8d0; line-height:1.7; }
+`;
+
+const html = `<!DOCTYPE html><html lang="ar"><head><meta charset="UTF-8">
+<title>Guideon Handbook</title><style>${CSS}</style></head><body>
+${cover()}
+${SECTIONS.map(page).join('\n')}
+</body></html>`;
+
+(async () => {
+  const missing = SECTIONS.filter(s => s.shot && !shotFor(s.shot, 'en'));
+  if (missing.length) {
+    console.log('missing screenshots (run capture.js first): ' +
+      missing.map(s => s.shot).join(', '));
+  }
+
+  const tmp = path.join(HERE, '_handbook.html');
+  fs.writeFileSync(tmp, html, 'utf8');
+
+  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  const page_ = await browser.newPage();
+  await page_.setViewport({ width: 1000, height: 1414, deviceScaleFactor: 1.5 });
+  await page_.goto('file:///' + tmp.replace(/\\/g, '/'), { waitUntil: 'networkidle0', timeout: 120000 });
+  await page_.evaluateHandle('document.fonts.ready');
+
+  // --preview also writes one PNG per page. A PDF cannot be inspected here
+  // without poppler, and shipping a handbook whose pages were never looked
+  // at is how an overflowing column or a clipped screenshot reaches a reader.
+  if (process.argv.includes('--preview')) {
+    const dir = path.join(HERE, 'preview');
+    fs.mkdirSync(dir, { recursive: true });
+    const pages = await page_.$$('.pg');
+    for (let i = 0; i < pages.length; i++) {
+      await pages[i].screenshot({ path: path.join(dir, `p${String(i + 1).padStart(2, '0')}.png`) });
+    }
+    console.log(`preview: ${pages.length} page images in ${dir}`);
+
+    // Overflow check: a page taller than A4 silently loses its bottom edge.
+    const over = await page_.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('.pg').forEach((el, i) => {
+        if (el.scrollHeight > el.clientHeight + 2)
+          out.push(`page ${i + 1}: content overflows by ${el.scrollHeight - el.clientHeight}px`);
+      });
+      return out;
+    });
+    console.log(over.length ? over.join('\n') : 'no page overflows');
+  }
+
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  await page_.pdf({ path: OUT, format: 'A4', printBackground: true,
+                    margin: { top: 0, bottom: 0, left: 0, right: 0 } });
+  await browser.close();
+  fs.rmSync(tmp, { force: true });
+
+  console.log(`\nPDF: ${OUT}`);
+  console.log(`pages: ${SECTIONS.length + 1}   size: ${(fs.statSync(OUT).size / 1048576).toFixed(1)} MB`);
+})();
