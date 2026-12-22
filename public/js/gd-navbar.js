@@ -363,6 +363,7 @@
     const support = [
       { label: tr('Contact Support','تواصل مع الدعم'), href: '/contact.html', icon: 'message' },
       { label: tr('How It Works','كيف يعمل'),          href: '/how-it-works.html', icon: 'help' },
+      { label: tr('Handbook','دليل الاستخدام'), href: '/guides/guideon-handbook-full.pdf', icon: 'help' },
     ];
 
     let role = [];
@@ -417,6 +418,7 @@
           <a href="/regions.html"     data-key="regions">${tr('Regions','المناطق')}</a>
           <a href="/plan-trip.html"   data-key="plan">${tr('Plan a Trip','خطط رحلة')}</a>
           <a href="/blog.html"        data-key="blog">${tr('Blog','المدوّنة')}</a>
+          <a href="/guides/guideon-handbook-full.pdf" target="_blank" rel="noopener" data-key="handbook">${tr('Handbook','دليل الاستخدام')}</a>
         </nav>
 
         <a class="gd-nav-cta gd-nav-cta-desk" href="/plan-trip.html">
@@ -487,6 +489,7 @@
           <a href="/plan-trip.html" ${activeAttr('/plan-trip')}>${svg('sparkle')} ${tr('Plan a Trip','خطط رحلة')}</a>
           <a href="/blog.html"      ${activeAttr('/blog')}>${svg('star')} ${tr('Blog','المدوّنة')}</a>
           <a href="/how-it-works.html">${svg('map')} ${tr('How It Works','كيف يعمل')}</a>
+          <a href="/guides/guideon-handbook-full.pdf" target="_blank" rel="noopener"><span style="font-size:18px"><i class="bi bi-book" aria-hidden="true"></i></span> ${tr('Handbook','دليل الاستخدام')}</a>
           <a href="/cancellation.html">${svg('shield')} ${tr('Cancellation','سياسة الإلغاء')}</a>
           <!-- Role-tailored sections -->
           ${user ? renderMenuSections(actionsForRole(user), 'drawer') : ''}
